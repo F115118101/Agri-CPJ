@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Agri-CPJ · 論文導讀（投影片版）</title>
+<!-- Walkthrough of Zhang et al., "Agri-CPJ" (Computers and Electronics in Agriculture 254, 2026, 112404).
+     Layout and shared helpers follow SynthID-Text/web/synthid_v2.html: formulas on the left, 4:3 slides on the right, 中文 / EN.
+     Badges: PAPER = paper content, TOY = made-up inputs, CHECK = recalculated here.
+     data-link="k" links a widget part to formula terms \htmlData{link=k}{...}; data-fx="sec:i" activates formula i. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" onload="window.__katexReady&&window.__katexReady()"></script>
+<style>
+:root{
+  --ground:#080B12; --surface:#0F141E; --surface-2:#161D2B; --sunk:#0B0F17;
+  --ink:#E7EBF3; --ink-2:#AEB7CA; --muted:#7C869C; --rule:#232B3B;
+  --accent:#9BD770; --accent-2:#5CD6E0; --accent-soft:#1A2C17;
+  --warm:#F4C26B; --warm-soft:#2A2314; --good:#5FD3A0; --bad:#FF7B8B;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px -14px rgba(0,0,0,.7);
+  --sans:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Courier New",monospace;
+  --bar-h:96px;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--bar-h) + 10px)}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+:root[data-lang="zh"] body{line-height:1.85}
+:root[data-lang="zh"] [lang="en"]{display:none}
+:root:not([data-lang="zh"]) [lang="zh"]{display:none}
+a{color:var(--accent)}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+p{margin:0 0 14px}
+/* bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--ground);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1760px;margin:0 auto;padding:9px clamp(14px,2vw,36px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px;margin-right:auto}
+.btn{font-family:var(--sans);font-size:12px;font-weight:600;padding:5px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer;text-decoration:none;display:inline-block;line-height:1.5}
+.btn:hover{border-color:var(--accent);color:var(--ink)}
+.btn.primary{border-color:var(--accent);color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface);flex-wrap:wrap}
+.seg button{font-family:var(--sans);font-size:12px;font-weight:600;padding:5px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#0A1020}
+.toc{display:flex;align-items:center;gap:6px;max-width:1760px;margin:0 auto;overflow-x:auto;padding:0 clamp(14px,2vw,36px) 9px;scrollbar-width:none}
+.toc a{flex:none;display:flex;gap:7px;align-items:center;white-space:nowrap;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink-2);text-decoration:none;border:1px solid transparent}
+.toc a>span:first-child{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.toc a:hover{background:var(--surface-2);color:var(--ink)}
+.toc a.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.toc a.on>span:first-child{color:var(--accent)}
+/* shell: formula pane + main */
+.shell{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+.fpane,.split{display:none}
+@media(min-width:1100px){
+  .shell{display:grid;grid-template-columns:minmax(0,var(--split,42fr)) 18px minmax(0,var(--rest,58fr));gap:0;max-width:1760px;padding-inline:clamp(14px,2vw,36px)}
+  .shell>main{padding-left:clamp(8px,1.4vw,24px)}
+  .fpane{display:block;position:sticky;top:var(--bar-h);align-self:start;height:calc(100vh - var(--bar-h));overflow-y:auto;overscroll-behavior:contain;padding:14px 8px 45vh 4px}
+  .fx-slot{display:none}
+  /* the divider between formulas and report: drag, arrow keys, double-click to reset */
+  .split{display:block;position:sticky;top:var(--bar-h);align-self:start;height:calc(100vh - var(--bar-h));cursor:col-resize;touch-action:none;outline:none}
+  .split::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:1px;background:var(--rule);transition:background .15s,box-shadow .15s}
+  .split::after{content:'';position:absolute;left:5px;top:50%;width:7px;height:44px;margin-top:-22px;border-radius:4px;background:var(--surface-2);border:1px solid var(--rule);box-sizing:border-box;transition:background .15s,border-color .15s}
+  .split:hover::before,.split:focus-visible::before,.split.drag::before{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .split:hover::after,.split:focus-visible::after,.split.drag::after{background:var(--accent);border-color:var(--accent)}
+  .split.drag{z-index:60;will-change:transform}
+  .split.drag::before{width:2px;left:7px}
+  body.splitting{cursor:col-resize;user-select:none}
+  /* everything in the formula pane scales with the pane's width (cqi = 1% of it), so dragging the divider enlarges formulas and symbol tables */
+  .fpane{container-type:inline-size}
+  .fpane .fg{font-size:clamp(13px,2.9cqi,30px)}
+  .fpane .fp-hint{font-size:clamp(12px,1.9cqi,18px)}
+  .fpane .fg-head{font-size:1.05em}
+  .fpane .fg-head b{font-size:.85em}
+  .fpane .fx-title{font-size:.95em}
+  .fpane .fx-title span{font-size:.8em}
+  .fpane .fx-role{font-size:.95em}
+  .fpane .katex{font-size:1.2em}
+  .fpane .sym-details summary{font-size:.9em}
+  .fpane .sym-table{font-size:.95em}
+  .fpane .sym-table th{font-size:.75em}
+  .fpane .sym-table .katex{font-size:1.1em}
+}
+main{min-width:0}
+.fp-hint{margin:0 0 8px;font-size:12px;line-height:1.6;color:var(--muted)}
+/* formula groups */
+.fg{position:relative;margin:10px 0;border:1px solid var(--rule);border-radius:9px;background:var(--surface);transition:opacity .2s,border-color .2s}
+.fpane .fg{opacity:.55}
+.fpane .fg:hover,.fpane .fg.on{opacity:1}
+.fpane .fg.on{border-color:var(--accent)}
+.fg-head{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid var(--rule);border-radius:9px 9px 0 0;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:650;font-size:14px}
+.fg-head b{font:700 12px var(--mono);color:var(--accent)}
+.fg-head:hover{color:var(--accent)}
+.fg-body{padding:4px 12px 10px}
+.fx-step{margin:4px 0;padding:8px 8px 8px 10px;border-left:3px solid transparent;border-radius:0 6px 6px 0;cursor:pointer}
+.fx-step:hover{background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.fx-step.active{border-left-color:var(--warm);background:var(--surface-2)}
+.fx-title{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.fx-title span{font-family:var(--mono);font-size:11px;color:var(--muted);margin-right:7px}
+.fx-step.active .fx-title span{color:var(--warm)}
+.fx-item{margin:4px 0;padding:6px 10px;background:var(--sunk);border:1px solid var(--rule);border-radius:6px;overflow-x:auto;overscroll-behavior-x:contain}
+.fx-role{margin:4px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.tex{display:block;padding:2px 0}
+.tex-fallback{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.katex{color:var(--ink);font-size:1.08em}
+.katex-display{margin:.25em 0}
+.fx-slot .fg{margin:0 0 20px}
+.sym-details{margin:6px 0 0;font-size:12.5px}
+.sym-details summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600;padding:2px 0}
+.sym-details summary small{color:var(--muted);font-weight:400}
+.sym-table{width:100%;margin:4px 0 2px;border-collapse:collapse;font-size:12.5px;line-height:1.5}
+.sym-table th{padding:3px 8px;font-size:10px;letter-spacing:.08em;color:var(--muted);background:none;border-bottom:1px solid var(--rule)}
+.sym-table td{padding:4px 8px;vertical-align:middle;border-bottom:1px dashed var(--rule);color:var(--ink-2)}
+.sym-table tr:last-child td{border-bottom:0}
+.sym-table td:first-child{width:1%;white-space:nowrap}
+.sym-table .katex{font-size:1.05em}
+/* link highlighting: one colour per linked quantity */
+.katex [data-link]{color:var(--lk,var(--warm));cursor:pointer;border-radius:3px}
+.katex [data-link].hot{background:color-mix(in srgb,var(--lk,#F4C26B) 26%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--lk,#F4C26B) 55%,transparent)}
+.ctrl-row.hot,.barrow.hot,.tok.hot,.score.hot,.gcell.hot{outline:2px solid var(--lk,var(--warm));outline-offset:2px;border-radius:5px}
+svg .hot{stroke:var(--lk,#F4C26B)!important;stroke-width:2.4px!important;filter:drop-shadow(0 0 4px var(--lk,#F4C26B))}
+svg text.hot{fill:var(--lk,#F4C26B)!important;stroke:none!important;filter:none}
+/* type */
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,50px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;background:linear-gradient(120deg,#fff 10%,var(--accent) 60%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-weight:650;font-size:clamp(21px,2.4vw,27px);line-height:1.3;margin:0 0 4px}
+h3{font-weight:600;font-size:16px;margin:20px 0 6px}
+.lede{font-size:clamp(16.5px,1.7vw,19px);line-height:1.75;color:var(--ink-2)}
+section{padding-block:44px;border-top:1px solid var(--rule)}
+section.hero{border-top:0;padding-top:clamp(30px,4vw,54px)}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin:0 0 18px}
+.sec-num{font-family:var(--mono);font-size:clamp(28px,3.2vw,42px);font-weight:700;line-height:1;color:var(--accent);opacity:.55;min-width:1.5em}
+.sec-sub{color:var(--muted);font-size:15px;margin:2px 0 0}
+.stage-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--accent-2);border:1px solid var(--accent-2);border-radius:3px;padding:0 6px;margin-left:8px;vertical-align:middle;font-weight:600;white-space:nowrap}
+.col ul,.col ol{margin:0 0 14px;padding-left:22px}
+.col li{margin:3px 0}
+.note{font-size:14px;color:var(--ink-2)}
+/* config chips */
+.cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:22px 0 0}
+@media(max-width:800px){.cfg{grid-template-columns:1fr 1fr}}
+.cfg a{display:block;text-decoration:none;color:inherit;background:var(--surface);padding:10px 13px}
+.cfg a:hover{background:var(--surface-2)}
+.cfg .k{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin:0}
+.cfg .v{font-size:14.5px;margin:2px 0 0;color:var(--ink)}
+.cfg .v b{color:var(--accent);font-family:var(--mono)}
+.hero-example{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--warm);border-radius:0 8px 8px 0;padding:10px 14px}
+/* figures */
+.figure{margin:18px 0 24px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.fig-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.fig-title{margin:0;font-weight:600;font-size:14.5px}
+.fig-note{margin:0;flex-basis:100%;order:3;font-size:12.5px;color:var(--muted)}
+.badge{margin-left:auto;font:700 10px var(--mono);letter-spacing:.08em;color:var(--warm);border:1px solid #7A6230;border-radius:3px;padding:1px 6px}
+.badge.real{color:var(--good);border-color:#2E6B52}
+.demo{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr)}
+@media(max-width:820px){.demo{grid-template-columns:1fr}}
+.demo-vis{padding:12px 14px;border-right:1px solid var(--rule);min-width:0}
+@media(max-width:820px){.demo-vis{border-right:0;border-bottom:1px solid var(--rule)}}
+.demo-side{padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.demo.wide{grid-template-columns:1fr}
+.demo.wide .demo-vis{border-right:0;border-bottom:1px solid var(--rule)}
+svg.stage{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono)}
+.ctrls{display:flex;flex-direction:column;gap:8px}
+.ctrl-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px}
+.ctrl-lab{font-size:12.5px;color:var(--ink-2);min-width:7.5em}
+.ctrl-row input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+.ctrl-row input[type=text]{flex:1;min-width:120px;font:13px var(--mono);background:var(--sunk);color:var(--ink);border:1px solid var(--rule);border-radius:5px;padding:4px 8px}
+.kval{font:600 13px var(--mono);color:var(--warm);min-width:3em;text-align:right}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.score{background:var(--surface-2);border-radius:6px;padding:7px 9px}
+.score-k{margin:0;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--muted)}
+.score-v{margin:0;font:700 17px var(--mono);color:var(--ink)}
+.score-n{margin:0;font-size:11px;color:var(--muted);line-height:1.4}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-2)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:6px}
+.barrow{display:grid;grid-template-columns:72px 1fr 58px;gap:8px;align-items:center;font-family:var(--mono);font-size:12.5px;padding:1px 2px}
+.barrow .w{color:var(--ink)}
+.barrow .b{height:14px;background:var(--surface-2);border-radius:3px;overflow:hidden;position:relative}
+.barrow .b i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px;transition:width .25s}
+.barrow .b i.ref{background:transparent;border-right:2px solid var(--ink-2);border-radius:0}
+.barrow .p{text-align:right;color:var(--ink-2)}
+/* tokens */
+.tok-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tok{font-family:var(--mono);font-size:13px;border:1px solid var(--rule);border-radius:5px;padding:3px 8px;background:var(--surface-2);color:var(--ink);line-height:1.5}
+.tok.win{border-color:var(--warm);color:var(--warm);background:var(--warm-soft)}
+.tok.next{border-style:dashed;border-color:var(--accent);color:var(--accent)}
+.tok.chg{text-decoration:underline wavy var(--accent-2)}
+.seedbox{font:600 15px var(--mono);color:var(--good);background:var(--sunk);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;display:inline-block}
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 11px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);white-space:nowrap}
+.gtab td,.gtab th{text-align:center}
+.gtab td:first-child,.gtab th:first-child{text-align:left}
+.gcell{font:700 14px var(--mono);cursor:pointer}
+.gcell.one{color:var(--good)}
+.gcell.zero{color:var(--muted)}
+.gcell.sel{background:var(--warm-soft);color:var(--warm)}
+tr.colhi td.hi,th.hi{background:var(--accent-soft)}
+#tip{position:fixed;z-index:99;pointer-events:none;background:#000d;border:1px solid var(--rule);color:var(--ink);font-family:var(--mono);font-size:11.5px;line-height:1.5;padding:6px 9px;border-radius:5px;max-width:320px;display:none}
+.callout{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent-2);border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0;font-size:14.5px;color:var(--ink-2)}
+.callout .h{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent-2);margin-bottom:2px}
+.callout.real{border-left-color:var(--good)}
+.callout.real .h{color:var(--good)}
+.busy{font-size:12px;color:var(--warm);min-height:1.2em;margin:0}
+footer{border-top:1px solid var(--rule);padding-block:28px 48px;font-size:12.5px;color:var(--muted)}
+*{scrollbar-width:thin;scrollbar-color:#2F3A50 transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== v2: the right side is a column of 4:3 slides, scrolled continuously =====
+   each slide is laid out at a fixed 1024×768 (4:3) and scaled to the column width, like a real slide */
+.deck{padding:8px 0 30vh;min-width:0}
+.slide{position:relative;aspect-ratio:4/3;width:100%;overflow:hidden;margin:0;scroll-margin-top:var(--bar-h)}
+.slide+.slide{border-top:1px solid var(--rule);margin-top:14px;padding-top:0}
+.slide+.fx-slot+.slide{border-top:1px solid var(--rule);margin-top:14px}
+.sin{position:absolute;left:0;top:0;width:1024px;height:768px;transform-origin:0 0;transform:scale(var(--s,.5));box-sizing:border-box;padding:30px 56px 34px;display:flex;flex-direction:column;font-size:18px}
+.slide::after{content:attr(data-n);position:absolute;right:14px;bottom:8px;font:600 11px var(--mono);color:var(--muted)}
+.title-slide .sin{justify-content:center;padding-inline:80px}
+.title-slide h1{font-size:76px;margin:0 0 14px;line-height:1.08}
+.big{font-size:28px;line-height:1.5;color:var(--ink-2);margin:0 0 18px}
+.big b{color:var(--ink)}
+.s-head{display:flex;gap:18px;align-items:flex-start;margin:0 0 14px}
+.s-head .sec-num{font-size:44px;line-height:1}
+.slide h2{font-size:36px;line-height:1.2;margin:0}
+.take{color:var(--warm);font-size:21px;margin:8px 0 0;font-weight:500}
+.take b{color:var(--warm)}
+.pts{font-size:24px;line-height:1.7;padding-left:28px;margin:18px 0}
+.pts li{margin:4px 0}
+.pts.small{font-size:17px;color:var(--ink-2);margin:12px 0 0}
+.sin .figure{margin:0;flex:none;zoom:var(--fz,1.45)}
+.sin .note{font-size:15px}
+.sin svg.stage{max-height:400px;margin-inline:auto}
+.sin #tour-svg{max-height:225px}
+.sin #det-hist{max-height:125px}
+.sin #det-curve{max-height:98px}
+.sin #det-layers{max-height:62px;margin-top:4px}
+.sin #spec-svg{max-height:210px}
+.slide svg.dv[hidden]{display:none!important}
+/* toy demos: figure on top, inputs below (two columns: controls | readouts) */
+.sin .demo{grid-template-columns:1fr}
+.sin .demo-vis{border-right:0;border-bottom:1px solid var(--rule)}
+.sin .demo-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 26px;align-items:start}
+.sin .demo-side>.note,.sin .demo-side>.busy:not(:empty),.sin .demo-side>.tablewrap{grid-column:1/-1}
+.sin .demo-side>.btns{grid-column:1/-1}
+.sin .demo-side:not(:has(.scores))>.ctrls{grid-column:1/-1}
+/* with the demos enlarged, a few long notes do not fit a slide; the full version keeps them */
+.sin #g-note,.sin #nd-note{display:none}
+.cards3,.cards2,.kpis{display:grid;gap:18px;margin:12px 0 18px}
+.cards3,.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cards2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:22px 24px;font-size:20px;line-height:1.5}
+.cards3 .card{min-height:260px}
+.card p{margin:0 0 10px}
+.card.pick{border-color:var(--accent);background:var(--accent-soft)}
+.card-h{font-weight:700;font-size:1.2em}
+.con{color:var(--bad)}
+.pro{color:var(--good)}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:10px 0 22px}
+.rung{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:20px;font-size:18px;color:var(--ink-2)}
+.rung b{font-size:21px;color:var(--ink)}
+.rung small{font-family:var(--mono);font-size:14px;color:var(--muted)}
+.rung.on{border-color:var(--warm);background:var(--warm-soft)}
+.rung.on b{color:var(--warm)}
+.kpi{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:22px 24px}
+.kpi-v{font:800 54px var(--mono);color:var(--accent);margin:0;line-height:1.1}
+.kpi-k{margin:8px 0 0;font-size:17px;color:var(--ink-2);line-height:1.5}
+.title-slide .cfg{margin-top:10px}
+.hint{color:var(--muted);font-size:15px;margin-top:28px}
+.ref{font-size:15px;color:var(--muted);margin-top:auto}
+@media(max-width:1099px){.fx-slot .fg{margin:0 0 18px}}
+/* Agri-CPJ additions */
+.slide{scroll-margin-top:0}
+.title-slide h1{padding-bottom:.12em;margin-bottom:4px}
+.bars.wide .barrow{grid-template-columns:190px 1fr 124px}
+.sin .figure .note{font-size:13px;line-height:1.65}
+.seg button{white-space:nowrap}
+.seg button[aria-pressed="true"]{color:#0B1408}
+button:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+<div class="bar-in">
+  <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 11 4 21 4c0 10-5 16-14 16M4 20c3-6 7-9 12-11" fill="none" stroke="#9BD770" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agri-CPJ</span>
+  <div class="seg" role="group" aria-label="Language"><button id="lang-zh" type="button">中文</button><button id="lang-en" type="button">EN</button></div>
+</div>
+<nav class="toc" id="toc" aria-label="Contents">
+  <a href="#top"><span>·</span><span lang="en">Overview</span><span lang="zh">總覽</span></a>
+  <a href="#why"><span>00</span><span lang="en">Problem</span><span lang="zh">問題</span></a>
+  <a href="#pipe"><span>01</span><span lang="en">Pipeline</span><span lang="zh">整體流程</span></a>
+  <a href="#cap"><span>02</span><span lang="en">Caption</span><span lang="zh">圖像描述</span></a>
+  <a href="#vqa"><span>03</span><span lang="en">Two answers</span><span lang="zh">雙視角回答</span></a>
+  <a href="#judge"><span>04</span><span lang="en">Judge</span><span lang="zh">評審選答</span></a>
+  <a href="#trust"><span>05</span><span lang="en">Can we trust it</span><span lang="zh">評審可信嗎</span></a>
+  <a href="#cddm"><span>06</span><span>CDDMBench</span></a>
+  <a href="#agmmu"><span>07</span><span>AgMMU · MIRAGE</span></a>
+  <a href="#cost"><span>08</span><span lang="en">Cost</span><span lang="zh">成本</span></a>
+  <a href="#limits"><span>09</span><span lang="en">Limits</span><span lang="zh">限制</span></a>
+</nav>
+</header>
+<div id="tip"></div>
+<div class="shell">
+<aside class="fpane" id="fpane" aria-label="Formulas">
+  <p class="fp-hint"><span lang="en">Formulas for each unit. Symbols share a colour with the matching part on the right; hover to link them.</span><span lang="zh">每個單元的公式。有顏色的符號對應右邊同色的部分，滑鼠移上去會一起亮。</span></p>
+</aside>
+<div class="split" id="split" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="fpane"></div>
+<main class="deck" id="deck">
+
+<section class="slide title-slide" id="top" data-sec=""><div class="sin">
+  <p class="eyebrow">Computers and Electronics in Agriculture 254 (2026) 112404</p>
+  <h1>Agri-CPJ</h1>
+  <p class="big"><span lang="en">Crop disease diagnosis <b>without training</b>: <b>describe</b> the leaf, <b>answer</b> twice, let a <b>judge</b> pick.</span><span lang="zh"><b>不用訓練</b>的作物病害診斷：先<b>描述</b>葉片，再<b>回答</b>兩次，最後由<b>評審</b>挑一個。</span></p>
+  <ul class="pts">
+    <li><span lang="en">Disease classification 11.00% → 33.70% (GPT-5-Nano, CDDMBench)</span><span lang="zh">病害分類 11.00% → 33.70%（GPT-5-Nano，CDDMBench）</span></li>
+    <li><span lang="en">Most of the gain comes from simply having a caption</span><span lang="zh">進步大多來自「有描述」這件事本身</span></li>
+    <li><span lang="en">Every step leaves text a person can read and dispute</span><span lang="zh">每一步都留下人看得懂、可以反駁的文字</span></li>
+  </ul>
+  <div class="cfg">
+    <a href="#cap"><p class="k"><span lang="en">Quality threshold τ</span><span lang="zh">品質門檻 τ</span></p><p class="v"><b>8</b> / 10</p></a>
+    <a href="#cap"><p class="k"><span lang="en">Refinement budget</span><span lang="zh">最多改寫次數</span></p><p class="v"><b>1</b></p></a>
+    <a href="#vqa"><p class="k"><span lang="en">Candidate answers</span><span lang="zh">候選回答</span></p><p class="v"><b>2</b></p></a>
+    <a href="#cost"><p class="k"><span lang="en">API calls per query</span><span lang="zh">每題 API 呼叫</span></p><p class="v"><b>4.8</b> <span lang="en">avg.</span><span lang="zh">平均</span></p></a>
+  </div>
+  <p class="hint"><span lang="en">Scroll, or ← → · <code>TOY</code> = made-up inputs, <code>PAPER</code> = the paper's content, <code>CHECK</code> = my own recalculation</span><span lang="zh">往下捲或按 ← → · <code>TOY</code>＝虛構輸入，<code>PAPER</code>＝論文內容，<code>CHECK</code>＝本頁自行驗算</span></p>
+</div></section>
+
+<div class="fx-slot" data-sec="why"></div>
+<section class="slide" id="why" data-sec="why"><div class="sin">
+  <div class="s-head"><span class="sec-num">00</span><div><h2><span lang="en">Wheat or corn?</span><span lang="zh">這是小麥還是玉米？</span></h2><p class="take"><span lang="en">Same image, same small model; only the steps differ</span><span lang="zh">同一張圖、同一個小模型，差別只在步驟</span></p></div></div>
+  <div class="figure">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Ground truth: wheat leaf (paper Fig. 1)</span><span lang="zh">正確答案：小麥葉（論文圖 1）</span></p><span class="badge real">PAPER</span></div>
+    <div class="demo wide"><div class="demo-vis">
+      <svg class="stage" viewBox="0 0 600 70" style="max-height:74px" aria-label="leaf sketch"><path d="M10 42Q200 2 590 30Q300 74 10 42Z" fill="#5C8F3F"/><path d="M20 42Q250 22 580 31M30 45Q260 38 560 33M40 39Q230 12 540 27" stroke="#88B867" fill="none"/><g fill="#E58A3A" id="why-dots"></g></svg>
+      <div class="seg" id="why-mode" style="margin:10px 0"><button type="button" data-v="vlm" data-fx="why:0"><span lang="en">Ordinary VLM</span><span lang="zh">一般 VLM</span></button><button type="button" data-v="cpj" data-fx="why:1">Agri-CPJ</button></div>
+      <div id="why-out"></div>
+    </div></div>
+  </div>
+</div></section>
+
+<section class="slide" id="why-b" data-sec="why"><div class="sin">
+  <div class="s-head"><span class="sec-num">00</span><div><h2><span lang="en">Three problems, three design choices</span><span lang="zh">三個問題，三個設計</span></h2><p class="take"><span lang="en">Caption + VQA + judge already existed; what is new is adapting each stage to agriculture</span><span lang="zh">「描述＋問答＋評審」早就有，新的是每一關都針對農業調整</span></p></div></div>
+  <div class="cards3">
+    <div class="card"><p class="card-h con"><span lang="en">Saw it, never said it</span><span lang="zh">看到了，卻沒寫下來</span></p><p><span lang="en">The model encodes lesions and veins, then jumps to an answer</span><span lang="zh">模型有看到病斑、葉脈，卻直接跳到答案</span></p><p class="pro">→ <span lang="en">Caption first, crop and disease names withheld</span><span lang="zh">先寫描述，而且不准寫作物名和病名</span></p></div>
+    <div class="card"><p class="card-h con"><span lang="en">One answer, one angle</span><span lang="zh">一個回答只顧一面</span></p><p><span lang="en">It covers the disease or the crop, rarely both</span><span lang="zh">講了病害就漏了作物，或反過來</span></p><p class="pro">→ <span lang="en">Two answers from fixed viewpoints</span><span lang="zh">固定從兩個視角各答一次</span></p></div>
+    <div class="card"><p class="card-h con"><span lang="en">Wrong, but where?</span><span lang="zh">錯了，錯在哪？</span></p><p><span lang="en">A label or heat map gives nothing specific to argue with</span><span lang="zh">只有標籤或熱圖，沒辦法具體反駁</span></p><p class="pro">→ <span lang="en">Judge scores by an agricultural rubric and writes why</span><span lang="zh">評審用農業評分表打分，並寫下理由</span></p></div>
+  </div>
+  <p class="note" style="font-size:18px"><span lang="en">The authors claim the record is <b>inspectable</b>, not that it is a <b>faithful</b> account of what the model computed.</span><span lang="zh">作者只主張這些紀錄<b>可以檢查</b>，沒有主張它<b>忠實反映</b>模型內部的計算。</span></p>
+</div></section>
+
+<div class="fx-slot" data-sec="pipe"></div>
+<section class="slide" id="pipe" data-sec="pipe"><div class="sin">
+  <div class="s-head"><span class="sec-num">01</span><div><h2><span lang="en">Caption → two answers → judge</span><span lang="zh">描述 → 兩個回答 → 評審</span></h2><p class="take"><span lang="en">All API calls: no weights updated, no GPU needed</span><span lang="zh">全部都是 API 呼叫：不更新權重，也不需要 GPU</span></p></div></div>
+  <div class="figure">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Algorithm 1, step by step</span><span lang="zh">演算法 1，逐步走</span></p><span class="badge real">PAPER</span></div>
+    <div class="demo wide"><div class="demo-vis"><svg class="stage" id="pipe-svg" viewBox="0 0 640 262"></svg></div>
+      <div class="demo-side">
+        <div class="ctrls" style="grid-column:auto"><div class="ctrl-row"><span class="ctrl-lab"><span lang="en">first caption</span><span lang="zh">第一版描述</span></span><div class="seg" id="pipe-br"><button type="button" data-v="refine" data-fx="pipe:1">s &lt; τ</button><button type="button" data-v="pass" data-fx="pipe:1">s ≥ τ</button></div></div>
+        <div class="btns"><button class="btn primary" type="button" id="pipe-next" data-fx="pipe:0"><span lang="en">Next step ▸</span><span lang="zh">下一步 ▸</span></button><button class="btn" type="button" id="pipe-reset"><span lang="en">Reset</span><span lang="zh">重來</span></button></div></div>
+        <p class="note" id="pipe-note" style="grid-column:auto;margin:0"></p>
+      </div></div>
+  </div>
+</div></section>
+
+<div class="fx-slot" data-sec="cap"></div>
+<section class="slide" id="cap" data-sec="cap"><div class="sin">
+  <div class="s-head"><span class="sec-num">02</span><div><h2><span lang="en">Quality gate: below 8, rewrite once</span><span lang="zh">品質關卡：低於 8 分就改寫一次</span></h2><p class="take"><span lang="en">The rewrite is accepted as is, with no second scoring</span><span lang="zh">改寫後直接採用，不再重新評分</span></p></div></div>
+  <div class="figure">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Move the five scores</span><span lang="zh">調整五個面向的分數</span></p><span class="badge">TOY</span><p class="fig-note"><span lang="en">Captions and the total of 7 are from Fig. 2; the per-dimension split and w = 1 are assumed</span><span lang="zh">描述文字與總分 7 取自論文圖 2；各面向分數與權重 w = 1 為假設</span></p></div>
+    <div class="demo" style="grid-template-columns:1fr 1fr">
+      <div class="demo-vis"><div class="ctrls" id="cap-ctrls"></div></div>
+      <div class="demo-side" style="display:flex"><div class="scores" id="cap-scores"></div><div id="cap-out"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="slide" id="cap-b" data-sec="cap"><div class="sin">
+  <div class="s-head"><span class="sec-num">02</span><div><h2><span lang="en">Write what you see, not what you conclude</span><span lang="zh">只寫看到的，不寫結論</span></h2><p class="take"><span lang="en">About 35% of first captions still leaked a diagnostic hint</span><span lang="zh">第一版描述約 35% 仍夾帶診斷暗示</span></p></div></div>
+  <div class="figure" style="--fz:1.4">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Would this phrase be fine in a caption? Click to check</span><span lang="zh">這句可以寫進描述嗎？點一下看答案</span></p><span class="badge real">PAPER</span></div>
+    <div style="padding:12px 14px"><div id="leak"></div><button class="btn" type="button" id="leak-all" style="margin-top:10px"><span lang="en">Show / hide all</span><span lang="zh">全部顯示／隱藏</span></button></div>
+  </div>
+</div></section>
+
+<div class="fx-slot" data-sec="vqa"></div>
+<section class="slide" id="vqa" data-sec="vqa"><div class="sin">
+  <div class="s-head"><span class="sec-num">03</span><div><h2><span lang="en">Ask twice, from two viewpoints</span><span lang="zh">同一題，從兩個視角各答一次</span></h2><p class="take"><span lang="en">The two answers must differ in content, not just wording</span><span lang="zh">兩個回答要內容不同，不只是換句話說</span></p></div></div>
+  <div class="figure">
+    <div class="fig-head"><p class="fig-title"><span lang="en">The pair depends on the question type</span><span lang="zh">視角組合隨題型改變</span></p><span class="badge real">PAPER</span></div>
+    <div class="demo wide"><div class="demo-vis">
+      <div class="seg" id="vqa-task" style="margin-bottom:12px"><button type="button" data-v="rec" data-fx="vqa:0"><span lang="en">Recognition</span><span lang="zh">辨識題</span></button><button type="button" data-v="know" data-fx="vqa:0"><span lang="en">Knowledge</span><span lang="zh">知識題</span></button></div>
+      <svg class="stage" id="vqa-svg" viewBox="0 0 600 230"></svg></div></div>
+  </div>
+</div></section>
+
+<section class="slide" id="vqa-b" data-sec="vqa"><div class="sin">
+  <div class="s-head"><span class="sec-num">03</span><div><h2><span lang="en">Examples help Qwen a lot, GPT not at all</span><span lang="zh">加範例：Qwen 大進步，GPT 反而退步</span></h2><p class="take"><span lang="en">Three examples from a fixed pool of five</span><span lang="zh">從固定的 5 個範例中取 3 個</span></p></div></div>
+  <div class="figure" style="--fz:1.35">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Change after adding 3 examples (from Table 2)</span><span lang="zh">加入 3 個範例後的變化（由表 2 計算）</span></p><span class="badge real">PAPER</span></div>
+    <div style="padding:12px 14px"><div class="tablewrap"><table id="few-table"></table></div></div>
+  </div>
+  <ul class="pts" style="font-size:21px"><li><span lang="en">Authors' guess, untested: GPT-5-Nano gets enough from the caption, so examples add noise</span><span lang="zh">作者的推測（未驗證）：GPT-5-Nano 靠描述就夠，範例反而是雜訊</span></li><li><span lang="en">Five examples add under 1 pp over three</span><span lang="zh">5 個範例比 3 個只多不到 1 個百分點</span></li></ul>
+</div></section>
+
+<div class="fx-slot" data-sec="judge"></div>
+<section class="slide" id="judge" data-sec="judge"><div class="sin">
+  <div class="s-head"><span class="sec-num">04</span><div><h2><span lang="en">The judge scores both and keeps the higher</span><span lang="zh">評審替兩個回答打分，留下高的</span></h2><p class="take"><span lang="en">Length is not scored: verbosity errors fell from about 12% to 5%</span><span lang="zh">不計長度：因冗長而選錯的比例從約 12% 降到 5%</span></p></div></div>
+  <div class="figure" style="--fz:1.3">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Tomato leaf, early blight</span><span lang="zh">番茄葉，早疫病</span></p><span class="badge">TOY</span><p class="fig-note"><span lang="en">Totals 4.8 and 4.2 are the paper's; the per-criterion split and length scores are made up</span><span lang="zh">總分 4.8 與 4.2 是論文數字；各項分數與長度分數為虛構</span></p></div>
+    <div class="demo wide"><div class="demo-vis"><div class="tablewrap"><table id="j-table"></table></div></div>
+      <div class="demo-side"><div class="ctrls" style="grid-column:auto"><div class="ctrl-row" data-fx="judge:0"><span class="ctrl-lab"><span lang="en">score length?</span><span lang="zh">長度也計分？</span></span><div class="seg" id="j-len"><button type="button" data-v="0"><span lang="en">No (final)</span><span lang="zh">否（定案）</span></button><button type="button" data-v="1"><span lang="en">Yes (early)</span><span lang="zh">是（早期）</span></button></div></div></div><p class="note" id="j-note" style="grid-column:auto;margin:0"></p></div></div>
+  </div>
+</div></section>
+
+<section class="slide" id="judge-b" data-sec="judge"><div class="sin">
+  <div class="s-head"><span class="sec-num">04</span><div><h2><span lang="en">What the user gets back</span><span lang="zh">使用者最後拿到什麼</span></h2><p class="take"><span lang="en">Disagree? Point to the exact sentence</span><span lang="zh">不同意？可以指出是哪一句</span></p></div></div>
+  <div class="figure" style="--fz:1.3">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Early blight example (§4.5, condensed)</span><span lang="zh">早疫病範例（§4.5，節錄）</span></p><span class="badge real">PAPER</span></div>
+    <div style="padding:12px 14px"><div class="tablewrap"><table><tbody>
+      <tr><td><b>C*</b></td><td><span lang="en">Compound pinnate leaf; concentric ring-shaped necrotic lesions, dark centres with chlorotic halos; older lower leaves; 5–15 mm; about 15–20% of the surface</span><span lang="zh">羽狀複葉；同心輪紋壞死斑，中央深褐、外圍黃暈；集中在下位老葉；直徑 5–15 mm；約佔葉面 15–20%</span></td></tr>
+      <tr><td style="white-space:nowrap"><b style="color:var(--warm)">A⁽¹⁾ 4.8 ✓</b></td><td><span lang="en">Names <i>Alternaria solani</i> and proposes a fungicide rotation</span><span lang="zh">指出病原 <i>Alternaria solani</i>，並提出殺菌劑輪替方案</span></td></tr>
+      <tr><td style="white-space:nowrap"><b>A⁽²⁾ 4.2</b></td><td><span lang="en">Accurate tomato morphology, but no pathogen</span><span lang="zh">番茄形態正確，但沒有提到病原</span></td></tr>
+      <tr><td><b>R</b></td><td><span lang="en">Answer 1 gives a precise pathogen, detailed symptoms and actionable treatment; Answer 2 offers little for management</span><span lang="zh">回答 1 病原明確、症狀詳細、處置可行；回答 2 對管理決策幫助有限</span></td></tr>
+    </tbody></table></div></div>
+  </div>
+  <div class="cards2" style="margin-top:18px">
+    <div class="card" style="padding:14px 20px"><span class="pro">✓ <span lang="en">Judge sees</span><span lang="zh">評審看得到</span></span><br><span lang="en">caption, question, both answers</span><span lang="zh">描述、問題、兩個回答</span></div>
+    <div class="card" style="padding:14px 20px"><span class="con">✗ <span lang="en">Judge does not see</span><span lang="zh">評審看不到</span></span><br><span lang="en">the image, the correct answer</span><span lang="zh">原圖、正確答案</span></div>
+  </div>
+</div></section>
+
+<div class="fx-slot" data-sec="trust"></div>
+<section class="slide" id="trust" data-sec="trust"><div class="sin">
+  <div class="s-head"><span class="sec-num">05</span><div><h2><span lang="en">Judge vs experts: κ = 0.90</span><span lang="zh">評審和專家的一致性：κ = 0.90</span></h2><p class="take"><span lang="en">κ removes the agreement you would get by luck</span><span lang="zh">κ 會扣掉「碰巧一致」的部分</span></p></div></div>
+  <div class="figure">
+    <div class="fig-head"><p class="fig-title"><span lang="en">5 PhD plant pathologists, 396 answer pairs</span><span lang="zh">5 位植物病理學博士，396 組回答</span></p><span class="badge">TOY</span><p class="fig-note"><span lang="en">Start values: P<sub>o</sub> = 0.96 is the paper's; P<sub>e</sub> = 0.60 is back-calculated from κ = 0.90</span><span lang="zh">起始值：P<sub>o</sub> = 0.96 是論文數字；P<sub>e</sub> = 0.60 由 κ = 0.90 反推</span></p></div>
+    <div class="demo wide"><div class="demo-vis"><svg class="stage" id="k-svg" viewBox="0 0 600 110"></svg></div>
+      <div class="demo-side"><div class="ctrls">
+        <div class="ctrl-row" data-fx="trust:0" data-link="po"><label class="ctrl-lab" for="k-po"><span lang="en">observed P<sub>o</sub></span><span lang="zh">實際一致 P<sub>o</sub></span></label><input type="range" id="k-po" min="0.5" max="1" step="0.01"><span class="kval" id="k-pov"></span></div>
+        <div class="ctrl-row" data-fx="trust:0" data-link="pe"><label class="ctrl-lab" for="k-pe"><span lang="en">by chance P<sub>e</sub></span><span lang="zh">碰巧一致 P<sub>e</sub></span></label><input type="range" id="k-pe" min="0" max="0.9" step="0.01"><span class="kval" id="k-pev"></span></div>
+      </div><div class="scores" id="k-scores"></div></div></div>
+  </div>
+</div></section>
+
+<section class="slide" id="trust-b" data-sec="trust"><div class="sin">
+  <div class="s-head"><span class="sec-num">05</span><div><h2><span lang="en">Which numbers count as evidence?</span><span lang="zh">哪些數字才算證據？</span></h2><p class="take"><span lang="en">Compare with ground truth or experts, not with the judge's own scores</span><span lang="zh">要和正確答案或專家比，不能和評審自己的分數比</span></p></div></div>
+  <div class="kpis">
+    <div class="kpi"><p class="kpi-v">73%</p><p class="kpi-k"><span lang="en">of chosen answers are correct, vs 51% for a random pick</span><span lang="zh">選中的回答正確；隨機挑只有 51%</span></p></div>
+    <div class="kpi"><p class="kpi-v">96.0%</p><p class="kpi-k"><span lang="en">agreement with the expert majority</span><span lang="zh">和專家多數意見一致</span></p></div>
+    <div class="kpi"><p class="kpi-v">8.5%</p><p class="kpi-k"><span lang="en">of choices flip when the order is swapped (AgMMU, 200 questions)</span><span lang="zh">交換順序後會改選（AgMMU，200 題）</span></p></div>
+  </div>
+  <ul class="pts">
+    <li><span lang="en">4.9 vs 3.6 for chosen vs rejected is <b>not</b> evidence: the judge picks the higher score by rule</span><span lang="zh">選中 4.9 分、落選 3.6 分<b>不算</b>證據：規則本來就是選高分的</span></li>
+    <li><span lang="en">Hard cases drop: early stage 88%, co-infection 82%</span><span lang="zh">難題一致性較低：早期症狀 88%、複合感染 82%</span></li>
+    <li><span lang="en">Experts only checked CDDMBench</span><span lang="zh">專家只驗證了 CDDMBench</span></li>
+  </ul>
+</div></section>
+
+<div class="fx-slot" data-sec="cddm"></div>
+<section class="slide" id="cddm" data-sec="cddm"><div class="sin">
+  <div class="s-head"><span class="sec-num">06</span><div><h2><span lang="en">CDDMBench: add one part at a time</span><span lang="zh">CDDMBench：一次加一個元件</span></h2><p class="take"><span lang="en">3,963 test images, plus 20 knowledge questions</span><span lang="zh">3,963 張測試圖，加上 20 題知識問答</span></p></div></div>
+  <div class="figure" style="--fz:1.36">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Results from Table 2</span><span lang="zh">表 2 的結果</span></p><span class="badge real">PAPER</span></div>
+    <div class="demo wide"><div class="demo-vis"><div class="bars wide" id="cd-bars"></div></div>
+      <div class="demo-side"><div class="ctrls" style="grid-column:1/-1" data-fx="cddm:0">
+        <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">answering model</span><span lang="zh">回答模型</span></span><div class="seg" id="cd-m"><button type="button" data-v="gpt">GPT-5-Nano</button><button type="button" data-v="qwen">Qwen-VL-Chat</button></div></div>
+        <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">caption model</span><span lang="zh">描述模型</span></span><div class="seg" id="cd-c"><button type="button" data-v="mini">GPT-5-mini</button><button type="button" data-v="q72">Qwen2.5-VL-72B</button></div></div>
+        <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">task</span><span lang="zh">任務</span></span><div class="seg" id="cd-t"><button type="button" data-v="1"><span lang="en">Disease</span><span lang="zh">病害分類</span></button><button type="button" data-v="0"><span lang="en">Crop</span><span lang="zh">作物分類</span></button><button type="button" data-v="2"><span lang="en">Knowledge QA</span><span lang="zh">知識問答</span></button></div></div>
+      </div></div></div>
+  </div>
+</div></section>
+
+<section class="slide" id="cddm-b" data-sec="cddm"><div class="sin">
+  <div class="s-head"><span class="sec-num">06</span><div><h2><span lang="en">Having a caption matters more than polishing it</span><span lang="zh">有描述，比把描述修好更重要</span></h2><p class="take"><span lang="en">GPT-5-Nano, disease: +19.20 from a raw caption, +1.20 from refining</span><span lang="zh">GPT-5-Nano 病害分類：原始描述 +19.20，改寫再 +1.20</span></p></div></div>
+  <div class="figure" style="--fz:1.3">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Qwen2.5-VL-72B captions (Table 3)</span><span lang="zh">Qwen2.5-VL-72B 的描述（表 3）</span></p><span class="badge real">PAPER</span></div>
+    <div style="padding:12px 14px"><div class="tablewrap"><table id="raw-table"></table></div></div>
+  </div>
+  <ul class="pts" style="font-size:21px"><li><span lang="en">Refining also strips diagnostic hints from the caption</span><span lang="zh">改寫的另一個作用，是清掉描述裡的診斷暗示</span></li><li><span lang="en">Qwen's crop accuracy barely moves until examples are added</span><span lang="zh">Qwen 的作物分類要等加入範例後才明顯進步</span></li></ul>
+</div></section>
+
+<div class="fx-slot" data-sec="agmmu"></div>
+<section class="slide" id="agmmu" data-sec="agmmu"><div class="sin">
+  <div class="s-head"><span class="sec-num">07</span><div><h2><span lang="en">AgMMU: same prompts, multiple choice</span><span lang="zh">AgMMU：提示詞不改，換成選擇題</span></h2><p class="take"><span lang="en">GPT-5-Nano 66.23% → 77.84%; GPT-4o is still ahead at 85.25%</span><span lang="zh">GPT-5-Nano 66.23% → 77.84%；GPT-4o 仍以 85.25% 領先</span></p></div></div>
+  <div class="figure" style="--fz:1.3">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Accuracy by task, 767 questions (Table 5)</span><span lang="zh">各類題目準確率，共 767 題（表 5）</span></p><span class="badge real" id="ag-badge">PAPER</span></div>
+    <div class="demo wide"><div class="demo-vis"><svg class="stage" id="ag-svg" viewBox="0 0 640 236"></svg></div>
+      <div class="demo-side"><div class="ctrls" style="grid-column:1/-1" data-fx="agmmu:0">
+        <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">answering model</span><span lang="zh">回答模型</span></span><div class="seg" id="ag-m"><button type="button" data-v="gpt">GPT-5-Nano</button><button type="button" data-v="qwen">Qwen-VL-Chat</button></div></div>
+        <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">Table 5</span><span lang="zh">表 5 數字</span></span><div class="seg" id="ag-v"><button type="button" data-v="print"><span lang="en">as printed</span><span lang="zh">照論文</span></button><button type="button" data-v="swap"><span lang="en">columns swapped back</span><span lang="zh">欄位換回（見下一張）</span></button></div></div>
+      </div></div></div>
+  </div>
+</div></section>
+
+<section class="slide" id="agmmu-b" data-sec="agmmu"><div class="sin">
+  <div class="s-head"><span class="sec-num">07</span><div><h2><span lang="en">Check: two columns in Table 5 look swapped</span><span lang="zh">驗算：表 5 有兩欄疑似對調</span></h2><p class="take"><span lang="en">Accuracy × number of questions should be a whole number</span><span lang="zh">準確率 × 題數，應該要是整數</span></p></div></div>
+  <div class="figure" style="--fz:1.25">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Pick a row of Table 5</span><span lang="zh">選表 5 的一列</span></p><span class="badge">CHECK</span></div>
+    <div class="demo wide"><div class="demo-vis" data-fx="agmmu:1"><div class="seg" id="ck-row" style="margin-bottom:10px;border-radius:14px"></div><div class="tablewrap"><table id="ck-table"></table></div><p class="note" id="ck-note" style="margin:10px 0 0"></p></div></div>
+  </div>
+  <ul class="pts" style="font-size:20px;margin:14px 0 0">
+    <li><span lang="en">Paper's claim: the judge hurts GPT-5-Nano on management questions, 90.06 → 74.48 (p = 0.0003)</span><span lang="zh">論文結論：評審讓 GPT-5-Nano 的管理建議題退步，90.06 → 74.48（p = 0.0003）</span></li>
+    <li><span lang="en">Swapped back: 90.06 → 92.55, so that drop disappears</span><span lang="zh">換回後：90.06 → 92.55，退步消失</span></li>
+    <li><span lang="en">This is my inference; only the authors can confirm it</span><span lang="zh">這是本頁的推論，仍需作者確認</span></li>
+  </ul>
+</div></section>
+
+<section class="slide" id="mirage" data-sec="agmmu"><div class="sin">
+  <div class="s-head"><span class="sec-num">07</span><div><h2><span lang="en">MIRAGE: a harder, broader test</span><span lang="zh">MIRAGE：更難、更廣的測試</span></h2><p class="take"><span lang="en">8,184 cases, 7,600+ biological entities, same pipeline</span><span lang="zh">8,184 筆、7,600 多種生物實體，流程完全不改</span></p></div></div>
+  <div class="figure" data-fx="agmmu:2">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Identification accuracy (Table 6)</span><span lang="zh">辨識準確率（表 6）</span></p><span class="badge real">PAPER</span></div>
+    <div style="padding:14px"><div class="bars wide" id="mi-bars"></div><p class="note" style="margin:12px 0 0"><span lang="en">Green = Agri-CPJ, written as caption model + answering model. Blue = zero-shot baselines.</span><span lang="zh">綠色＝Agri-CPJ（描述模型＋回答模型）；藍色＝零樣本基準。</span></p></div>
+  </div>
+</div></section>
+
+<div class="fx-slot" data-sec="cost"></div>
+<section class="slide" id="cost" data-sec="cost"><div class="sin">
+  <div class="s-head"><span class="sec-num">08</span><div><h2><span lang="en">About $0.0014 per question</span><span lang="zh">每題約 0.0014 美元</span></h2><p class="take"><span lang="en">One caption can serve many questions about the same photo</span><span lang="zh">同一張照片的描述可以重複用在多個問題</span></p></div></div>
+  <div class="figure" style="--fz:1.3">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Cost per question by stage</span><span lang="zh">每題成本，依階段</span></p><span class="badge">TOY</span><p class="fig-note"><span lang="en">At 80% and 1 question this equals Table 1; other settings are extrapolated</span><span lang="zh">80%、1 題時等於表 1；其他設定為推算</span></p></div>
+    <div class="demo wide"><div class="demo-vis"><div class="bars wide" id="co-bars"></div></div>
+      <div class="demo-side"><div class="ctrls" data-fx="cost:0">
+        <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">models</span><span lang="zh">模型組合</span></span><div class="seg" id="co-m"><button type="button" data-v="gpt">GPT</button><button type="button" data-v="qwen">Qwen</button></div></div>
+        <div class="ctrl-row" data-link="r"><label class="ctrl-lab" for="co-r"><span lang="en">rewrite rate</span><span lang="zh">改寫比例</span></label><input type="range" id="co-r" min="0" max="1" step="0.05"><span class="kval" id="co-rv"></span></div>
+        <div class="ctrl-row" data-link="n"><label class="ctrl-lab" for="co-n"><span lang="en">questions / photo</span><span lang="zh">每張照片題數</span></label><input type="range" id="co-n" min="1" max="10" step="1"><span class="kval" id="co-nv"></span></div>
+      </div><div class="scores" id="co-scores"></div></div></div>
+  </div>
+</div></section>
+
+<div class="fx-slot" data-sec="limits"></div>
+<section class="slide" id="limits" data-sec="limits"><div class="sin">
+  <div class="s-head"><span class="sec-num">09</span><div><h2><span lang="en">Where it fails</span><span lang="zh">會在哪裡失敗</span></h2><p class="take"><span lang="en">150 sampled predictions (Table 4)</span><span lang="zh">抽樣 150 筆預測（表 4）</span></p></div></div>
+  <div class="figure">
+    <div class="fig-head"><p class="fig-title"><span lang="en">Four main error types</span><span lang="zh">四種主要錯誤</span></p><span class="badge real">PAPER</span></div>
+    <div style="padding:14px"><div class="bars wide" id="li-bars"></div></div>
+  </div>
+  <ul class="pts" style="font-size:21px">
+    <li><span lang="en">Early stage: the image lacks the signal, so it should say “not sure”</span><span lang="zh">早期症狀：圖裡本來就沒有線索，應該回答「無法判斷」</span></li>
+    <li><span lang="en">Co-infection: needs several labels, not one winner</span><span lang="zh">複合感染：需要多個標籤，而不是只選一個</span></li>
+  </ul>
+</div></section>
+
+<section class="slide" id="limits-b" data-sec="limits"><div class="sin">
+  <div class="s-head"><span class="sec-num">09</span><div><h2><span lang="en">Limitations</span><span lang="zh">限制</span></h2><p class="take"><span lang="en">A starting point for checking, not a prescription</span><span lang="zh">是查證的起點，不是處方</span></p></div></div>
+  <ul class="pts">
+    <li><span lang="en">Pesticide advice cites no source and may not be legal locally</span><span lang="zh">用藥建議沒有附來源，也不一定符合當地法規</span></li>
+    <li><span lang="en">A readable rationale is not proof of how the judge decided</span><span lang="zh">理由讀得懂，不代表評審真的是這樣決定的</span></li>
+    <li><span lang="en">Nutrient deficiency, pests and herbicide injury can look like disease</span><span lang="zh">缺素、蟲害、藥害可能看起來像病害</span></li>
+    <li><span lang="en">No controlled test on unseen crops, regions or cameras</span><span lang="zh">沒有在全新作物、地區、相機上做控制實驗</span></li>
+    <li><span lang="en">Hosted models can change, so exact numbers may not reproduce</span><span lang="zh">線上模型會更新，數字不一定能重現</span></li>
+  </ul>
+  <p class="ref">W. Zhang et al., <i>Computers and Electronics in Agriculture</i> 254 (2026) 112404, <a href="https://doi.org/10.1016/j.compag.2026.112404">doi:10.1016/j.compag.2026.112404</a>. <span lang="en">Independent walkthrough; figures redrawn. Authors' code:</span><span lang="zh">本頁為獨立導讀，圖為重畫。作者程式碼：</span> <a href="https://github.com/CPJ-Agricultural/CPJ-Agricultural-Diagnosis">CPJ-Agricultural-Diagnosis</a></p>
+</div></section>
+</main>
+</div>
+
+<script>
+'use strict';
+/* ============================ helpers ============================ */
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+let lang = 'zh';
+const T = (en, zh) => lang === 'zh' ? zh : en;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const f2 = x => x.toFixed(2), f3 = x => x.toFixed(3);
+const lk = k => k ? ` data-link="${k}"` : '';
+const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'start'}" font-size="${o.fs || 11}" font-weight="${o.w || 400}" fill="${o.c || '#E7EBF3'}"${o.sans ? ' style="font-family:var(--sans)"' : ''}${lk(o.lk)}>${esc(s)}</text>`;
+const stat = rows => rows.map(x => `<div class="score"${lk(x[4])}><p class="score-k">${x[0]}</p><p class="score-v"${x[3] ? ` style="color:${x[3]}"` : ''}>${x[1]}</p><p class="score-n">${x[2] || ''}</p></div>`).join('');
+const tip = $('#tip');
+function showTip(html, e){ tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = clamp(e.clientX + 14, 4, innerWidth - w - 6) + 'px'; tip.style.top = clamp(e.clientY + 14, 4, innerHeight - h - 6) + 'px'; }
+function hideTip(){ tip.style.display = 'none'; }
+document.addEventListener('mousemove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el.dataset.tip, e); else hideTip(); });
+
+/* deterministic randomness: mulberry32 + a murmur-style 32-bit mixer (toy hash, NOT cryptographic) */
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r){ let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function mix(h){ h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; }
+function hashN(...xs){ let h = 0x9747b28c; for (const x of xs) h = mix(h ^ Math.imul((x >>> 0) + 0x9e3779b9, 0x01000193)); return h; }
+function hashStr(s){ let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return mix(h); }
+const hex = n => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
+
+/* ============================ formulas (KaTeX) ============================ */
+const KOPT = {throwOnError: false, strict: false, trust: c => c.command === '\\htmlData'};
+const H = (k, x) => `\\htmlData{link=${k}}{${x}}`;
+const Tx = (en, zh) => `\\text{${T(en, zh)}}`;
+function renderTex(el, src, display = true){
+  if (window.katex) { try { katex.render(src, el, Object.assign({displayMode: display}, KOPT)); el.classList.remove('tex-fallback'); return; } catch (e) {} }
+  el.textContent = src; el.classList.add('tex-fallback');
+}
+/* one colour per link key, in order of first appearance */
+const LK_PAL = ['#F4C26B', '#8CB8FF', '#5FD3A0', '#FF8FB3', '#C2B4FF', '#FF9E7B', '#5CD6E0', '#C5E478'];
+const LKC = {};
+function linkColor(k){ if (!(k in LKC)) LKC[k] = LK_PAL[Object.keys(LKC).length % LK_PAL.length]; return LKC[k]; }
+function paintLinks(root = document){ root.querySelectorAll('[data-link]').forEach(e => { const k = e.getAttribute('data-link').split(/\s+/)[0]; if (k) e.style.setProperty('--lk', linkColor(k)); }); }
+
+const SECS = ['why', 'pipe', 'cap', 'vqa', 'judge', 'trust', 'cddm', 'agmmu', 'cost', 'limits'];
+const SEC_T = {why: ['00', 'Problem', '問題'], pipe: ['01', 'Pipeline', '整體流程'], cap: ['02', 'Caption', '圖像描述'], vqa: ['03', 'Two answers', '雙視角回答'], judge: ['04', 'Judge', '評審選答'],
+  trust: ['05', 'Agreement', '評審可信度'], cddm: ['06', 'CDDMBench', 'CDDMBench'], agmmu: ['07', 'AgMMU and MIRAGE', 'AgMMU 與 MIRAGE'], cost: ['08', 'Cost', '成本'], limits: ['09', 'Failure rates', '錯誤比例']};
+const FXA = {};          // active formula index per section
+const FX = {};           // section -> () => [{name:[en,zh], tex, role:[en,zh]}]
+
+function buildPane(){
+  const pane = $('#fpane');
+  SECS.forEach(sec => {
+    const g = document.createElement('div'); g.className = 'fg'; g.id = 'fg-' + sec; g.dataset.sec = sec;
+    g.innerHTML = `<a class="fg-head" href="#${sec}"><b>${SEC_T[sec][0]}</b><span class="fg-name"></span></a><div class="fg-body"></div>`;
+    pane.append(g);
+    g.querySelector('.fg-body').addEventListener('click', e => { const s = e.target.closest('.fx-step'); if (!s) return; FXA[sec] = +s.dataset.i; markFx(sec); });
+  });
+  placePane();
+}
+const paneMq = matchMedia('(min-width:1100px)');
+function placePane(){ SECS.forEach(sec => { const g = $('#fg-' + sec), slot = $(`.fx-slot[data-sec="${sec}"]`);
+  if (paneMq.matches) { if (g.parentElement !== $('#fpane')) $('#fpane').append(g); } else if (slot && g.parentElement !== slot) slot.append(g); });
+  /* keep the pane order */ if (paneMq.matches) SECS.forEach(sec => $('#fpane').append($('#fg-' + sec))); }
+paneMq.addEventListener('change', placePane);
+
+function drawFx(sec){
+  const g = $('#fg-' + sec); if (!g || !FX[sec]) return;
+  g.querySelector('.fg-name').textContent = T(SEC_T[sec][1], SEC_T[sec][2]);
+  const items = FX[sec](), body = g.querySelector('.fg-body');
+  if (FXA[sec] == null) FXA[sec] = 0;
+  items.forEach((it, i) => {
+    let step = body.children[i];
+    if (!step) { step = document.createElement('div'); step.className = 'fx-step'; step.dataset.i = i;
+      step.innerHTML = '<p class="fx-title"><span></span><b></b></p><div class="fx-item"><span class="tex"></span></div><p class="fx-role"></p>'
+        + `<details class="sym-details" data-sk="${sec}:${i}"><summary></summary><table class="sym-table"><thead><tr><th></th><th></th></tr></thead><tbody></tbody></table></details>`; body.append(step);
+      const d = step.querySelector('.sym-details'); d.open = !SYM_SHUT.has(d.dataset.sk);
+      d.addEventListener('toggle', () => { if (d.open) SYM_SHUT.delete(d.dataset.sk); else SYM_SHUT.add(d.dataset.sk); try { localStorage.setItem('agricpj-symshut', JSON.stringify([...SYM_SHUT])); } catch (e) {} }); }
+    const key = lang + '|' + it.tex;
+    step.querySelector('.fx-title span').textContent = String(i + 1).padStart(2, '0');
+    step.querySelector('.fx-title b').textContent = T(it.name[0], it.name[1]);
+    const t = step.querySelector('.tex');
+    if (t.dataset.key !== key) { t.dataset.key = key; renderTex(t, it.tex); }
+    step.querySelector('.fx-role').innerHTML = T(it.role[0], it.role[1]);
+    symTable(step, (SYMS[sec] || [])[i] || []);
+  });
+  while (body.children.length > items.length) body.lastElementChild.remove();
+  paintLinks(g); markFx(sec); reHot();
+}
+/* symbol table under each formula: [tex, English, 中文] */
+let SYM_SHUT = new Set(); try { SYM_SHUT = new Set(JSON.parse(localStorage.getItem('agricpj-symshut') || '[]')); } catch (e) {}
+function symTable(step, rows){
+  const d = step.querySelector('.sym-details'); d.hidden = !rows.length; if (!rows.length) return;
+  const key = lang + '|' + rows.length + '|' + rows.map(r => r[0]).join('|');
+  if (d.dataset.key === key) return; d.dataset.key = key;
+  d.querySelector('summary').innerHTML = T('Symbols in this formula', '符號表') + ` <small>(${rows.length})</small>`;
+  const th = d.querySelectorAll('th'); th[0].textContent = T('Symbol', '符號'); th[1].textContent = T('Meaning', '意思');
+  const tb = d.querySelector('tbody'); tb.innerHTML = rows.map(() => '<tr><td><span class="stex"></span></td><td></td></tr>').join('');
+  [...tb.children].forEach((tr, j) => { const r = rows[j]; renderTex(tr.querySelector('.stex'), r[0], false); tr.children[1].innerHTML = T(r[1], r[2]); });
+}
+/* ============================ symbol tables: [tex, English, 中文] ============================ */
+const S_I = ['I', 'input leaf image', '輸入的葉片圖像'], S_Q = ['Q', 'diagnostic question', '診斷問題'], S_CS = [H('cs', 'C^*'), 'final caption', '最終採用的描述'], S_C0 = [H('c0', 'C_0'), 'first caption', '第一版描述'],
+  S_VQA = ['\\mathcal M_{\\mathrm{VQA}}', 'answering model (GPT-5-Nano or Qwen-VL-Chat)', '回答模型（GPT-5-Nano 或 Qwen-VL-Chat）'], S_VLM = ['\\mathcal M_{\\mathrm{VLM}}', 'caption model (GPT-5-mini or Qwen2.5-VL-72B)', '描述模型（GPT-5-mini 或 Qwen2.5-VL-72B）'],
+  S_A = ['A^{(1)},A^{(2)}', 'the two candidate answers', '兩個候選回答'], S_AS = [H('as', 'A^*'), 'chosen answer', '選中的回答'], S_TAU = [H('tau', '\\tau'), 'quality threshold (paper: 8 / 10)', '品質門檻（論文：8／10）'],
+  S_FEW = ['P_{\\mathrm{few}}', 'prompt with example captions that avoid crop and disease names', '提示詞，內含不提作物名與病名的範例'], S_FB = ['\\mathcal R(C_0)', 'feedback on what is lacking', '針對缺點的修改建議'], S_SC = ['s(C_0)', 'quality of the first caption', '第一版描述的品質分數'];
+const SYMS = {
+  why: [[['A', 'the single answer', '唯一的回答'], S_VQA, S_I, S_Q], [S_I, S_CS, S_A, S_AS, ['R', 'written reason from the judge', '評審寫下的理由']]],
+  pipe: [[S_I, S_Q, S_VLM, S_VQA, S_FEW, S_C0, S_SC, S_TAU, S_FB, S_CS, ['\\mathcal V_{\\mathrm{disease}},\\mathcal V_{\\mathrm{crop}}', 'disease / crop viewpoint', '病害／作物視角'], S_AS, ['R', 'rationale', '選擇理由']],
+    [['N_{\\mathrm{call}}', 'API calls for one question', '一題的 API 呼叫次數'], ['\\mathbf 1[\\cdot]', '1 if true, else 0', '成立為 1，否則為 0'], S_SC, S_TAU]],
+  cap: [[S_C0, S_VLM, S_I, S_FEW],
+    [[H('s', 's(C)'), 'quality score of caption C', '描述 C 的品質分數'], ['k', 'number of dimensions (5 here)', '面向數（這裡是 5）'], ['w_i', 'weight of dimension i (the main text gives no values; 1 here)', '第 i 個面向的權重（正文未給數值；這裡設 1）'], ['d_i(C)', 'score on dimension i: accuracy, completeness, specificity, relevance, clarity', '第 i 個面向的分數：準確、完整、具體、相關、清楚']],
+    [S_CS, S_C0, S_SC, S_TAU, S_FB, S_VLM, S_I]],
+  vqa: [[[H('v1', 'A^{(i)}'), 'answer from viewpoint i', '第 i 個視角的回答'], S_VQA, S_I, S_CS, S_Q, ['\\mathcal V_i', 'viewpoint i', '第 i 個視角']],
+    [['\\mathcal A', 'set of candidates', '候選回答的集合'], ['X', 'image, caption and question together', '圖像、描述、問題合在一起'], ['P_{\\mathrm{task}}', 'prompt for this task type', '該題型的提示詞']],
+    [['\\mathcal E', 'the n worked examples', 'n 個示範例子'], ['(I_j,C_j,Q_j,A_j)', 'image, caption, question, answer of example j', '第 j 個範例的圖像、描述、問題、回答'], ['\\propto', 'proportional to', '成正比'], ['n', 'number of examples (3 in the tables)', '範例數（表中用 3）']]],
+  judge: [[['\\mathrm{Score}(A)', 'mean score of answer A', '回答 A 的平均分數'], ['\\Omega', 'set of criteria', '評分項目的集合'], ['g_\\omega', 'score on criterion ω, in [0, 1]', '項目 ω 的分數，介於 0 到 1'], S_CS, S_Q],
+    [S_AS, ['\\mathcal A', 'the two candidates', '兩個候選回答'], ['\\arg\\max', 'the answer with the highest score', '取分數最高的回答']],
+    [S_AS, ['s^*', 'score of the chosen answer', '選中回答的分數'], ['s^-', 'score of the rejected answer', '落選回答的分數'], ['R', 'short rationale', '簡短理由']]],
+  trust: [[['\\kappa', "Cohen's kappa: 1 = perfect, 0 = luck", 'Cohen’s kappa：1 為完全一致，0 為碰運氣'], [H('po', 'P_o'), 'observed agreement', '實際一致的比例'], [H('pe', 'P_e'), 'agreement expected by chance', '碰巧一致的期望比例']]],
+  cddm: [[['\\Delta', 'gain in percentage points (points for QA)', '進步幅度（百分點；問答為分數）'], [H('full', '\\mathrm{Acc}_{\\mathrm{full}}'), 'full pipeline', '完整流程的結果'], [H('base', '\\mathrm{Acc}_{\\mathrm{base}}'), 'no caption, zero-shot', '無描述、零樣本的結果']],
+    [['z', 'how many standard errors apart', '相差幾個標準誤'], ['p_1,p_2', 'accuracy before / after', '前後的準確率'], ['\\bar p', 'pooled accuracy', '合併準確率'], ['n', 'number of test images', '測試圖數量']]],
+  agmmu: [[['\\mathrm{Acc}_t', 'accuracy on task t', '第 t 類題目的準確率'], ['n_t', 'questions in task t', '第 t 類的題數'], ['767', 'total questions', '總題數']],
+    [['c_t', 'number of correct answers, a whole number', '答對題數，必須是整數'], ['\\mathbb Z', 'the integers', '整數']],
+    [['\\mathrm{Acc},\\mathrm{Rel},\\mathrm{Comp},\\mathrm{Pars}', 'accuracy, relevance, completeness, parsimony', '準確、相關、完整、精簡'], ['\\text{W-Sum}', 'management guidance score, 0 to 1', '管理建議總分，0 到 1']]],
+  cost: [[[H('r', 'r'), 'share of captions that get rewritten', '需要改寫的描述比例'], [H('n', 'n'), 'questions sharing one caption', '共用同一份描述的題數'], ['c_{\\mathrm{cap}},c_{\\mathrm{ref}}', 'price of one caption / one rewrite', '一次描述／一次改寫的價格'], ['c_{\\mathrm{vqa}}', 'price of one answer', '一次回答的價格'], ['c_{\\mathrm{judge}}', 'price of one judgement', '一次評審的價格']],
+    [['t_{\\mathrm{in}},t_{\\mathrm{out}}', 'input / output tokens', '輸入／輸出 token 數'], ['\\pi_{\\mathrm{in}},\\pi_{\\mathrm{out}}', 'price per million tokens (USD)', '每百萬 token 的價格（美元）']]],
+  limits: [[['f_e', 'share of error type e', '錯誤類型 e 的比例']]]
+};
+function markFx(sec){ const body = $('#fg-' + sec + ' .fg-body'); if (!body) return; [...body.children].forEach((s, i) => s.classList.toggle('active', i === FXA[sec])); }
+/* a control with data-fx="sec:i" makes formula i of that section active and scrolls it into view in the pane */
+function fxFrom(e){
+  const h = e.target.closest && e.target.closest('[data-fx]'); if (!h) return;
+  const [sec, i] = h.dataset.fx.split(':'); FXA[sec] = +i; markFx(sec);
+  const step = $(`#fg-${sec} .fx-step[data-i="${i}"]`); if (step && paneMq.matches) paneReveal(step);
+}
+document.addEventListener('input', fxFrom, true); document.addEventListener('click', fxFrom, true);
+function paneReveal(el){ const pane = $('#fpane'), r = el.getBoundingClientRect(), pr = pane.getBoundingClientRect();
+  if (r.top < pr.top + 40 || r.bottom > pr.bottom - 20) pane.scrollTo({top: pane.scrollTop + r.top - pr.top - 60, behavior: 'smooth'}); }
+
+/* hover linking */
+let hotKey = null;
+function setHot(key){ $$('.hot').forEach(e => e.classList.remove('hot')); hotKey = key; if (key) $$(`[data-link~="${key}"]`).forEach(e => e.classList.add('hot')); }
+function reHot(){ if (hotKey) setHot(hotKey); }
+document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('[data-link]'); const k = el ? el.getAttribute('data-link').split(/\s+/)[0] : null; if (k !== hotKey) setHot(k); });
+
+/* ============================ state ============================ */
+const ST = {why: 'cpj', br: 'refine', step: 0, d: [8, 6, 6, 8, 7], tau: 8, leak: new Set(), task: 'rec', len: 0,
+  ja: [[0.9, 1, 1, 0.9, 1], [1, 0.6, 0.8, 1, 0.8]], po: 0.96, pe: 0.6, cm: 'gpt', cc: 'mini', ct: 1, am: 'gpt', av: 'print', ck: 'gpt3', com: 'gpt', r: 0.8, n: 1};
+function segShow(id, v){ $$('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v) === String(v))); }
+function segBind(id, key, after, num = false){ $$('#' + id + ' button').forEach(b => b.addEventListener('click', () => { ST[key] = num ? +b.dataset.v : b.dataset.v; segShow(id, ST[key]); after(); })); segShow(id, ST[key]); }
+const bar = (lab, w, val, c = 'var(--accent)', link = '') => `<div class="barrow"${lk(link)}><span class="w">${lab}</span><span class="b"><i style="width:${clamp(w, 0, 100).toFixed(1)}%;background:${c}"></i></span><span class="p">${val}</span></div>`;
+const sgn = (x, d = 2) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
+const arrowDef = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7C869C"/></marker></defs>`;
+
+/* ============================ 00 problem ============================ */
+(() => { const r = rng(7); let s = ''; for (let i = 0; i < 46; i++) { const x = 60 + r() * 450; s += `<ellipse cx="${x.toFixed(1)}" cy="${(35 + (r() - 0.5) * 20).toFixed(1)}" rx="3.2" ry="1.7"/>`; } $('#why-dots').innerHTML = s; })();
+FX.why = () => [
+  {name: ['Ordinary VLM: one jump', '一般 VLM：一步到位'], tex: String.raw`A=\mathcal M_{\mathrm{VQA}}(I,Q)`, role: ['Image in, answer out. Nothing in between to inspect.', '圖像進、答案出，中間沒有東西可以檢查。']},
+  {name: ['Agri-CPJ: three readable steps', 'Agri-CPJ：三個讀得懂的步驟'], tex: String.raw`I\to ${H('cs', 'C^*')}\to\{A^{(1)},A^{(2)}\}\to(${H('as', 'A^*')},R)`, role: ['Each arrow leaves text behind.', '每個箭頭都留下文字。']}];
+function whyView(){
+  const row = (k, v, c = '') => `<tr><td style="white-space:nowrap"><b>${k}</b></td><td${c ? ` style="color:${c}"` : ''}>${v}</td></tr>`;
+  $('#why-out').innerHTML = '<div class="tablewrap"><table><tbody>' + (ST.why === 'vlm'
+    ? row(T('Answer', '回答'), T('“This is a corn leaf.” ✗', '「這是玉米葉。」✗'), 'var(--bad)') + row(T('Reason', '理由'), T('none', '沒有'))
+    : row(T('1 Caption', '1 描述'), T('Slender linear blade, parallel venation, orange-brown pustules (1–2 mm), about 15–20% of the area', '細長葉片、平行脈、橘褐色孢子堆（1–2 mm），約佔 15–20% 面積'))
+      + row(T('2 Answer 1', '2 回答 1'), T('Wheat leaf with rust, early to moderate (3.5)', '小麥葉，有銹病，輕到中度（3.5 分）'))
+      + row(T('2 Answer 2', '2 回答 2'), T('Wheat leaf: slender and linear; corn leaves are broader (4.2)', '小麥葉：葉片細長；玉米葉較寬（4.2 分）'))
+      + row(T('3 Judge', '3 評審'), T('Answer 2: it addresses the crop question directly ✓', '選回答 2：它直接回答了「是什麼作物」✓'), 'var(--good)')) + '</tbody></table></div>';
+  FXA.why = ST.why === 'vlm' ? 0 : 1; drawFx('why');
+}
+segBind('why-mode', 'why', whyView);
+
+/* ============================ 01 pipeline ============================ */
+FX.pipe = () => [
+  {name: ['The whole pipeline (Algorithm 1)', '整個流程（演算法 1）'], tex: String.raw`\begin{aligned}
+${H('c0', 'C_0')}&=\mathcal M_{\mathrm{VLM}}(I,P_{\mathrm{few}})\\
+${H('cs', 'C^*')}&=\begin{cases}${H('c0', 'C_0')}&s(C_0)\ge ${H('tau', '\\tau')}\\ \mathcal M_{\mathrm{VLM}}(I,\mathcal R(C_0))&s(C_0)<${H('tau', '\\tau')}\end{cases}\\
+A^{(1)}&=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_{\mathrm{disease}})\\
+A^{(2)}&=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_{\mathrm{crop}})\\
+${H('as', 'A^*')}&=\arg\max_{A\in\{A^{(1)},A^{(2)}\}}\mathrm{Score}(A)\\
+R&=\mathrm{GenerateRationale}(A^{(1)},A^{(2)},${H('as', 'A^*')})\end{aligned}`, role: ['s and Score are defined in units 02 and 04.', 's 與 Score 的定義在 02 和 04。']},
+  {name: ['API calls', 'API 呼叫次數'], tex: String.raw`N_{\mathrm{call}}=\underbrace{1}_{C_0}+\underbrace{\mathbf 1[s(C_0)<\tau]}_{\text{${T('rewrite', '改寫')}}}+\underbrace{2}_{A^{(1)},A^{(2)}}+\underbrace{1}_{\text{${T('judge', '評審')}}}=${ST.br === 'refine' ? 5 : 4}`, role: ["With 80% rewritten, the average is 1 + 0.8 + 2 + 1 = 4.8. This is the paper's count; it lists no separate call for scoring the caption.", '80% 需要改寫，平均 1 + 0.8 + 2 + 1 = 4.8 次。這是論文的算法，描述品質評分沒有另計一次呼叫。']}];
+function pipeView(){
+  const ref = ST.br === 'refine', k = ST.step, G = '#9BD770';
+  const order = ref ? ['c0', 'gate', 'ref', 'a', 'j', 'out'] : ['c0', 'gate', 'a', 'j', 'out'];
+  const at = order[k - 1], done = id => order.includes(id) && order.indexOf(id) < k;
+  const box = (id, x, y, w, h, l1, l2, link) => { const on = done(id), now = at === id, dim = id === 'ref' && !ref;
+    return `<g opacity="${dim ? 0.25 : on ? 1 : 0.6}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${now ? '#2A2314' : on ? '#1A2C17' : '#161D2B'}" stroke="${now ? '#F4C26B' : on ? G : '#2F3A50'}" stroke-width="${now ? 2 : 1.2}"${lk(link)}/>${tx(x + w / 2, y + h / 2 - 3, l1, {a: 'middle', fs: 12, w: 600, sans: true})}${tx(x + w / 2, y + h / 2 + 13, l2, {a: 'middle', fs: 10.5, c: '#AEB7CA', sans: true})}</g>`; };
+  const ar = (d, o = 1) => `<path d="${d}" fill="none" stroke="#7C869C" stroke-width="1.4" opacity="${o}" marker-end="url(#ap)"/>`;
+  const still = (x, y, w, l1, l2, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="46" rx="7" fill="#0B0F17" stroke="#2F3A50" ${o}/>` + tx(x + w / 2, y + 20, l1, {a: 'middle', fs: 12, w: 600, sans: true}) + tx(x + w / 2, y + 36, l2, {a: 'middle', fs: 10.5, c: '#AEB7CA', sans: true});
+  const head = (x, y, s) => tx(x, y, s, {w: 700, c: G, sans: true, fs: 12});
+  let s = arrowDef('ap') + head(8, 14, T('① Caption', '① 描述')) + head(8, 150, T('② Two answers', '② 兩個回答')) + head(330, 150, T('③ Judge', '③ 評審'));
+  s += still(8, 24, 84, T('image I', '圖像 I'), T('leaf photo', '葉片照片')) + ar('M92 47H118') + box('c0', 120, 24, 118, 46, T('caption C₀', '描述 C₀'), T('no names allowed', '不寫作物名、病名'), 'c0') + ar('M238 47H264') + box('gate', 266, 24, 118, 46, 's(C₀) ≥ 8 ?', T('quality gate', '品質關卡'), 'tau');
+  s += ar('M384 47H508', ref ? 0.2 : 1) + tx(446, 40, T('yes', '是'), {a: 'middle', fs: 11, c: '#5FD3A0', sans: true}) + ar('M325 70V100H376', ref ? 1 : 0.2) + tx(316, 92, T('no', '否'), {a: 'end', fs: 11, c: '#FF7B8B', sans: true});
+  s += box('ref', 378, 78, 112, 44, T('rewrite once', '改寫一次'), T('with feedback', '依建議修改'), 'ref') + ar('M490 100H550V72', ref ? 1 : 0.2) + still(510, 24, 122, 'C*', T('final caption', '最終描述'), 'style="stroke:#9BD770" stroke-dasharray="4 3"' + lk('cs'));
+  s += ar('M600 70V132H225V158') + ar('M225 132H110V158') + tx(232, 127, T('C*, image I, question Q', 'C*、圖像 I、問題 Q'), {a: 'middle', fs: 10.5, c: '#AEB7CA', sans: true});
+  s += box('a', 8, 160, 136, 44, 'A⁽¹⁾', T('disease view', '病害視角')) + box('a', 156, 160, 136, 44, 'A⁽²⁾', T('crop view', '作物視角')) + ar('M76 204V218H395V206') + ar('M292 182H328');
+  s += box('j', 330, 160, 130, 44, T('score both', '替兩者評分'), T('text only, no image', '只看文字，不看圖')) + ar('M460 182H498') + box('out', 500, 160, 132, 44, 'A* + R', T('answer and reason', '答案與理由'), 'as');
+  const cnt = order.slice(0, k).reduce((n, o) => n + ({c0: 1, ref: 1, a: 2, j: 1}[o] || 0), 0);
+  s += tx(8, 249, T('API calls so far', '目前 API 呼叫'), {fs: 12, c: '#AEB7CA', sans: true}); for (let i = 0; i < (ref ? 5 : 4); i++) s += `<circle cx="${130 + i * 22}" cy="245" r="7" fill="${i < cnt ? '#F4C26B' : '#161D2B'}" stroke="#7A6230"/>`;
+  $('#pipe-svg').innerHTML = s;
+  const N = {c0: ['The caption model describes the leaf without naming crop or disease.', '描述模型寫下葉片外觀，不提作物名和病名。'], gate: ref ? ['Below 8. About 80% of first captions end up here.', '低於 8 分。約 80% 的第一版描述都走這條路。'] : ['8 or above: accept it directly.', '8 分以上：直接採用。'],
+    ref: ['Rewritten once with feedback, then accepted whatever the result.', '依建議改寫一次，不論結果都採用。'], a: ['The small model sees image, caption and question, and answers twice.', '小模型同時看圖、描述和問題，回答兩次。'], j: ['A different model scores both, without the image or the correct answer.', '由另一個模型評分，看不到原圖，也看不到正確答案。'], out: ['The higher score wins, with a written reason.', '分數高的勝出，並附上理由。']}[at];
+  $('#pipe-note').innerHTML = N ? T(N[0], N[1]) : T('Press “Next step”.', '按「下一步」開始。'); drawFx('pipe'); paintLinks($('#pipe'));
+}
+segBind('pipe-br', 'br', () => { ST.step = 0; pipeView(); });
+$('#pipe-next').addEventListener('click', () => { const n = ST.br === 'refine' ? 6 : 5; ST.step = ST.step >= n ? 1 : ST.step + 1; pipeView(); });
+$('#pipe-reset').addEventListener('click', () => { ST.step = 0; pipeView(); });
+
+/* ============================ 02 caption ============================ */
+const DN = [['accuracy', '準確'], ['completeness', '完整'], ['specificity', '具體'], ['relevance', '相關'], ['clarity', '清楚']];
+const sC = () => ST.d.reduce((a, b) => a + b, 0) / 5;
+FX.cap = () => [
+  {name: ['First caption (Eq. 1)', '第一版描述（式 1）'], tex: String.raw`${H('c0', 'C_0')}=\mathcal M_{\mathrm{VLM}}(I,P_{\mathrm{few}})`, role: ['The examples in the prompt never name a crop or disease, so the model learns the style by imitation.', '提示詞裡的範例從不提作物名或病名，讓模型照樣模仿。']},
+  {name: ['Quality score (Eq. 2)', '品質分數（式 2）'], tex: String.raw`\begin{aligned}${H('s', 's(C)')}&=\frac1k\sum_{i=1}^{k}w_i\cdot d_i(C)\\ &=\tfrac15(${ST.d.map(x => '1\\cdot ' + x).join('+')})=${sC().toFixed(1)}\end{aligned}`, role: ['A weighted sum over five dimensions, divided by k.', '五個面向加權相加，再除以 k。']},
+  {name: ['Accept or rewrite (Eq. 3)', '採用或改寫（式 3）'], tex: String.raw`${H('cs', 'C^*')}=\begin{cases}${H('c0', 'C_0')},&\text{if }s(C_0)\ge ${H('tau', '\\tau')}\\ \mathcal M_{\mathrm{VLM}}(I,\mathcal R(C_0)),&\text{otherwise}\end{cases}`, role: ['At most one rewrite, and it is not scored again.', '最多改寫一次，而且不再評分。']}];
+{ const row = (id, i, en, zh, a, fx, link) => `<div class="ctrl-row" data-fx="cap:${fx}"${lk(link)}><label class="ctrl-lab" for="${id}" style="min-width:5.6em"><span lang="en">${en}</span><span lang="zh">${zh}</span></label><input type="range" id="${id}" data-i="${i}" ${a} style="min-width:60px"><span class="kval"></span></div>`;
+  $('#cap-ctrls').innerHTML = DN.map((n, i) => row('cap-d' + i, i, n[0], n[1], `min="0" max="10" step="1" value="${ST.d[i]}"`, 1, 's')).join('') + row('cap-t', -1, 'threshold τ', '門檻 τ', `min="5" max="10" step="0.5" value="${ST.tau}"`, 2, 'tau');
+  $('#cap-ctrls').addEventListener('input', e => { const i = +e.target.dataset.i; if (i < 0) ST.tau = +e.target.value; else ST.d[i] = +e.target.value; capView(); }); }
+function capView(){
+  $$('#cap-ctrls input').forEach(x => x.nextElementSibling.textContent = x.value);
+  const s = sC(), ok = s >= ST.tau - 1e-9;
+  $('#cap-scores').innerHTML = stat([['s(C₀)', s.toFixed(1), '', ok ? '#5FD3A0' : '#FF7B8B', 's'], [T('decision', '判定'), ok ? T('accept', '採用') : T('rewrite', '改寫'), `τ = ${ST.tau.toFixed(1)}`, ok ? '#5FD3A0' : '#F4C26B', 'tau']]);
+  $('#cap-out').innerHTML = `<p class="score-k">C* ${ok ? '= C₀' : T('= rewritten', '＝改寫後')}</p><p class="note" style="margin:2px 0 0">` + (ok ? T('Long, slender leaves with many orange-brown pustules; premature browning; pustules 1–2 mm.', '葉片細長，表面有許多橘褐色孢子堆；提早褐化；孢子堆 1–2 mm。')
+    : T('Long, slender leaves <b>with parallel venation</b>; <b>irregular-oval</b> orange-brown pustules, <b>2–8 mm, concentrated mid-blade</b>; about <b>30% of leaf area</b>.', '葉片細長、<b>平行脈</b>；<b>不規則橢圓形</b>橘褐色孢子堆，<b>2–8 mm、集中在葉片中段</b>；約佔<b>葉面 30%</b>。')) + '</p>';
+  drawFx('cap'); paintLinks($('#cap'));
+}
+const LEAK = [
+  ['strap-shaped leaf with parallel venation', '帶狀葉片、平行脈', 'good', 'OK: pure structure', '可以：純粹描述結構'],
+  ['distribution consistent with a biotrophic pathogen', '分布符合活體營養型病原', 'bad', 'Leak: points to a pathogen class', '洩漏：已指向某類病原'],
+  ['orange-brown urediospore masses … near major veins', '主脈附近有橘褐色夏孢子堆', 'good', 'OK: specific and useful', '可以：具體又有鑑別力'],
+  ['lesion morphology typical of late blight', '典型的晚疫病病斑', 'bad', 'Leak: names the disease', '洩漏：直接說出病名'],
+  ['C4 grass', 'C4 型禾草', 'warm', 'Implicit hint: an inference, not an observation', '隱性暗示：是推論，不是觀察'],
+  ['leaves showing some discolouration', '葉片有些變色', 'warm', 'No leak, but too vague to help', '沒洩漏，但太籠統、沒幫助']];
+function leakView(){ $('#leak').innerHTML = '<div class="tablewrap"><table><tbody>' + LEAK.map((r, i) => `<tr data-i="${i}" tabindex="0" style="cursor:pointer"><td style="width:54%">${T('“' + r[0] + '”', '「' + r[1] + '」')}</td><td style="color:var(--${ST.leak.has(i) ? r[2] : 'muted'})">${ST.leak.has(i) ? T(r[3], r[4]) : '?'}</td></tr>`).join('') + '</tbody></table></div>'; }
+const leakHit = e => { const r = e.target.closest('tr'); if (!r) return; const i = +r.dataset.i; if (!ST.leak.delete(i)) ST.leak.add(i); leakView(); $(`#leak tr[data-i="${i}"]`).focus({preventScroll: true}); };
+$('#leak').addEventListener('click', leakHit); $('#leak').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); leakHit(e); } });
+$('#leak-all').addEventListener('click', () => { if (ST.leak.size === LEAK.length) ST.leak.clear(); else LEAK.forEach((_, i) => ST.leak.add(i)); leakView(); });
+
+/* ============================ 03 two answers ============================ */
+FX.vqa = () => [
+  {name: ['One answer per viewpoint (Eq. 4)', '每個視角一個回答（式 4）'], tex: String.raw`${H('v1', 'A^{(i)}')}=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_i),\quad i\in\{1,2\}`, role: ['The model still sees the image, not only the caption.', '模型仍然看得到圖，不是只看描述。']},
+  {name: ['Candidate set (Eq. 5)', '候選集合（式 5）'], tex: String.raw`\mathcal A=\{A^{(1)},A^{(2)}\}=\mathcal M_{\mathrm{VQA}}(X,P_{\mathrm{task}}),\quad X=(I,${H('cs', 'C^*')},Q)`, role: ['The same thing, written with the task prompt.', '同一件事，改用題型提示詞來寫。']},
+  {name: ['Few-shot prompting (Eq. 6)', '少樣本提示（式 6）'], tex: String.raw`\begin{aligned}&P(A\mid I,C,Q,\mathcal E)\\ &\quad\propto P(A\mid I,C,Q)\cdot\prod_{j=1}^{n}P(A_j\mid I_j,C_j,Q_j),\\ &\mathcal E=\{(I_j,C_j,Q_j,A_j)\}_{j=1}^{n}\end{aligned}`, role: ['Examples shift the answer through the prompt alone; no weight changes.', '範例只透過提示詞影響回答，不改任何權重。']}];
+function vqaView(){
+  const rec = ST.task === 'rec', box = (y, t, ls, c, link) => `<rect x="240" y="${y}" width="350" height="98" rx="8" fill="#161D2B" stroke="${c}" stroke-width="1.5"${lk(link)}/>` + tx(254, y + 24, t, {fs: 13, w: 700, c, sans: true}) + ls.map((l, i) => tx(254, y + 45 + i * 19, '· ' + l, {fs: 12, sans: true, c: '#AEB7CA'})).join('');
+  const a = rec ? [T('Disease or pest', '病害或蟲害'), T(['lesion shape', 'severity', 'distribution pattern'], ['病斑形態', '嚴重程度', '分布方式'])] : [T('Treatment', '防治方法'), T(['treatment and prevention', 'integrated control', 'methods and timing'], ['治療與預防', '綜合防治', '做法與時機'])];
+  const b = rec ? [T('Crop', '作物'), T(['plant architecture', 'variety features', 'structural markers'], ['植株結構', '品種特徵', '結構標記'])] : [T('Disease mechanism', '病害機制'), T(['cause of the disease', 'pathogen life cycle', 'conditions for spread'], ['病因', '病原生活史', '傳播的環境條件'])];
+  $('#vqa-svg').innerHTML = arrowDef('av') + `<rect x="10" y="62" width="150" height="104" rx="8" fill="#0B0F17" stroke="#2F3A50"/>` + [T('image I', '圖像 I'), T('caption C*', '描述 C*'), T('question Q', '問題 Q')].map((t, i) => tx(85, 90 + i * 28, t, {a: 'middle', fs: 13, w: 600, sans: true})).join('')
+    + `<path d="M160 100L238 60M160 128L238 170" stroke="#7C869C" stroke-width="1.4" marker-end="url(#av)"/><path d="M160 100L238 60" stroke="#7C869C" stroke-width="1.4" marker-end="url(#av)"/>` + box(8, 'A⁽¹⁾ · ' + a[0], a[1], '#F4C26B', 'v1') + box(122, 'A⁽²⁾ · ' + b[0], b[1], '#5CD6E0', 'v1');
+  drawFx('vqa'); paintLinks($('#vqa'));
+}
+segBind('vqa-task', 'task', vqaView);
+
+/* Table 2: [crop, disease, QA] for zero-shot, +caption, +few-shot, +judge */
+const T2 = {gpt: {q72: [[47, 11, 65], [51.2, 31.4, 75.5], [50.1, 31, 74.5], [53.2, 32.8, 76]], mini: [[47, 11, 65], [60.3, 31.6, 84], [58.9, 29.8, 76], [63.38, 33.7, 84.5]]},
+  qwen: {q72: [[28.55, 5.8, 41.5], [29.3, 12.1, 46.5], [53.39, 24.49, 50], [54.9, 25.39, 51]], mini: [[28.55, 5.8, 41.5], [28.99, 7.17, 44], [51, 14.5, 49], [51.6, 14.8, 49.5]]}};
+const MN = {gpt: 'GPT-5-Nano', qwen: 'Qwen-VL-Chat'}, CN = {mini: 'GPT-5-mini', q72: 'Qwen2.5-VL-72B'};
+function fewView(){ $('#few-table').innerHTML = `<thead><tr><th>${T('Answering model', '回答模型')}</th><th>${T('Caption model', '描述模型')}</th><th>${T('Crop (pp)', '作物（百分點）')}</th><th>${T('Disease (pp)', '病害（百分點）')}</th><th>${T('QA (points)', '問答（分）')}</th></tr></thead><tbody>`
+  + ['qwen', 'gpt'].flatMap(m => ['q72', 'mini'].map(c => { const t = T2[m][c]; return `<tr><td>${MN[m]}</td><td>${CN[c]}</td>${[0, 1, 2].map(i => { const x = t[2][i] - t[1][i]; return `<td class="num" style="color:var(--${x >= 0 ? 'good' : 'bad'})">${sgn(x, i === 2 ? 1 : 2)}</td>`; }).join('')}</tr>`; })).join('') + '</tbody>'; }
+
+/* ============================ 04 judge ============================ */
+const JC = [['plant accuracy', '作物正確'], ['disease accuracy', '病害正確'], ['symptom accuracy', '症狀正確'], ['format adherence', '格式符合'], ['completeness', '完整度']], JL = [0.3, 1];
+const jv = a => ST.len ? [...ST.ja[a], JL[a]] : ST.ja[a], jm = a => jv(a).reduce((x, y) => x + y, 0) / jv(a).length, jwin = () => Math.abs(jm(0) - jm(1)) < 1e-9 ? -1 : jm(0) > jm(1) ? 0 : 1;
+FX.judge = () => { const ex = a => String.raw`\mathrm{Score}(A^{(${a + 1})})&=\tfrac{1}{${jv(a).length}}(${jv(a).map(x => x.toFixed(1)).join('+')})=${jm(a).toFixed(3)}`, w = jwin(); return [
+  {name: ['Score of an answer (Eq. 7)', '回答的分數（式 7）'], tex: String.raw`\begin{aligned}\mathrm{Score}(A)&=\frac{1}{|\Omega|}\sum_{\omega\in\Omega}g_\omega(A,${H('cs', 'C^*')},Q)\\ ${ex(0)}\\ ${ex(1)}\end{aligned}`, role: ['Each g is in [0, 1]. The paper reports the mean × 5, such as 4.8 / 5.', '每個 g 介於 0 到 1。論文呈現的是平均 × 5，例如 4.8／5。']},
+  {name: ['Pick the best (Eq. 9)', '選最高分（式 9）'], tex: String.raw`${H('as', 'A^*')}=\arg\max_{A\in\mathcal A}\mathrm{Score}(A)` + (w < 0 ? '' : `=A^{(${w + 1})}`), role: ['Keep the answer with the higher score.', '留下分數較高的回答。']},
+  {name: ["The judge's output (Eq. 8)", '評審的輸出（式 8）'], tex: String.raw`\mathrm{Judgement}(A^{(1)},A^{(2)})=\langle ${H('as', 'A^*')},s^*,s^-,R\rangle`, role: ['Answer, both scores and the reason are all kept.', '答案、兩個分數、理由全部保留。']}]; };
+$('#j-table').addEventListener('input', e => { const [a, i] = e.target.dataset.k.split(',').map(Number); ST.ja[a][i] = +e.target.value; judgeView(false); });
+function judgeView(full = true){
+  if (full) $('#j-table').innerHTML = `<thead><tr><th>${T('Criterion (0–1)', '項目（0–1）')}</th><th>A⁽¹⁾ ${T('disease view', '病害視角')}</th><th>A⁽²⁾ ${T('crop view', '作物視角')}</th></tr></thead><tbody>` + JC.map((c, i) => `<tr data-fx="judge:0"><td>${T(c[0], c[1])}</td>${[0, 1].map(a => `<td><span style="display:flex;gap:8px;align-items:center"><input type="range" min="0" max="1" step="0.1" value="${ST.ja[a][i]}" data-k="${a},${i}" aria-label="${T(c[0], c[1])} A${a + 1}" style="flex:1;min-width:60px;accent-color:var(--accent)"><span class="kval" style="min-width:2em"></span></span></td>`).join('')}</tr>`).join('')
+    + (ST.len ? `<tr><td class="con">${T('length', '長度')}</td>${JL.map(x => `<td class="num con" style="text-align:right">${x.toFixed(1)}</td>`).join('')}</tr>` : '') + `<tr><td><b>${T('mean × 5', '平均 × 5')}</b></td><td class="num" id="j-s0"></td><td class="num" id="j-s1"></td></tr></tbody>`;
+  $$('#j-table input').forEach(x => x.nextElementSibling.textContent = (+x.value).toFixed(1));
+  const w = jwin();
+  [0, 1].forEach(a => $('#j-s' + a).innerHTML = `<b style="font-size:1.25em;color:var(--${a === w ? 'warm' : 'ink-2'})">${(jm(a) * 5).toFixed(2)}${a === w ? ' ✓' : ''}</b>`);
+  const nm = `A⁽${w ? '²' : '¹'}⁾`;
+  $('#j-note').innerHTML = w < 0 ? T('Tie. The paper does not say how ties are broken.', '平手。論文沒有說明平手怎麼處理。') : ST.len ? T(`${nm} wins. A⁽²⁾ gets extra points just for being longer.`, `${nm} 勝出。A⁽²⁾ 光是比較長就多拿了分數。`) : T(`${nm} wins on content alone.`, `${nm} 單憑內容勝出。`);
+  drawFx('judge');
+}
+segBind('j-len', 'len', () => judgeView(), true);
+
+/* ============================ 05 trust ============================ */
+const kap = () => (ST.po - ST.pe) / (1 - ST.pe);
+FX.trust = () => [{name: ["Cohen's kappa (Eq. 10)", 'Cohen’s Kappa（式 10）'], tex: String.raw`\kappa=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}=\frac{${f2(ST.po)}-${f2(ST.pe)}}{1-${f2(ST.pe)}}=${f2(kap())}`, role: ['Of the agreement luck cannot explain, how much was achieved? Paper: 0.90, 95% CI [0.86, 0.94].', '在運氣解釋不了的部分裡，做到了多少？論文：0.90，95% 信賴區間 [0.86, 0.94]。']}];
+function trustView(){
+  $('#k-po').value = ST.po; $('#k-pe').value = ST.pe; $('#k-pov').textContent = f2(ST.po); $('#k-pev').textContent = f2(ST.pe);
+  const x = p => 10 + p * 580, lo = Math.min(ST.pe, ST.po), k = kap();
+  $('#k-svg').innerHTML = `<rect x="10" y="40" width="580" height="30" rx="4" fill="#161D2B"/><rect x="10" y="40" width="${x(lo) - 10}" height="30" fill="#4A5468"${lk('pe')}/><rect x="${x(lo)}" y="40" width="${Math.max(0, x(ST.po) - x(lo))}" height="30" fill="#9BD770"${lk('po')}/>`
+    + tx(10, 26, T('luck', '運氣'), {fs: 13, c: '#AEB7CA', sans: true}) + (ST.po > ST.pe ? tx((x(ST.pe) + x(ST.po)) / 2, 26, T('beyond luck', '超出運氣的一致'), {a: 'middle', fs: 13, c: '#9BD770', sans: true}) : '')
+    + tx(10, 92, '0', {fs: 12, c: '#7C869C'}) + tx(590, 92, '1', {a: 'end', fs: 12, c: '#7C869C'}) + tx(clamp(x(ST.pe), 40, 560), 92, 'Pₑ', {a: 'middle', fs: 13, c: '#AEB7CA'}) + tx(clamp(x(ST.po), 40, 565), 92, 'Pₒ', {a: 'middle', fs: 13, c: '#AEB7CA'});
+  $('#k-scores').innerHTML = stat([['κ', f2(k), k > 0.8 ? T('above the 0.8 mark', '超過 0.8 標準') : k > 0 ? T('not above the 0.8 mark', '未超過 0.8 標準') : T('no better than luck', '不比運氣好'), k > 0.8 ? '#5FD3A0' : k > 0 ? '#F4C26B' : '#FF7B8B']]);
+  drawFx('trust'); paintLinks($('#trust'));
+}
+['po', 'pe'].forEach(k => $('#k-' + k).addEventListener('input', e => { ST[k] = +e.target.value; trustView(); }));
+
+/* ============================ 06 CDDMBench ============================ */
+FX.cddm = () => { const t = T2[ST.cm][ST.cc], i = ST.ct, qa = i === 2, a = t[0][i], b = t[3][i], u = qa ? '' : '\\%', n = 3963, p1 = a / 100, p2 = b / 100, pb = (p1 + p2) / 2, z = (p2 - p1) / Math.sqrt(2 * pb * (1 - pb) / n);
+  return [{name: ['Total gain for the current choice', '目前選項的總進步'], tex: String.raw`\begin{aligned}\Delta&=${H('full', '\\mathrm{Acc}_{\\mathrm{full}}')}-${H('base', '\\mathrm{Acc}_{\\mathrm{base}}')}\\ &=${b.toFixed(2)}${u}-${a.toFixed(2)}${u}=${(b - a).toFixed(2)}\end{aligned}`, role: ['The headline +22.7 is disease classification with GPT-5-Nano and GPT-5-mini captions, for the full pipeline.', '論文主打的 +22.7，是 GPT-5-Nano 搭配 GPT-5-mini 描述、完整流程的病害分類。']},
+    {name: ['Is it just chance? Two-proportion z-test', '是不是碰巧？雙比例 z 檢定'], tex: String.raw`\begin{aligned}z&=\frac{p_2-p_1}{\sqrt{\bar p(1-\bar p)\left(\frac1n+\frac1n\right)}},\quad \bar p=\frac{p_1+p_2}{2}` + (qa ? '' : String.raw`\\ &=\frac{${p2.toFixed(4)}-${p1.toFixed(4)}}{\sqrt{${pb.toFixed(4)}(1-${pb.toFixed(4)})\left(\frac{1}{${n}}+\frac{1}{${n}}\right)}}=${z.toFixed(1)}`) + String.raw`\end{aligned}`,
+      role: qa ? ['Applies to accuracies, not to the GPT-4-graded QA score.', '適用於準確率，不適用於 GPT-4 評分的問答分數。'] : ['Standard formula, computed here from Table 2. The paper reports p < 0.0001 for these baseline-to-full comparisons.', '標準公式，由本頁用表 2 計算。論文指出這些「基準對完整流程」的比較都是 p < 0.0001。']}]; };
+function cddmView(){ const t = T2[ST.cm][ST.cc], i = ST.ct, d = i === 2 ? 1 : 2, L = [T('Zero-shot', '零樣本'), T('+ caption', '＋描述'), T('+ 3 examples', '＋3 個範例'), T('+ judge', '＋評審')];
+  $('#cd-bars').innerHTML = t.map((r, j) => { const x = j ? r[i] - t[j - 1][i] : 0; return bar(L[j], r[i], r[i].toFixed(d) + (i === 2 ? '' : '%') + (j ? `<small class="${x < 0 ? 'con' : 'pro'}"> ${sgn(x, d)}</small>` : ''), j ? 'var(--accent)' : '#7C869C', j === 0 ? 'base' : j === 3 ? 'full' : ''); }).join(''); drawFx('cddm'); paintLinks($('#cddm')); }
+segBind('cd-m', 'cm', cddmView); segBind('cd-c', 'cc', cddmView); segBind('cd-t', 'ct', cddmView, true);
+const T3 = {gpt: [[47, 11, 65], [48.9, 30.2, 72.5], [51.2, 31.4, 75.5]], qwen: [[28.55, 5.8, 41.5], [28.6, 12, 45.5], [29.3, 12.1, 46.5]]};
+function rawView(){ const N = [T('no caption', '無描述'), T('+ raw caption', '＋原始描述'), T('+ refined', '＋改寫')];
+  $('#raw-table').innerHTML = `<thead><tr><th>${T('Model', '模型')}</th><th></th><th>${T('Crop %', '作物 %')}</th><th>${T('Disease %', '病害 %')}</th><th>${T('QA', '問答')}</th></tr></thead><tbody>` + ['gpt', 'qwen'].map(m => T3[m].map((r, j) => `<tr><td>${j ? '' : MN[m]}</td><td>${N[j]}</td>${r.map((v, i) => `<td class="num">${v.toFixed(i === 2 ? 1 : 2)}${j ? ` <small class="pro">${sgn(v - T3[m][j - 1][i], i === 2 ? 1 : 2)}</small>` : ''}</td>`).join('')}</tr>`).join('')).join('') + '</tbody>'; }
+
+/* ============================ 07 AgMMU + MIRAGE ============================ */
+const AN = [139, 144, 145, 161, 178], AT = [['Disease', '病害'], ['Insect / pest', '蟲害'], ['Species', '物種辨識'], ['Management', '管理建議'], ['Symptoms', '症狀描述']];
+/* Table 5 as printed: five tasks, then the reported average */
+const T5 = {gpt: [[65.47, 70.14, 73.79, 72.67, 51.69, 66.23], [68.35, 77.08, 88.82, 73.79, 70.79, 75.88], [69.78, 79.86, 75.17, 90.06, 71.35, 77.31], [71.94, 77.08, 92.55, 74.48, 72.47, 77.84]],
+  qwen: [[45.71, 52.78, 56.85, 73.01, 52.51, 56.48], [49.64, 52.78, 59.31, 68.32, 61.24, 58.67], [52.52, 65.28, 64.83, 72.67, 64.61, 64.28], [53.96, 66.67, 73.29, 64.83, 62.92, 64.54]]};
+/* rows whose species / management cells only give whole counts after swapping */
+const SUSPECT = {gpt: [1, 3], qwen: [3]};
+const swapRow = r => [r[0], r[1], r[3], r[2], r[4], r[5]];
+const t5 = (m, j, v) => v === 'swap' && SUSPECT[m].includes(j) ? swapRow(T5[m][j]) : T5[m][j];
+const wavg = r => AN.reduce((a, n, i) => a + n * r[i], 0) / 767;
+/* the Qwen zero-shot row is left out: several of its cells are not whole counts either way */
+const CK = {gpt0: ['gpt', 0], gpt1: ['gpt', 1], gpt2: ['gpt', 2], gpt3: ['gpt', 3], qwen1: ['qwen', 1], qwen2: ['qwen', 2], qwen3: ['qwen', 3]};
+const STG = () => [T('zero-shot', '零樣本'), T('+ caption', '＋描述'), T('+ examples', '＋範例'), T('+ judge', '＋評審')];
+FX.agmmu = () => { const r = t5(ST.am, 3, ST.av), [m, j] = CK[ST.ck], q = T5[m][j], term = AN.map((n, i) => n + '\\cdot ' + r[i].toFixed(2)); return [
+  {name: ['Weighted average (full pipeline)', '加權平均（完整流程）'], tex: String.raw`\begin{aligned}\mathrm{Avg}&=\frac{\sum_{t=1}^{5}n_t\cdot\mathrm{Acc}_t}{767}\\ &=\tfrac{1}{767}(${term.slice(0, 3).join('+')}\\ &\qquad\quad+${term.slice(3).join('+')})\\ &=${wavg(r).toFixed(2)}\end{aligned}`, role: [`Reported: ${r[5]}. Switch Table 5 to “columns swapped back” and compare.`, `論文報告：${r[5]}。把表 5 切到「欄位換回」比較看看。`]},
+  {name: ['Whole-number check', '整數檢查'], tex: String.raw`\begin{aligned}c_t&=n_t\cdot\mathrm{Acc}_t\in\mathbb Z\\ 145\cdot ${q[2].toFixed(2)}\%&=${(1.45 * q[2]).toFixed(2)}\\ 161\cdot ${q[3].toFixed(2)}\%&=${(1.61 * q[3]).toFixed(2)}\end{aligned}`, role: ['You cannot get 0.2 of a question right. The Table 5 caption itself says counts can be recovered this way.', '不可能答對 0.2 題。表 5 的說明也寫了可以這樣還原答對題數。']},
+  {name: ['MIRAGE management score', 'MIRAGE 管理建議分數'], tex: String.raw`\text{W-Sum}=\frac{2\cdot\mathrm{Acc}+\mathrm{Rel}+\mathrm{Comp}+\mathrm{Pars}}{20}\in[0,1]`, role: ['Agri-CPJ at its best: 0.79; GPT-4.1 zero-shot: 0.82.', 'Agri-CPJ 最佳 0.79；GPT-4.1 零樣本 0.82。']}]; };
+function agView(){
+  const C = ['#7C869C', '#4F7F3A', '#9BD770', '#F4C26B'], y = v => 190 - v * 1.6, X0 = 34, G = 120; let s = '';
+  [0, 25, 50, 75, 100].forEach(v => s += `<line x1="${X0}" x2="636" y1="${y(v)}" y2="${y(v)}" stroke="#232B3B"/>` + tx(X0 - 5, y(v) + 4, v, {a: 'end', fs: 10, c: '#7C869C'}));
+  AT.forEach((t, i) => { const star = ST.av === 'print' && (i === 2 || i === 3); for (let j = 0; j < 4; j++) { const v = t5(ST.am, j, ST.av)[i], x = X0 + 8 + i * G + j * 26; s += `<rect x="${x}" y="${y(v)}" width="22" height="${190 - y(v)}" rx="2" fill="${C[j]}" data-tip="${STG()[j]}: ${v.toFixed(2)}%"/>`; if (j === 3) s += tx(x + 11, y(v) - 5, v.toFixed(1), {a: 'middle', fs: 11, w: 600, c: '#F4C26B'}); }
+    s += tx(X0 + 59 + i * G, 206, T(t[0], t[1]) + (star ? ' *' : ''), {a: 'middle', fs: 12, sans: true}); });
+  STG().forEach((t, j) => s += `<rect x="${X0 + 8 + j * 110}" y="221" width="10" height="10" rx="2" fill="${C[j]}"/>` + tx(X0 + 23 + j * 110, 230, t, {fs: 11, c: '#AEB7CA', sans: true}));
+  if (ST.av === 'print') s += tx(636, 230, T('* see next slide', '* 見下一張'), {a: 'end', fs: 11, c: '#AEB7CA', sans: true});
+  $('#ag-svg').innerHTML = s; const b = $('#ag-badge'); b.textContent = ST.av === 'print' ? 'PAPER' : 'CHECK'; b.classList.toggle('real', ST.av === 'print'); drawFx('agmmu');
+}
+segBind('ag-m', 'am', agView); segBind('ag-v', 'av', agView);
+$('#ck-row').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ST.ck = b.dataset.v; ckView(); } });
+function ckView(){
+  const [m, j] = CK[ST.ck], r = T5[m][j], w = swapRow(r), isInt = (p, n) => Math.abs(100 * Math.round(p * n / 100) / n - p) < 0.011;
+  $('#ck-row').innerHTML = Object.entries(CK).map(([k, [a, b]]) => `<button type="button" data-v="${k}" aria-pressed="${k === ST.ck}">${a === 'gpt' ? 'GPT' : 'Qwen'} ${STG()[b]}</button>`).join('');
+  const cell = (p, n) => `<td class="num" style="color:var(--${isInt(p, n) ? 'good' : 'bad'})">${p.toFixed(2)}% → ${(p * n / 100).toFixed(1)} ${isInt(p, n) ? '✓' : '✗'}</td>`;
+  const line = (l, q) => `<tr><td>${l}</td>${cell(q[2], 145)}${cell(q[3], 161)}<td class="num" style="color:var(--${Math.abs(wavg(q) - r[5]) < 0.015 ? 'good' : 'bad'})">${wavg(q).toFixed(2)}</td></tr>`;
+  $('#ck-table').innerHTML = `<thead><tr><th></th><th>${T('Species × 145', '物種辨識 × 145 題')}</th><th>${T('Management × 161', '管理建議 × 161 題')}</th><th>${T('Average (paper:', '加權平均（論文')} ${r[5].toFixed(2)}${T(')', '）')}</th></tr></thead><tbody>${line(T('as printed', '照論文'), r)}${line(T('swapped', '兩欄對調'), w)}</tbody>`;
+  $('#ck-note').innerHTML = SUSPECT[m].includes(j) ? T('Only the swapped version gives whole numbers and matches the average.', '只有對調後才是整數，加權平均也吻合。') : T('This row is fine as printed.', '這一列照論文就吻合，沒有問題。'); drawFx('agmmu');
+}
+const MI = [['GPT-4.1', 43.9, 0], ['GPT-5-mini + GPT-5-Nano', 41, 1], ['GPT-4o', 39.3, 0], ['GPT-5-mini + Qwen-VL', 37, 1], ['GPT-4.1-mini', 34.6, 0], ['Qwen2.5-72B + GPT-5-Nano', 34, 1], ['Qwen2.5-72B + Qwen-VL', 30, 1], ['Qwen2.5-VL-72B', 29.8, 0], ['Qwen2.5-VL-32B', 25.1, 0]];
+const miView = () => { $('#mi-bars').innerHTML = MI.map(r => bar(r[0], r[1] * 2, r[1] + '%', r[2] ? 'var(--accent)' : '#4D76B8')).join(''); };
+
+/* ============================ 08 cost: USD per call, from Table 1 (rewrite row / 0.8, answer row / 2) ============================ */
+const CO = {gpt: [0.00053, 0.00032 / 0.8, 0.00019 / 2, 0.00038], qwen: [0.00020, 0.00010 / 0.8, 0.00012 / 2, 0.00012]};
+const coParts = () => { const c = CO[ST.com]; return [c[0] / ST.n, ST.r * c[1] / ST.n, 2 * c[2], c[3]]; };
+FX.cost = () => { const c = CO[ST.com], tot = coParts().reduce((a, b) => a + b, 0); return [
+  {name: ['Cost per question', '每題成本'], tex: String.raw`\begin{aligned}\mathrm{cost}&=\frac{c_{\mathrm{cap}}+${H('r', 'r')}\cdot c_{\mathrm{ref}}}{${H('n', 'n')}}+2c_{\mathrm{vqa}}+c_{\mathrm{judge}}\\ &=\frac{${c[0].toFixed(5)}+${f2(ST.r)}\cdot ${c[1].toFixed(6)}}{${ST.n}}\\ &\quad+2\cdot ${c[2].toFixed(6)}+${c[3].toFixed(5)}\\ &=${tot.toFixed(5)}\ \text{USD}\end{aligned}`, role: ['My formula, built from Table 1. The paper describes the reuse but gives no formula.', '本頁依表 1 整理的式子。論文有提到重複使用描述，但沒有給公式。']},
+  {name: ['Price of one call (GPT-5-mini caption)', '單次呼叫價格（以 GPT-5-mini 描述為例）'], tex: String.raw`c=\frac{t_{\mathrm{in}}\pi_{\mathrm{in}}+t_{\mathrm{out}}\pi_{\mathrm{out}}}{10^6}=\frac{1150\cdot 0.25+120\cdot 2.00}{10^6}\approx 0.00053`, role: ['Token counts and list prices from the paper.', 'token 數與牌價取自論文。']}]; };
+function costView(){ const p = coParts(), tot = p.reduce((a, b) => a + b, 0), L = [T('caption', '描述'), T('rewrite', '改寫'), T('two answers', '兩個回答'), T('judge', '評審')], mx = 0.00375;
+  $('#co-r').value = ST.r; $('#co-n').value = ST.n; $('#co-rv').textContent = Math.round(ST.r * 100) + '%'; $('#co-nv').textContent = ST.n;
+  $('#co-bars').innerHTML = p.map((v, i) => bar(L[i], v / mx * 100, '$' + v.toFixed(5))).join('') + bar(`<b>${T('Agri-CPJ total', 'Agri-CPJ 合計')}</b>`, tot / mx * 100, '$' + tot.toFixed(5), 'var(--warm)') + [['GPT-4o', 0.00375], ['Gemini 1.5 Pro', 0.00188], ['Claude 3 Haiku', 0.00039]].map(x => bar(x[0], x[1] / mx * 100, '$' + x[1].toFixed(5), '#4D76B8')).join('');
+  $('#co-scores').innerHTML = stat([[T('1,000 questions', '每 1,000 題'), '$' + (tot * 1000).toFixed(2), '', '#F4C26B'], [T('calls / question', '每題呼叫'), ((1 + ST.r) / ST.n + 3).toFixed(1)]]); drawFx('cost'); paintLinks($('#cost')); }
+segBind('co-m', 'com', costView); $('#co-r').addEventListener('input', e => { ST.r = +e.target.value; costView(); }); $('#co-n').addEventListener('input', e => { ST.n = +e.target.value; costView(); });
+
+/* ============================ 09 limits ============================ */
+FX.limits = () => [{name: ['Error types add up to', '四類錯誤合計'], tex: String.raw`\sum_{e=1}^{4}f_e=18\%+12\%+8\%+5\%=43\%`, role: ['Shares of 150 sampled predictions per Table 4. Section 4.8 calls them shares of “sampled failures”, so the base is ambiguous.', '表 4 寫的是 150 筆抽樣預測中的比例；§4.8 卻說是「抽樣失敗案例」的比例，分母並不明確。']}];
+const limView = () => { $('#li-bars').innerHTML = [[['Early stage, unclear', '早期症狀不明'], 18], [['Co-infection', '複合感染'], 12], [['Poor image quality', '影像品質差'], 8], [['Judge likes long answers', '評審偏好長回答'], 5]].map(r => bar(T(...r[0]), r[1] * 5, r[1] + '%', 'var(--bad)')).join(''); drawFx('limits'); };
+
+/* ============================ language, toc, boot ============================ */
+function renderAll(){ whyView(); pipeView(); capView(); leakView(); vqaView(); fewView(); judgeView(); trustView(); cddmView(); rawView(); ckView(); agView(); miView(); costView(); limView(); }
+function setLang(l){ lang = l; document.documentElement.dataset.lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+  $('#lang-zh').setAttribute('aria-pressed', l === 'zh'); $('#lang-en').setAttribute('aria-pressed', l === 'en');
+  try { localStorage.setItem('agricpj-lang', l); } catch (e) {}
+  const st = T('Drag to resize · arrow keys · double-click to reset', '拖曳調整寬度 · 方向鍵微調 · 雙擊還原'); splitEl.title = st; splitEl.setAttribute('aria-label', st);
+  if (BOOTED) renderAll(); }
+let BOOTED = false;
+/* Drag the divider (or focus it and use the arrow keys) to change the formula / report width ratio; double-click resets. Same as luna_v3. */
+const splitEl = $('#split'), shellEl = splitEl.parentElement, SPLIT_DEF = 33;
+let splitPct = SPLIT_DEF;
+const splitBounds = w => [Math.max(20, 300 / w * 100), Math.min(75, 100 - 380 / w * 100)];
+function setSplit(p, save){
+  const cs = getComputedStyle(shellEl), w = shellEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 18, [lo, hi] = splitBounds(w);
+  splitPct = lo > hi ? 42 : Math.min(hi, Math.max(lo, p));
+  shellEl.style.setProperty('--split', splitPct.toFixed(2) + 'fr'); shellEl.style.setProperty('--rest', (100 - splitPct).toFixed(2) + 'fr');
+  splitEl.setAttribute('aria-valuenow', Math.round(splitPct)); splitEl.setAttribute('aria-valuemin', Math.round(lo)); splitEl.setAttribute('aria-valuemax', Math.round(hi));
+  if (save) { try { localStorage.setItem('agricpj-split', splitPct.toFixed(2)); } catch (e) {} }
+}
+/* while dragging only the divider moves (a transform, no layout); the new ratio is applied on release */
+let splitGeo = null, splitNext = 0;
+splitEl.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); splitEl.setPointerCapture(e.pointerId); splitEl.classList.add('drag'); document.body.classList.add('splitting');
+  const r = shellEl.getBoundingClientRect(), cs = getComputedStyle(shellEl), pl = parseFloat(cs.paddingLeft), w = r.width - pl - parseFloat(cs.paddingRight) - 18, [lo, hi] = splitBounds(w);
+  splitGeo = {x0: r.left + pl + 9, w, lo, hi}; splitNext = splitPct; });
+splitEl.addEventListener('pointermove', e => { if (!splitGeo) return; const g = splitGeo;
+  splitNext = g.lo > g.hi ? splitPct : Math.min(g.hi, Math.max(g.lo, (e.clientX - g.x0) / g.w * 100));
+  splitEl.style.transform = 'translateX(' + ((splitNext - splitPct) / 100 * g.w).toFixed(1) + 'px)'; });
+const splitEnd = () => { if (!splitGeo) return; splitGeo = null; splitEl.classList.remove('drag'); document.body.classList.remove('splitting'); splitEl.style.transform = ''; setSplit(splitNext, true); };
+splitEl.addEventListener('pointerup', splitEnd); splitEl.addEventListener('pointercancel', splitEnd);
+splitEl.addEventListener('dblclick', () => setSplit(SPLIT_DEF, true));
+splitEl.addEventListener('keydown', e => { const d = {ArrowLeft: -2, ArrowRight: 2}[e.key]; if (d) { e.preventDefault(); setSplit(splitPct + d, true); } else if (e.key === 'Home') { e.preventDefault(); setSplit(SPLIT_DEF, true); } });
+try { const s = parseFloat(localStorage.getItem('agricpj-split')); if (s) splitPct = s; } catch (e) {}
+if (paneMq.matches) setSplit(splitPct, false);
+paneMq.addEventListener('change', () => { if (paneMq.matches) setSplit(splitPct, false); });
+addEventListener('resize', () => { if (paneMq.matches) setSplit(splitPct, false); });
+$('#lang-zh').addEventListener('click', () => setLang('zh'));
+$('#lang-en').addEventListener('click', () => setLang('en'));
+document.addEventListener('keydown', e => { if (e.key === '`' && !/input|textarea/i.test(e.target.tagName)) setLang(lang === 'zh' ? 'en' : 'zh'); });
+/* ============================ deck: 4:3 slides in one scrolling column ============================ */
+const SLIDES = $$('.slide');
+SLIDES.forEach((s, i) => { s.dataset.n = `${i + 1} / ${SLIDES.length}`; });
+/* every slide is drawn at 1024×768; scale it to the column width */
+const deckEl = $('#deck');
+const fitSlides = () => { const w = SLIDES[0].clientWidth; if (w) deckEl.style.setProperty('--s', (w / 1024).toFixed(4)); };
+new ResizeObserver(fitSlides).observe(SLIDES[0]); fitSlides();
+/* scroll spy: the slide crossing 40% of the viewport decides the toc entry and the formula group */
+let curSec = null, curSlide = -1;
+function spy(){
+  const line = innerHeight * 0.4; let i = 0;
+  SLIDES.forEach((s, j) => { if (s.getBoundingClientRect().top < line) i = j; });
+  if (i !== curSlide) { SLIDES.forEach((s, j) => s.classList.toggle('on', j === i)); curSlide = i; }
+  const cur = SLIDES[i].dataset.sec || 'top';
+  if (cur === curSec) return; curSec = cur;
+  const toc = $('#toc');
+  $$('#toc a').forEach(a => { const on = a.getAttribute('href') === '#' + cur; a.classList.toggle('on', on);
+    if (on && (a.offsetLeft < toc.scrollLeft || a.offsetLeft + a.offsetWidth > toc.scrollLeft + toc.clientWidth)) toc.scrollLeft = a.offsetLeft - 20; });
+  $$('.fg').forEach(g => g.classList.toggle('on', g.dataset.sec === cur));
+  const g = $('#fg-' + cur), pane = $('#fpane');
+  if (g && paneMq.matches && !pane.matches(':hover')) pane.scrollTo({top: g.offsetTop - 10, behavior: 'instant'});
+}
+addEventListener('scroll', () => requestAnimationFrame(spy), {passive: true});
+/* PageDown / PageUp (and ← →) jump one slide; plain scrolling stays free */
+const isTyping = t => /^(input|textarea|select)$/i.test(t.tagName) || t === splitEl;
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
+  const d = {PageDown: 1, ArrowRight: 1, PageUp: -1, ArrowLeft: -1}[e.key]; if (!d) return;
+  e.preventDefault(); const j = clamp(curSlide + d, 0, SLIDES.length - 1);
+  SLIDES[j].scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+
+new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px')).observe($('#bar'));
+window.__katexReady = () => { $$('.tex, .sym-details').forEach(t => { delete t.dataset.key; }); SECS.forEach(drawFx); if (BOOTED) { curSec = null; spy(); } };
+(function boot(){ let l = 'zh'; try { l = localStorage.getItem('agricpj-lang') || 'zh'; } catch (e) {}
+  buildPane(); setLang(l); BOOTED = true; renderAll(); spy(); if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } })();
+</script>
+</body>
+</html>
