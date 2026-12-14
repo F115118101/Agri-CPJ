@@ -13,6 +13,7 @@ Computers and Electronics in Agriculture 254 (2026) 112404. https://doi.org/10.1
 |---|---|
 | `index.html` | 轉址到下面的網頁 |
 | `web/agri_cpj.html` | 投影片版互動導讀（左邊公式、右邊 4:3 投影片，中英切換）。直接用瀏覽器開啟即可；公式用 KaTeX CDN，需要網路 |
+| `web/agri_cpj_flow.html` | `流程詳解.md` 的投影片版：每一步的輸入與輸出，提示詞可點開看原文（中文） |
 | `web/img/` | 網頁用的照片 |
 | `流程詳解.md` | 每一步的輸入與輸出範例，以及論文和作者程式碼的差異 |
 

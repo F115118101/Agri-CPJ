@@ -285,6 +285,7 @@ footer{border-top:1px solid var(--rule);padding-block:28px 48px;font-size:12.5px
 /* Agri-CPJ additions */
 .slide{scroll-margin-top:0}
 .title-slide h1{padding-bottom:.12em;margin-bottom:4px}
+.bar-step{display:block;font-family:var(--sans);font-size:.9em;line-height:1.35;color:var(--ink-2);font-weight:400}
 .bars.wide .barrow{grid-template-columns:190px 1fr 124px}
 .sin .figure .note{font-size:13px;line-height:1.65}
 .seg button{white-space:nowrap}
@@ -296,6 +297,7 @@ button:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outlin
 <header class="bar" id="bar">
 <div class="bar-in">
   <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 11 4 21 4c0 10-5 16-14 16M4 20c3-6 7-9 12-11" fill="none" stroke="#9BD770" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agri-CPJ</span>
+  <a class="btn" href="agri_cpj_flow.html"><span lang="en">Step-by-step details (Chinese)</span><span lang="zh">流程詳解</span></a>
   <div class="seg" role="group" aria-label="Language"><button id="lang-zh" type="button">中文</button><button id="lang-en" type="button">EN</button></div>
 </div>
 <nav class="toc" id="toc" aria-label="Contents">
@@ -472,10 +474,10 @@ button:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outlin
 
 <div class="fx-slot" data-sec="cddm"></div>
 <section class="slide" id="cddm" data-sec="cddm"><div class="sin">
-  <div class="s-head"><span class="sec-num">06</span><div><h2><span lang="en">CDDMBench: add one part at a time</span><span lang="zh">CDDMBench：一次加一個元件</span></h2><p class="take"><span lang="en">3,963 test images, plus 20 knowledge questions</span><span lang="zh">3,963 張測試圖，加上 20 題知識問答</span></p></div></div>
+  <div class="s-head"><span class="sec-num">06</span><div><h2><span lang="en">CDDMBench: add one part at a time</span><span lang="zh">CDDMBench：一次加一個元件</span></h2><p class="take"><span lang="en">CDDMBench is a public crop-disease test: 3,963 images + 20 knowledge questions</span><span lang="zh">CDDMBench 是作物病害的公開考題：3,963 張圖＋20 題知識問答</span></p></div></div>
   <div class="figure" style="--fz:1.36">
     <div class="fig-head"><p class="fig-title"><span lang="en">Results from Table 2</span><span lang="zh">表 2 的結果</span></p><span class="badge real">PAPER</span></div>
-    <div class="demo wide"><div class="demo-vis"><div class="bars wide" id="cd-bars"></div></div>
+    <div class="demo wide"><div class="demo-vis"><div class="bars wide" id="cd-bars"></div><p class="note" id="cd-note" style="margin:10px 0 0"></p></div>
       <div class="demo-side"><div class="ctrls" style="grid-column:1/-1" data-fx="cddm:0">
         <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">answering model</span><span lang="zh">回答模型</span></span><div class="seg" id="cd-m"><button type="button" data-v="gpt">GPT-5-Nano</button><button type="button" data-v="qwen">Qwen-VL-Chat</button></div></div>
         <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">caption model</span><span lang="zh">描述模型</span></span><div class="seg" id="cd-c"><button type="button" data-v="mini">GPT-5-mini</button><button type="button" data-v="q72">Qwen2.5-VL-72B</button></div></div>
@@ -681,7 +683,9 @@ const SYMS = {
   judge: [[['\\mathrm{Score}(A)', 'mean score of answer A', '回答 A 的平均分數'], ['\\Omega', 'set of criteria', '評分項目的集合'], ['g_\\omega', 'score on criterion ω, in [0, 1]', '項目 ω 的分數，介於 0 到 1'], S_CS, S_Q],
     [S_AS, ['\\mathcal A', 'the two candidates', '兩個候選回答'], ['\\arg\\max', 'the answer with the highest score', '取分數最高的回答']],
     [S_AS, ['s^*', 'score of the chosen answer', '選中回答的分數'], ['s^-', 'score of the rejected answer', '落選回答的分數'], ['R', 'short rationale', '簡短理由']]],
-  trust: [[['\\kappa', "Cohen's kappa: 1 = perfect, 0 = luck", 'Cohen’s kappa：1 為完全一致，0 為碰運氣'], [H('po', 'P_o'), 'observed agreement', '實際一致的比例'], [H('pe', 'P_e'), 'agreement expected by chance', '碰巧一致的期望比例']]],
+  trust: [[['\\kappa', "Cohen's kappa: 1 = perfect, 0 = luck", 'Cohen’s kappa：1 為完全一致，0 為碰運氣'], [H('po', 'P_o'), 'observed agreement', '實際一致的比例'], [H('pe', 'P_e'), 'agreement expected by chance', '碰巧一致的期望比例']],
+    [[H('pe', 'P_e'), 'agreement expected by chance', '碰巧一致的期望比例'], ['p_1,p_2', 'share of pairs where the judge picks answer 1 / answer 2', '評審選回答 1／回答 2 的比例'], ['q_1,q_2', 'share of pairs where the experts pick answer 1 / answer 2', '專家選回答 1／回答 2 的比例']],
+    [['\\kappa', "Cohen's kappa, 0.90 in the paper", 'Cohen’s kappa，論文為 0.90'], [H('po', 'P_o'), 'observed agreement, 0.96 in the paper', '實際一致的比例，論文為 0.96'], [H('pe', 'P_e'), 'agreement expected by chance', '碰巧一致的期望比例']]],
   cddm: [[['\\Delta', 'gain in percentage points (points for QA)', '進步幅度（百分點；問答為分數）'], [H('full', '\\mathrm{Acc}_{\\mathrm{full}}'), 'full pipeline', '完整流程的結果'], [H('base', '\\mathrm{Acc}_{\\mathrm{base}}'), 'no caption, zero-shot', '無描述、零樣本的結果']],
     [['z', 'how many standard errors apart', '相差幾個標準誤'], ['p_1,p_2', 'accuracy before / after', '前後的準確率'], ['\\bar p', 'pooled accuracy', '合併準確率'], ['n', 'number of test images', '測試圖數量']]],
   agmmu: [[['\\mathrm{Acc}_t', 'accuracy on task t', '第 t 類題目的準確率'], ['n_t', 'questions in task t', '第 t 類的題數'], ['767', 'total questions', '總題數']],
@@ -844,7 +848,9 @@ segBind('j-len', 'len', () => judgeView(), true);
 
 /* ============================ 05 trust ============================ */
 const kap = () => (ST.po - ST.pe) / (1 - ST.pe);
-FX.trust = () => [{name: ["Cohen's kappa (Eq. 10)", 'Cohen’s Kappa（式 10）'], tex: String.raw`\kappa=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}=\frac{${f2(ST.po)}-${f2(ST.pe)}}{1-${f2(ST.pe)}}=${f2(kap())}`, role: ['Of the agreement luck cannot explain, how much was achieved? Paper: 0.90, 95% CI [0.86, 0.94].', '在運氣解釋不了的部分裡，做到了多少？論文：0.90，95% 信賴區間 [0.86, 0.94]。']}];
+FX.trust = () => [{name: ["Cohen's kappa (Eq. 10)", 'Cohen’s Kappa（式 10）'], tex: String.raw`\kappa=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}=\frac{${f2(ST.po)}-${f2(ST.pe)}}{1-${f2(ST.pe)}}=${f2(kap())}`, role: ['Of the agreement luck cannot explain, how much was achieved? Paper: 0.90, 95% CI [0.86, 0.94].', '在運氣解釋不了的部分裡，做到了多少？論文：0.90，95% 信賴區間 [0.86, 0.94]。']},
+  {name: ['How Pₑ is defined (standard, not in the paper)', 'Pₑ 的算法（標準定義，論文沒寫）'], tex: String.raw`${H('pe', 'P_e')}=p_1\,q_1+p_2\,q_2`, role: ['Chance that judge and experts pick the same answer if they choose independently. The paper does not report these shares.', '評審和專家各選各的，剛好選到同一個回答的機率。論文沒有公布這些比例。']},
+  {name: ['Pₑ back-calculated from the paper', '由論文數字反推 Pₑ'], tex: String.raw`\begin{aligned}\kappa&=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}\\ \kappa\,(1-${H('pe', 'P_e')})&=${H('po', 'P_o')}-${H('pe', 'P_e')}\\ ${H('pe', 'P_e')}\,(1-\kappa)&=${H('po', 'P_o')}-\kappa\\ ${H('pe', 'P_e')}&=\frac{${H('po', 'P_o')}-\kappa}{1-\kappa}=\frac{0.96-0.90}{1-0.90}=0.60\end{aligned}`, role: ['Our calculation. Both inputs are rounded, so Pₑ is roughly 0.57–0.62.', '本頁自行計算。0.96 和 0.90 都四捨五入過，所以 Pₑ 約在 0.57–0.62 之間。']}];
 function trustView(){
   $('#k-po').value = ST.po; $('#k-pe').value = ST.pe; $('#k-pov').textContent = f2(ST.po); $('#k-pev').textContent = f2(ST.pe);
   const x = p => 10 + p * 580, lo = Math.min(ST.pe, ST.po), k = kap();
@@ -861,8 +867,11 @@ FX.cddm = () => { const t = T2[ST.cm][ST.cc], i = ST.ct, qa = i === 2, a = t[0][
   return [{name: ['Total gain for the current choice', '目前選項的總進步'], tex: String.raw`\begin{aligned}\Delta&=${H('full', '\\mathrm{Acc}_{\\mathrm{full}}')}-${H('base', '\\mathrm{Acc}_{\\mathrm{base}}')}\\ &=${b.toFixed(2)}${u}-${a.toFixed(2)}${u}=${(b - a).toFixed(2)}\end{aligned}`, role: ['The headline +22.7 is disease classification with GPT-5-Nano and GPT-5-mini captions, for the full pipeline.', '論文主打的 +22.7，是 GPT-5-Nano 搭配 GPT-5-mini 描述、完整流程的病害分類。']},
     {name: ['Is it just chance? Two-proportion z-test', '是不是碰巧？雙比例 z 檢定'], tex: String.raw`\begin{aligned}z&=\frac{p_2-p_1}{\sqrt{\bar p(1-\bar p)\left(\frac1n+\frac1n\right)}},\quad \bar p=\frac{p_1+p_2}{2}` + (qa ? '' : String.raw`\\ &=\frac{${p2.toFixed(4)}-${p1.toFixed(4)}}{\sqrt{${pb.toFixed(4)}(1-${pb.toFixed(4)})\left(\frac{1}{${n}}+\frac{1}{${n}}\right)}}=${z.toFixed(1)}`) + String.raw`\end{aligned}`,
       role: qa ? ['Applies to accuracies, not to the GPT-4-graded QA score.', '適用於準確率，不適用於 GPT-4 評分的問答分數。'] : ['Standard formula, computed here from Table 2. The paper reports p < 0.0001 for these baseline-to-full comparisons.', '標準公式，由本頁用表 2 計算。論文指出這些「基準對完整流程」的比較都是 p < 0.0001。']}]; };
-function cddmView(){ const t = T2[ST.cm][ST.cc], i = ST.ct, d = i === 2 ? 1 : 2, L = [T('Zero-shot', '零樣本'), T('+ caption', '＋描述'), T('+ 3 examples', '＋3 個範例'), T('+ judge', '＋評審')];
-  $('#cd-bars').innerHTML = t.map((r, j) => { const x = j ? r[i] - t[j - 1][i] : 0; return bar(L[j], r[i], r[i].toFixed(d) + (i === 2 ? '' : '%') + (j ? `<small class="${x < 0 ? 'con' : 'pro'}"> ${sgn(x, d)}</small>` : ''), j ? 'var(--accent)' : '#7C869C', j === 0 ? 'base' : j === 3 ? 'full' : ''); }).join(''); drawFx('cddm'); paintLinks($('#cddm')); }
+function cddmView(){ const t = T2[ST.cm][ST.cc], i = ST.ct, d = i === 2 ? 1 : 2, sub = t => `<small class="bar-step">${t}</small>`,
+    L = [T('Image only', '只看圖') + sub(T('no caption (zero-shot)', '沒有描述（零樣本）')), T('+ caption', '＋描述') + sub(T('text describing the symptoms', '症狀的文字說明')), T('+ 3 examples', '＋3 個範例') + sub(T('put in the prompt', '放進提示詞')), T('+ two answers, judge', '＋兩個回答與評審') + sub(T('the judge picks one', '由評審選一個'))];
+  $('#cd-bars').innerHTML = t.map((r, j) => { const x = j ? r[i] - t[j - 1][i] : 0; return bar(L[j], r[i], r[i].toFixed(d) + (i === 2 ? '' : '%') + (j ? `<small class="${x < 0 ? 'con' : 'pro'}"> ${sgn(x, d)}</small>` : ''), j ? 'var(--accent)' : '#7C869C', j === 0 ? 'base' : j === 3 ? 'full' : ''); }).join(''); 
+  $('#cd-note').textContent = i === 2 ? T('Scored by GPT-4, out of 100. Each bar keeps everything from the bar above.', '由 GPT-4 打分，滿分 100；每條都包含上一條的東西。') : T('Correct if the answer contains the right name. Each bar keeps everything from the bar above.', '回答有出現正確名稱就算對；每條都包含上一條的東西。');
+  drawFx('cddm'); paintLinks($('#cddm')); }
 segBind('cd-m', 'cm', cddmView); segBind('cd-c', 'cc', cddmView); segBind('cd-t', 'ct', cddmView, true);
 const T3 = {gpt: [[47, 11, 65], [48.9, 30.2, 72.5], [51.2, 31.4, 75.5]], qwen: [[28.55, 5.8, 41.5], [28.6, 12, 45.5], [29.3, 12.1, 46.5]]};
 function rawView(){ const N = [T('no caption', '無描述'), T('+ raw caption', '＋原始描述'), T('+ refined', '＋改寫')];
