@@ -277,9 +277,13 @@ td.num{font-family:var(--mono);white-space:nowrap}
 .cov-dots{display:flex;gap:6px}
 .cov-dots i{width:22px;height:4px;border-radius:2px;background:rgba(29,29,31,.2);transition:background .4s}
 .cov-dots i.on{background:#8FA81E}
-.cov-qr{flex:none;background:#fff;padding:10px 10px 8px;border-radius:18px;text-align:center;color:#1D1D1F;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
-.cov-qr svg{display:block;width:112px;height:112px}
-.cov-qr span{display:block;font-size:11px;font-weight:600;margin-top:4px;color:#424245}
+/* QR cards: the same frosted glass as the top bar; black modules in light, white in dark */
+.cov-qr,.end-qr{background:var(--bar-bg);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border:1px solid color-mix(in srgb,var(--rule) 60%,transparent);transition:background .3s,border-color .3s}
+.cov-qr .qrline,.end-qr .qrline{stroke:#000;transition:stroke .3s}
+:root[data-theme="dark"] .cov-qr .qrline,:root[data-theme="dark"] .end-qr .qrline{stroke:#fff}
+.cov-qr{flex:none;padding:13px 13px 9px;border-radius:18px;text-align:center;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.cov-qr svg{display:block;width:140px;height:140px}
+.cov-qr span{display:block;font-size:11px;font-weight:600;margin-top:4px;color:var(--ink-2)}
 :root[data-theme="dark"] .cov-top,:root[data-theme="dark"] .cover h1,:root[data-theme="dark"] .cov-team .grp,:root[data-theme="dark"] .cov-team .mem{color:#fff}
 :root[data-theme="dark"] .cov-top .tag{background:rgba(255,255,255,.14)}
 :root[data-theme="dark"] .cov-kicker{color:#C7F0B5}
@@ -305,9 +309,9 @@ td.num{font-family:var(--mono);white-space:nowrap}
 .end-team .mem b{font:400 14px var(--mono);color:var(--muted);margin-right:8px}
 .end-refs{font-size:13.5px;line-height:1.65;color:var(--ink-2);margin:20px 0 0;padding:0;list-style:none}
 .end-refs li{margin:0 0 6px}
-.end-qr{grid-column:2;align-self:end;justify-self:end;text-align:center;background:#fff;border-radius:24px;padding:14px 14px 10px;box-shadow:var(--shadow-float)}
-.end-qr svg{display:block;width:200px;height:200px;margin:0 auto 6px}
-.end-qr span{font-size:12.5px;font-weight:600;color:#424245}
+.end-qr{grid-column:2;align-self:end;justify-self:end;text-align:center;border-radius:24px;padding:18px 18px 12px;box-shadow:var(--shadow-float)}
+.end-qr svg{display:block;width:236px;height:236px;margin:0 auto 6px}
+.end-qr span{font-size:12.5px;font-weight:600;color:var(--ink-2)}
 .end-credit{font-size:11.5px;line-height:1.55;color:var(--muted);margin:16px 0 0}
 
 /* ---------- footer ---------- */
