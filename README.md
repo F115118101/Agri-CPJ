@@ -13,6 +13,8 @@ Computers and Electronics in Agriculture 254 (2026) 112404. https://doi.org/10.1
 |---|---|
 | `index.html` | 轉址到下面的網頁 |
 | `web/agri_cpj.html` | 投影片版互動導讀（左邊公式、右邊 4:3 投影片，中英切換）。直接用瀏覽器開啟即可；公式用 KaTeX CDN，需要網路 |
+| `web/img/` | 網頁用的照片 |
+| `流程詳解.md` | 每一步的輸入與輸出範例，以及論文和作者程式碼的差異 |
 
 操作：往下捲，或按 ← → 換頁；中間的分隔線可以拖曳；按 `` ` `` 切換語言。
 
@@ -28,3 +30,5 @@ Qwen-VL-Chat 的「零樣本」那一列有四格不論換不換都不是整數�
 
 論文版權屬 Elsevier（All rights reserved），不是 CC 授權，所以 PDF 只放在本機，已用 `.gitignore` 排除，不會進版本庫。
 網頁文字為導讀摘要，圖為重畫。
+
+單元 00 的小麥葉銹病照片不是論文原圖：[Wheat leaf rust on wheat](https://commons.wikimedia.org/wiki/File:Wheat_leaf_rust_on_wheat.jpg)，James Kolmer／USDA ARS，公共領域。
