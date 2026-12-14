@@ -1,35 +1,108 @@
-# Agri-CPJ
+<p align="center"><img src="docs/banner.jpg" alt="Agri-CPJ banner: title and group members on the left, a photo of wheat stem rust on the right" width="100%"></p>
 
-## 參考論文
+# Agri-CPJ paper walkthrough
+
+**English** · [繁體中文](docs/README.zh-TW.md)
+
+An interactive walkthrough of one paper, built for a class presentation by Group 5:
 
 Zhang, W. et al. *Agri-CPJ: A training-free explainable framework for agricultural pest diagnosis using Caption-Prompt-Judge and LLM-as-a-Judge.*
-Computers and Electronics in Agriculture 254 (2026) 112404. https://doi.org/10.1016/j.compag.2026.112404
+Computers and Electronics in Agriculture 254 (2026) 112404. <https://doi.org/10.1016/j.compag.2026.112404>
 
-作者程式碼：https://github.com/CPJ-Agricultural/CPJ-Agricultural-Diagnosis
+Authors' code: <https://github.com/CPJ-Agricultural/CPJ-Agricultural-Diagnosis>
 
-## 內容
-
-| 檔案 | 說明 |
+| Member | Student ID |
 |---|---|
-| `index.html` | 轉址到下面的網頁 |
-| `web/agri_cpj.html` | 投影片版互動導讀（左邊公式、右邊 4:3 投影片，中英切換）。直接用瀏覽器開啟即可；公式用 KaTeX CDN，需要網路 |
-| `web/agri_cpj_flow.html` | `流程詳解.md` 的投影片版：每一步的輸入與輸出，提示詞可點開看原文（中文） |
-| `web/img/` | 網頁用的照片 |
-| `流程詳解.md` | 每一步的輸入與輸出範例，以及論文和作者程式碼的差異 |
+| 李郅陞 | F115118101 |
+| 張任沂 | F115118104 |
 
-操作：往下捲，或按 ← → 換頁；中間的分隔線可以拖曳；按 `` ` `` 切換語言。
+Live page: <https://f115118101.github.io/Agri-CPJ/web/agri_cpj.html>
 
-標籤：`PAPER` 是論文內容，`TOY` 是虛構輸入，`CHECK` 是本頁自行驗算。
+The talk script, the predicted questions with answers and the EarCue prompter files are in a separate repository, `Agri-CPJ-talk`.
 
-## 表 5 的驗算
+## Using the page
 
-論文表 5 有三列的「物種辨識」與「管理建議」疑似對調（GPT-5-Nano 的「＋描述」「＋評審」，Qwen-VL-Chat 的「＋評審」）。
-換回後，答對題數都是整數，加權平均也與論文一致。這是推論，尚未經作者確認。
-Qwen-VL-Chat 的「零樣本」那一列有四格不論換不換都不是整數，無法用這個方法判斷，所以網頁沒有列出。
+Open `web/agri_cpj.html` in a browser. It works offline: KaTeX and the fonts are in the repository.
 
-## 版權
+- The page is one long scroll. Each unit sits on its own background shade, and content slides in as it reaches the screen.
+- The formula column sits beside the text. Drag the divider to resize it; double-click it to reset.
+- ← → and PageUp / PageDown move one section. Home goes to the cover, End to the back cover. The small box at the bottom right shows the section number; click it for a list of all sections.
+- Click Agri-CPJ at the top left to return to the cover.
+- Words with a dotted underline, symbols in formulas and the "What is this" buttons open explanation cards. Words inside a card open further cards. Esc closes them one at a time.
+- Moving a slider changes the numbers on a yellow underlay in the formulas.
 
-論文版權屬 Elsevier（All rights reserved），不是 CC 授權，所以 PDF 只放在本機，已用 `.gitignore` 排除，不會進版本庫。
-網頁文字為導讀摘要，圖為重畫。
+The **Settings** button (top right) holds:
 
-單元 00 的小麥葉銹病照片不是論文原圖：[Wheat leaf rust on wheat](https://commons.wikimedia.org/wiki/File:Wheat_leaf_rust_on_wheat.jpg)，James Kolmer／USDA ARS，公共領域。
+| Setting | Choices | Key |
+|---|---|---|
+| Language | English (default), 中文, EN + 中 | `L`, or `` ` `` to swap |
+| Theme | System, Light, Dark | `T` |
+| Formula column follows the page | Off, By unit, By section | `S` |
+| Formulas show | Symbols, Live values | `V` |
+| Symbol tables under formulas | Collapsed, All open | |
+| Formula column on the | Left, Right (plus "Reset the width") | |
+| Text size | Reading, Projector | `P` |
+| Motion | On, Reduced | `M` |
+
+Choices are saved in the browser. They can also be set in the address, for example `?lang=zh&theme=dark`.
+
+Labels on figures: `PAPER` is the paper's content, `TOY` is a made-up input for the demo, `CHECK` is the group's own recalculation.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `index.html` | Redirects to the walkthrough |
+| `web/agri_cpj.html` | The walkthrough: cover, 20 sections, back cover, footer |
+| `web/agri_cpj_flow.html` | Step by step (in Chinese): the input and output of every step, with the authors' prompts |
+| `web/assets/css/tokens.css` | Colours (light and dark), type and spacing; nothing else defines colours |
+| `web/assets/css/report.css` | Page layout |
+| `web/assets/js/ui.js` | Explanation cards, term marking, page box, settings, reveal on scroll, cover photo loop |
+| `web/assets/data/gloss.json` | 176 explanations of terms, symbols and formulas (English and Chinese); `gloss.js` is built from it |
+| `web/assets/data/alias.js` | Which spellings in the text and formulas link to which explanation |
+| `web/assets/img/cover/` | Cover photos and their credits |
+| `web/vendor/katex/` | KaTeX 0.19.1 (MIT) |
+| `流程詳解.md` | Text version of the step-by-step page, including where the paper and the authors' code differ |
+| `docs/` | Design spec, reviews, AI-use record, Chinese README |
+| `tools/` | Build scripts |
+
+## After editing
+
+After changing `gloss.json`, CSS or JS, run:
+
+```
+python -I tools/build.py
+```
+
+It rebuilds `gloss.js` and adds a content hash (`?v=…`) to every local CSS, JS and font link, so browsers and GitHub Pages never serve a stale file.
+
+If Chinese headings changed, rebuild the heading font subset as well. The full font is not kept in the repository; on Windows it is usually in the user font folder:
+
+```
+python -I tools/build.py --font "%LOCALAPPDATA%/Microsoft/Windows/Fonts/NotoSerifTC-SemiBold.ttf"
+```
+
+`tools/make_assets.py` makes the cover photos and the QR code; `tools/make_banner.py` makes the two README banners.
+
+Pushing to `main` publishes `index.html` and `web/` to GitHub Pages through `.github/workflows/pages.yml`.
+
+## Design
+
+- Layout follows Apple product pages (apple.com/tw/iphone, /ipad-pro): bands in two alternating shades (`#FFFFFF` / `#F5F5F7`, dark `#000000` / `#161617`), 28 px rounded cards, a frosted one-row top bar.
+- Accent colours come from John Deere: green `#367C2B` and yellow `#FFDE00`. Yellow marks only "where you are" and numbers that follow a slider.
+- Headings use the type of Distill's "Why Momentum Really Works" (Hoefler Text, Cochin, Georgia) with Noto Serif TC (Source Han Serif) for Chinese.
+- The cover subtitle runs from lesion brown to chlorotic yellow-green.
+- The formula-column sync switch follows the stage sync switch of another report from the same course.
+
+## Table 5 check
+
+In three rows of Table 5 the "species" and "management" cells look swapped (GPT-5-Nano "+caption" and "+judge", Qwen-VL-Chat "+judge"). Swapped back, every count of correct answers (accuracy × number of questions) is a whole number and the weighted averages match the paper. This is the group's inference and has not been confirmed by the authors. The paper itself says each average can be recomputed from the rounded cells to within 0.4 percentage points. The Qwen-VL-Chat zero-shot row gives non-whole counts either way, so the page leaves it out.
+
+## Licence
+
+The group's code and text are under the [MIT License](LICENSE). Third-party material keeps its own terms:
+
+- The paper is © 2026 Elsevier B.V. (all rights reserved). The PDF stays on the authors' machines and is excluded by `.gitignore`; figures on the page are redrawn.
+- Cover photos are from Wikimedia Commons, cropped and resized: Yue Jin / USDA ARS (public domain), Dwight Sipler (CC BY 2.0), Chroanch (CC BY-SA 4.0; the cropped file is CC BY-SA 4.0 too), Scot Nelson (CC0), Howard F. Schwartz / Colorado State University / Bugwood.org (CC BY 3.0 US), B. Phalan (CC BY 4.0). See `web/assets/img/cover/CREDITS.md`.
+- The unit 00 photo is [Wheat leaf rust on wheat](https://commons.wikimedia.org/wiki/File:Wheat_leaf_rust_on_wheat.jpg) by James Kolmer / USDA ARS, public domain.
+- Fonts: Noto Serif TC and IBM Plex Mono, SIL Open Font License 1.1. KaTeX: MIT.

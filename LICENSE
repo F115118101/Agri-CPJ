@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 Group 5: 李郅陞 (F115118101), 張任沂 (F115118104)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+This licence covers the group's own code and text in this repository.
+It does not cover third-party material, which keeps its own terms:
+
+- The paper (Zhang et al., Computers and Electronics in Agriculture 254, 112404)
+  is © 2026 Elsevier B.V.; it is not included, and figures on the pages are redrawn.
+- Cover and unit 00 photos: Wikimedia Commons, each under the licence listed in
+  web/assets/img/cover/CREDITS.md (public domain, CC0, CC BY 2.0/3.0/4.0, CC BY-SA 4.0).
+- Fonts: Noto Serif TC and IBM Plex Mono, SIL Open Font License 1.1
+  (web/assets/fonts/OFL-*.txt).
+- KaTeX: MIT License (web/vendor/katex/LICENSE).

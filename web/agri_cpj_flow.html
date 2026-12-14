@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#367C2B">
 <title>Agri-CPJ · 流程詳解</title>
 <!-- Slide version of 流程詳解.md: what goes in and out of every step.
      Prompts are verbatim from the authors' MIT-licensed repo (commit f9abd8f). -->
+<script>
+/* same saved theme as the main page */
+(function(){ var r = document.documentElement, p = {}; try { p = JSON.parse(localStorage.getItem('agricpj-prefs') || '{}'); } catch (e) {}
+  var t = new URLSearchParams(location.search).get('theme') || p.theme || 'system';
+  r.dataset.theme = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; })();
+</script>
 <style>
-:root{--ground:#080B12;--surface:#0F141E;--surface-2:#161D2B;--sunk:#0B0F17;--ink:#E7EBF3;--ink-2:#AEB7CA;--muted:#8A94A9;--rule:#232B3B;--accent:#9BD770;--accent-2:#5CD6E0;--accent-soft:#1A2C17;--warm:#F4C26B;--warm-soft:#2A2314;--good:#5FD3A0;--bad:#FF7B8B;
-  --sans:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,"Courier New",monospace;--bar-h:84px}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#2F3A50 transparent}
 html{scroll-padding-top:var(--bar-h)}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased}
@@ -42,7 +47,7 @@ h2{font-weight:650;font-size:36px;line-height:1.2;margin:0}
 .take{color:var(--warm);font-size:21px;margin-top:6px;font-weight:500}
 .title-slide .sin{justify-content:center;padding-inline:80px;gap:20px}
 .eyebrow{font-size:16px;font-weight:600;color:var(--accent)}
-h1{font-weight:800;font-size:68px;line-height:1.2;margin:0;padding-bottom:.08em;background:linear-gradient(120deg,#fff 10%,var(--accent) 60%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-weight:800;font-size:68px;line-height:1.2;margin:0;padding-bottom:.08em;color:var(--ink)}
 .big{font-size:26px;color:var(--ink-2)}
 .big b,.note b{color:var(--ink)}
 .legend{display:grid;gap:8px;font-size:18px;color:var(--ink-2)}
@@ -141,11 +146,14 @@ pre{margin:0;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:a
   .pr>summary small{float:none;display:block}
 }
 </style>
+<link rel="stylesheet" href="assets/css/tokens.css?v=3779d231">
+<link rel="stylesheet" href="assets/css/flow.css?v=4c4e0302">
+<link rel="preload" href="assets/fonts/serif-tc-subset.woff2?v=b47d3889" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <header class="bar" id="bar">
-<div class="bar-in"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 11 4 21 4c0 10-5 16-14 16M4 20c3-6 7-9 12-11" fill="none" stroke="#9BD770" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agri-CPJ 流程詳解</span><a class="btn" href="agri_cpj.html">回論文導讀</a></div>
-<nav class="toc" id="toc" aria-label="目錄"><a href="#top"><span>·</span>總覽</a><a href="#all"><span>0</span>全貌</a><a href="#vlm"><span>0</span>一般 VLM</a><a href="#s1"><span>1</span>描述</a><a href="#s2"><span>2</span>兩個回答</a><a href="#s3"><span>3</span>評審</a><a href="#json"><span>3</span>輸出格式</a><a href="#eval"><span>4</span>算對錯</a><a href="#diff"><span>5</span>和程式碼的不同</a><a href="#ver"><span>6</span>三個版本</a><a href="#sup"><span>7</span>補充資料</a><a href="#src"><span>·</span>出處</a></nav>
+<div class="bar-in"><a class="brand" href="agri_cpj.html#cover" title="回到論文導讀封面"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27C5 15 12 6 27 5c1 14-7 22-19 22" fill="#E7F0E3" stroke="#1B1C1B" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 27C11 20 16 15 23 10M12 20l-1-5M16 16l5 1M15 17l-1-6" fill="none" stroke="#1B1C1B" stroke-width="1.1" stroke-linecap="round"/><circle cx="19.5" cy="20" r="3.6" fill="#FFDE00"/><circle cx="19.5" cy="20" r="1.9" fill="#A3401B"/></svg><span class="brand-name">Agri-CPJ</span></a>
+<nav class="toc" id="toc" aria-label="目錄"><a href="#top"><span>·</span>總覽</a><a href="#all"><span>0</span>全貌</a><a href="#vlm"><span>0</span>一般 VLM</a><a href="#s1"><span>1</span>描述</a><a href="#s2"><span>2</span>兩個回答</a><a href="#s3"><span>3</span>評審</a><a href="#json"><span>3</span>輸出格式</a><a href="#eval"><span>4</span>算對錯</a><a href="#diff"><span>5</span>和程式碼的不同</a><a href="#ver"><span>6</span>三個版本</a><a href="#sup"><span>7</span>補充資料</a><a href="#src"><span>·</span>出處</a></nav><a class="btn" href="agri_cpj.html">回論文導讀</a></div>
 </header>
 <main class="deck" id="deck">
 <section class="slide title-slide" id="top" data-sec="top"><div class="sin">
@@ -163,11 +171,11 @@ pre{margin:0;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:a
 <span class="tag p">論文</span><div class="io"><div class="box"><p class="bk">輸入</p><img src="img/wheat-leaf-rust.jpg" width="640" height="426" alt="有橘褐色銹病孢子堆的小麥葉"><p class="cred">同類照片，非論文原圖。James Kolmer／USDA ARS，公共領域</p><p class="en">Is this a wheat leaf or a corn leaf?</p><p class="zh">這是小麥葉還是玉米葉？</p></div><div class="arr" aria-hidden="true">→</div><div class="box out"><p class="bk">輸出</p><p class="en">This is a <b class="con">corn leaf</b>.</p><p class="zh">這是玉米葉。<b class="con">✗</b></p><hr><p class="bk">正確答案（只用來算分）</p><p class="en">This is a <b class="pro">wheat leaf</b>.</p><p class="zh">這是小麥葉。</p></div></div>
 </div></section>
 <section class="slide" data-sec="vlm"><div class="sin">
-<div class="s-head"><span class="sec-num">0</span><div><h2>同一題，Agri-CPJ 怎麼答</h2><p class="take">兩個回答都對，評審選的是比較切題的那個</p></div></div>
+<div class="s-head"><span class="sec-num">0</span><div><h2>同一題，換 Agri-CPJ 來答</h2><p class="take">兩個回答都對，評審選的是比較切題的那個</p></div></div>
 <span class="tag p">論文</span><div class="tablewrap"><table class="lg"><thead><tr><th>步驟</th><th>輸出</th></tr></thead><tbody><tr><td>描述</td><td><p class="en">Slender, linear blade with parallel venation... orange-brown pustules (1-2 mm) scattered, covering ~15-20% area, early stage.</p><p class="zh">細長線形葉片、平行葉脈，散布 1–2 mm 橘褐色孢子堆，約占 15–20% 面積，早期。</p></td></tr><tr><td>回答 1<br><small>病害視角</small></td><td><p class="en">Wheat leaf with rust... orange-brown pustules, early to moderate severity.</p><p class="zh">有銹病的小麥葉，輕到中度。</p></td></tr><tr><td>回答 2<br><small>作物視角</small></td><td><p class="en">Wheat leaf—slender, linear, parallel venation; corn leaves are broader with different anatomy.</p><p class="zh">小麥葉：細長、平行脈；玉米葉較寬，構造也不同。</p></td></tr><tr><td>評審</td><td>選 <b class="pro">回答 2</b>（4.2 比 3.5）：直接用形態特徵回答「是什麼作物」。</td></tr></tbody></table></div>
 </div></section>
 <section class="slide" id="s1" data-sec="s1"><div class="sin">
-<div class="s-head"><span class="sec-num">1a</span><div><h2>寫描述</h2><p class="take">只寫看到的，不准寫作物名和病名</p></div></div>
+<div class="s-head"><span class="sec-num">1a</span><div><h2>寫描述</h2><p class="take">只寫看到的，不寫作物名和病名</p></div></div>
 <ol class="track" aria-label="目前步驟"><li class=on aria-current=step><b>1a</b>寫描述</li><li><b>1b</b>打分</li><li><b>1c</b>重寫</li><li><b>2</b>兩個回答</li><li><b>3</b>評審</li></ol><p class="sees"><span>這一步看得到</span><i class="y">✓ 圖片</i><i class="n">✗ 描述</i><i class="n">✗ 問題</i><i class="n">✗ 正確答案</i></p><div class="io"><div class="box"><p class="bk">輸入</p><p class="zh">圖片，加上固定的指令：</p><p class="en">Describe the visual features of the plant and any disease symptoms… <mark>without identifying the plant or disease names.</mark></p><p class="zh">描述植物外觀和症狀，不要指出植物或病害的名稱。</p><span class="tag c">程式碼</span></div><div class="arr" aria-hidden="true">→</div><div class="box out"><p class="bk">輸出</p><p class="en">The plant has long, slender leaves with numerous orange-brown pustules… pustules measuring 1-2 mm in diameter… affecting approximately 30% of the leaf area.</p><p class="zh">葉片細長，有許多橘褐色孢子堆，直徑 1–2 mm，約影響 30% 葉面積。</p><span class="tag c">程式碼</span></div></div><p class="note">這一步不給問題，所以描述不會迎合問題，也能拿來回答同一張圖的其他問題。</p><details class="pr"><summary><b>提示詞 A</b>　寫描述<small>caption_generation.py</small></summary><div class="pr-body">
 <p class="pk">系統提示詞（固定）</p><pre tabindex="0">You are an expert agricultural assistant specializing in describing plant conditions from images.
 
@@ -222,7 +230,7 @@ Describe the visual features of the plant and any disease symptoms in the image,
 
 </div></section>
 <section class="slide" data-sec="s1"><div class="sin">
-<div class="s-head"><span class="sec-num">1b</span><div><h2>AI 真的會照標準打分嗎？</h2><p class="take">標準會影響它，但不保證嚴格遵守</p></div></div>
+<div class="s-head"><span class="sec-num">1b</span><div><h2>評分標準影響得了 AI，但管不住全部</h2><p class="take">標準會左右分數，不保證 AI 每次照做</p></div></div>
 <div class="cards2"><div class="card "><p class="card-h ">論文公式 (2)</p><p>五項各給分，加權平均後和 8 比較</p></div><div class="card "><p class="card-h ">實際的提示詞</p><p>LLM <b>直接寫一個總分</b>，沒有各項分數，也沒有權重</p></div></div><ul class="pts"><li>7–8 分算「好」，門檻卻是 8，所以 7 分也要重寫</li><li>論文驗證了選答案的評審，沒有驗證描述的評分</li></ul><p class="tcap">病害分類準確率：重寫只多一點點<span class="tag p">論文</span></p><div class="tablewrap"><table class="lg num"><thead><tr><th>模型</th><th>無描述</th><th>原始描述</th><th>重寫後</th></tr></thead><tbody><tr><td>GPT-5-Nano</td><td>11.0%</td><td>30.2%</td><td>31.4%</td></tr><tr><td>Qwen-VL-Chat</td><td>5.8%</td><td>12.0%</td><td>12.1%</td></tr></tbody></table></div>
 </div></section>
 <section class="slide" data-sec="s1"><div class="sin">
@@ -473,14 +481,14 @@ Answer 2: {answer2}</pre>
 </div></section>
 <section class="slide" id="eval" data-sec="eval"><div class="sin">
 <div class="s-head"><span class="sec-num">4</span><div><h2>最後怎麼算對錯</h2><p class="take">到這裡才第一次用到正確答案</p></div></div>
-<span class="tag p">論文</span><div class="tablewrap"><table class="lg"><thead><tr><th>資料集</th><th>算法</th></tr></thead><tbody><tr><td>CDDMBench 辨識題</td><td>回答裡有沒有出現正確的作物名或病名</td></tr><tr><td>CDDMBench 知識題</td><td>GPT-4 打 1–10 分，換算成 100 分</td></tr><tr><td>AgMMU</td><td>四選一，選項字母要完全相同</td></tr></tbody></table></div>
+<span class="tag p">論文</span><div class="tablewrap"><table class="lg"><thead><tr><th>資料集</th><th>計分方式</th></tr></thead><tbody><tr><td>CDDMBench 辨識題</td><td>回答裡有沒有出現正確的作物名或病名</td></tr><tr><td>CDDMBench 知識題</td><td>GPT-4 打 1–10 分，換算成 100 分</td></tr><tr><td>AgMMU</td><td>四選一，選項字母要完全相同</td></tr></tbody></table></div>
 </div></section>
 <section class="slide" id="diff" data-sec="diff"><div class="sin">
 <div class="s-head"><span class="sec-num">5</span><div><h2>論文和程式碼，最重要的四個不同</h2><p class="take">這不能證明期刊的實驗就是這樣跑的</p></div></div>
 <div class="cards2 four"><div class="card "><p class="card-h ">1 可能洩漏答案</p><p>論文說描述不寫名稱，重寫提示詞卻要求寫清楚</p><span class="tag c">程式碼</span></div><div class="card "><p class="card-h ">2 重寫時沒看圖</p><p>只能改寫文字，補上的數字沒有圖片依據</p><span class="tag c">程式碼</span></div><div class="card "><p class="card-h ">3 知識題偏向回答 1</p><p>回答 2 要被選中，分數還要嚴格較高，才會勝出</p><span class="tag t">實測</span></div><div class="card "><p class="card-h ">4 知識題接不起來</p><p>步驟 2 直接交給步驟 3，評審收到兩個空白回答</p><span class="tag t">實測</span></div></div><p class="note">比對 commit f9abd8f（2026-09-23）。補充資料對這四點都沒有說明。</p>
 </div></section>
 <section class="slide" data-sec="diff"><div class="sin">
-<div class="s-head"><span class="sec-num">5</span><div><h2>三段提示詞互相矛盾</h2><p class="take">第一步不准寫，後兩步又要求寫</p></div></div>
+<div class="s-head"><span class="sec-num">5</span><div><h2>三段提示詞互相矛盾</h2><p class="take">第一步不讓寫，後兩步又要求寫</p></div></div>
 <span class="tag c">程式碼</span><div class="cards3"><div class="card "><p class="card-h pro">A 寫描述</p><p class="en">without identifying the plant or disease names</p><p class="zh">不要指出植物或病害的名稱</p></div><div class="card "><p class="card-h con">B 打分</p><p class="en">Correct identification of plant and disease/pest</p><p class="zh">正確指出植物和病害</p></div><div class="card "><p class="card-h con">C 重寫</p><p class="en">Ensure clear identification of plant and disease/pest</p><p class="zh">確保清楚指出植物和病害</p></div></div><p class="note"><span class="tag i">推論</span>如果描述已經寫出病名，步驟 2 的進步可能有一部分是因為「描述先把答案講了」。</p><details class="pr"><summary><b>提示詞 A</b>　寫描述<small>caption_generation.py</small></summary><div class="pr-body">
 <p class="pk">系統提示詞（固定）</p><pre tabindex="0">You are an expert agricultural assistant specializing in describing plant conditions from images.
 
@@ -604,6 +612,8 @@ SOFTWARE.</pre></div></details>
 </div></section>
 </main>
 <script>
+/* bands alternate by step */
+{ let last = null, band = 'b'; document.querySelectorAll('.slide').forEach(el => { if (el.dataset.sec !== last) { band = band === 'a' ? 'b' : 'a'; last = el.dataset.sec; } el.dataset.band = band; }); }
 const $$ = s => [...document.querySelectorAll(s)], bar = document.querySelector('#bar'), toc = document.querySelector('#toc'), deck = document.querySelector('#deck');
 const SLIDES = $$('.slide');
 SLIDES.forEach((s, i) => { s.dataset.n = `${i + 1} / ${SLIDES.length}`; });
