@@ -13,11 +13,11 @@ mark{background:var(--yellow);color:#1D1D1F;border-radius:4px}
 .brand-mark{width:26px;height:26px;flex:none}
 :root[data-theme="dark"] .brand-mark path{stroke:var(--ink)}
 :root[data-theme="dark"] .brand-mark path:first-child{fill:var(--green-wash)}
-.brand-name{font-family:var(--display);font-weight:600;font-size:21px;line-height:1}
-.btn{font:500 12.5px/1.35 var(--sans);padding:6px 14px;border:0;border-radius:var(--pill);background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.brand-name{font-family:var(--display);font-weight:600;font-size:22px;line-height:1}
+.btn{font:500 13.5px/1.35 var(--sans);padding:6px 14px;border:0;border-radius:var(--pill);background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
 .btn:hover{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
 .toc{gap:2px;scrollbar-width:none}
-.toc a{border:0;border-radius:var(--pill);padding:5px 10px;font-size:12.5px;color:var(--ink-2)}
+.toc a{border:0;border-radius:var(--pill);padding:5px 11px;font-size:13.5px;color:var(--ink-2)}
 .toc a>span{color:var(--muted)}
 .toc a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
 .toc a.on{background:color-mix(in srgb,var(--green) 16%,transparent);border-color:transparent;color:var(--ink)}
