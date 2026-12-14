@@ -16,6 +16,8 @@ Computers and Electronics in Agriculture 254 (2026) 112404. <https://doi.org/10.
 
 線上版：<https://f115118101.github.io/Agri-CPJ/web/agri_cpj.html>
 
+講稿、教授提問預測與回答、EarCue 提詞檔放在另一個 repo `Agri-CPJ-talk`。
+
 ## 怎麼看
 
 用瀏覽器開 `web/agri_cpj.html`，不需要網路（KaTeX 與字型都放在 repo 裡）。

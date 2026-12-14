@@ -52,7 +52,7 @@ window.GL_ALIAS = {
   cohen_kappa: {zh: ['κ'], en: ['κ']},
   z_test: {zh: ['z 檢定'], en: ['z-test']},
   weighted_avg: {zh: ['加權平均'], en: ['weighted average', 'Weighted average']},
-  leaf_rust: {zh: ['葉銹病', '銹病'], en: ['leaf rust', 'rust']},
+  leaf_rust: {zh: ['葉銹病', '銹病'], en: ['leaf rust', 'rust']},  // entry is 'wheat rust'; the unit 00 photo is leaf rust
   early_blight: {zh: ['早疫病'], en: ['early blight']},
   late_blight: {zh: ['晚疫病'], en: ['late blight']},
   biotrophic: {zh: ['活體營養型病原'], en: ['biotrophic pathogen']},

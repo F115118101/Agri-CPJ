@@ -75,17 +75,17 @@
 <section class="slide title-slide" id="top" data-sec="top"><div class="sin">
   <p class="eyebrow">Zhang et al. · Computers and Electronics in Agriculture 254 (2026) 112404</p>
   <h1>Agri-CPJ</h1>
-  <p class="big"><span lang="en">Crop disease diagnosis that updates no weights: the model first <b>writes down</b> what the leaf looks like, then <b>answers twice</b> from two angles, and a <b>judge</b> model keeps one.</span><span lang="zh">不更新任何權重的作物病害診斷：模型先把葉子的樣子<b>寫成文字</b>，再從兩個角度<b>各答一次</b>，最後由<b>評審</b>模型留下一個。</span></p>
+  <p class="big"><span lang="en">Crop disease diagnosis with no weights updated: a large model first <b>writes down</b> what the leaf looks like, a small model <b>answers twice</b> from two angles, and a <b>judge</b> model keeps one.</span><span lang="zh">作物病害診斷，一個權重都不改：大模型先把葉子的樣子<b>寫成文字</b>，小模型再從兩個角度<b>各答一次</b>，最後由<b>評審</b>模型留下一個。</span></p>
   <ul class="pts">
     <li><span lang="en">Disease classification 11.00% → 33.70% (GPT-5-Nano answering, GPT-5-mini writing the caption, CDDMBench)</span><span lang="zh">病害分類 11.00% → 33.70%（GPT-5-Nano 回答、GPT-5-mini 寫描述，CDDMBench）</span></li>
-    <li><span lang="en">For GPT-5-Nano most of the gain comes from adding the caption; Qwen-VL-Chat gains most once examples are added</span><span lang="zh">GPT-5-Nano 的進步大多來自「加上描述」；Qwen-VL-Chat 要加了範例才明顯進步</span></li>
+    <li><span lang="en">For GPT-5-Nano most of the gain comes from adding the caption; Qwen-VL-Chat’s crop accuracy jumps only once examples are added</span><span lang="zh">GPT-5-Nano 的進步大多來自「加上描述」；Qwen-VL-Chat 的作物分類要加了範例才大幅進步</span></li>
     <li><span lang="en">Caption, both answers and the judge’s reason are plain text, so a reader can object to a specific sentence</span><span lang="zh">描述、兩個回答、評審理由都是文字，看得到，也能指著某一句反駁</span></li>
   </ul>
   <div class="cfg">
     <a href="#cap"><p class="k"><span lang="en">Quality threshold τ</span><span lang="zh">品質門檻 τ</span></p><p class="v"><b>8</b><small> / 10</small></p></a>
     <a href="#cap"><p class="k"><span lang="en">Rewrites at most</span><span lang="zh">最多改寫</span></p><p class="v"><b>1</b><small lang="zh"> 次</small><small lang="en"> time</small></p></a>
     <a href="#vqa"><p class="k"><span lang="en">Candidate answers</span><span lang="zh">候選回答</span></p><p class="v"><b>2</b><small lang="zh"> 個</small></p></a>
-    <a href="#cost"><p class="k"><span lang="en">API calls per question</span><span lang="zh">每題 API 呼叫</span></p><p class="v"><b>4.8</b><small lang="en"> avg.</small><small lang="zh"> 次（平均）</small></p></a>
+    <a href="#cost"><p class="k"><span lang="en">API calls per question</span><span lang="zh">每題 API 呼叫</span></p><p class="v"><b>4.8</b><small lang="en"> avg. on CDDMBench</small><small lang="zh"> 次（CDDMBench 平均）</small></p></a>
   </div>
   <p class="hint"><span lang="en">Scroll, or press ← →. Words with a dotted underline open an explanation. Labels: <code>PAPER</code> the paper’s content · <code>TOY</code> made-up inputs · <code>CHECK</code> our own recalculation</span><span lang="zh">往下捲動，或按 ← →。虛線底的詞點了會跳出解釋。標籤：<code>PAPER</code> 論文內容 · <code>TOY</code> 虛構輸入 · <code>CHECK</code> 本組自行驗算</span></p>
 </div></section>
@@ -161,7 +161,7 @@
 </div></section>
 
 <section class="slide" id="vqa-b" data-sec="vqa" data-fxd="vqa:2"><div class="sin">
-  <div class="s-head"><span class="sec-num">03</span><div><h2><span lang="en">Examples: a big gain for Qwen-VL-Chat, worse results for GPT-5-Nano</span><span lang="zh">加範例：Qwen-VL-Chat 大幅進步，GPT-5-Nano 反而退步</span></h2><p class="take"><span lang="en">Three examples from a fixed pool of five</span><span lang="zh">從固定的 5 個範例中取 3 個</span></p></div></div>
+  <div class="s-head"><span class="sec-num">03</span><div><h2><span lang="en">Examples on CDDMBench: a big gain for Qwen-VL-Chat, worse results for GPT-5-Nano</span><span lang="zh">CDDMBench 加範例：Qwen-VL-Chat 大幅進步，GPT-5-Nano 反而退步</span></h2><p class="take"><span lang="en">Three examples from a fixed pool of five</span><span lang="zh">從固定的 5 個範例中取 3 個</span></p></div></div>
   <div class="figure" style="--fz:1.35">
     <div class="fig-head"><p class="fig-title"><span lang="en">Change after adding 3 examples (from Table 2)</span><span lang="zh">加入 3 個範例後的變化（由表 2 計算）</span></p><span class="badge real">PAPER</span></div>
     <div style="padding:12px 14px"><div class="tablewrap"><table id="few-table"></table></div></div>
@@ -276,7 +276,7 @@
   <div class="s-head"><span class="sec-num">07</span><div><h2><span lang="en">MIRAGE: a harder, broader test</span><span lang="zh">MIRAGE：換一個更難、物種更多的評測</span></h2><p class="take"><span lang="en">8,184 cases, 7,600+ biological entities, same pipeline</span><span lang="zh">8,184 筆、7,600 多種生物實體，流程完全不改</span></p></div></div>
   <div class="figure" data-fx="agmmu:2">
     <div class="fig-head"><p class="fig-title"><span lang="en">Identification accuracy (Table 6)</span><span lang="zh">辨識準確率（表 6）</span></p><span class="badge real">PAPER</span></div>
-    <div style="padding:14px"><div class="bars wide" id="mi-bars"></div><p class="note" style="margin:12px 0 0"><span lang="en">Green = Agri-CPJ, written as caption model + answering model. Blue = zero-shot baselines.</span><span lang="zh">綠色＝Agri-CPJ（描述模型＋回答模型）；藍色＝零樣本基準。</span></p></div>
+    <div style="padding:14px"><div class="bars wide" id="mi-bars"></div><p class="note" style="margin:12px 0 0"><span lang="en">Green = Agri-CPJ, written as caption model + answering model (all with the judge; “Qwen-VL” is Qwen-VL-Chat). Blue = zero-shot baselines. Table 6 also lists Reasoning and Management W-Sum.</span><span lang="zh">綠色＝Agri-CPJ（描述模型＋回答模型，都含評審；Qwen-VL 指 Qwen-VL-Chat）；藍色＝零樣本基準。表 6 另有推理分數與管理建議 W-Sum。</span></p></div>
   </div>
 </div></section>
 
@@ -313,7 +313,7 @@
     <li><span lang="en">Pesticide advice cites no source and may not be legal locally</span><span lang="zh">用藥建議沒有附來源，也不一定符合當地法規</span></li>
     <li><span lang="en">A readable rationale is not proof of how the judge decided</span><span lang="zh">理由讀得懂，不代表評審真的是這樣決定的</span></li>
     <li><span lang="en">Nutrient deficiency, pests and herbicide injury can look like disease</span><span lang="zh">缺素、蟲害、藥害可能看起來像病害</span></li>
-    <li><span lang="en">No controlled test on unseen crops, regions or cameras</span><span lang="zh">沒有在全新作物、地區、相機上做對照實驗</span></li>
+    <li><span lang="en">No controlled out-of-distribution test (held-out species, regions, imaging devices)</span><span lang="zh">沒有做控制條件的分布外測試（模型沒見過的物種、地區、拍攝設備）</span></li>
     <li><span lang="en">Hosted models can change, so exact numbers may not reproduce</span><span lang="zh">線上模型會更新，數字不一定能重現</span></li>
   </ul>
   <p class="ref">W. Zhang et al., <i>Computers and Electronics in Agriculture</i> 254 (2026) 112404, <a href="https://doi.org/10.1016/j.compag.2026.112404">doi:10.1016/j.compag.2026.112404</a>. <span lang="en">Independent walkthrough; figures redrawn. Authors' code:</span><span lang="zh">本頁為獨立導讀，圖為重畫。作者程式碼：</span> <a href="https://github.com/CPJ-Agricultural/CPJ-Agricultural-Diagnosis">CPJ-Agricultural-Diagnosis</a></p>
@@ -442,7 +442,7 @@ function symTable(step, rows){
     const g = window.glKeyForTex && window.glKeyForTex(r[0]); if (g) { st.dataset.g = g; st.setAttribute('role', 'button'); st.tabIndex = 0; } });
 }
 /* ============================ symbol tables: [tex, English, 中文] ============================ */
-const S_I = ['I', 'input leaf image', '輸入的葉片圖像'], S_Q = ['Q', 'diagnostic question', '診斷問題'], S_CS = [H('cs', 'C^*'), 'final caption', '最終採用的描述'], S_C0 = [H('c0', 'C_0'), 'first caption', '第一版描述'],
+const S_I = ['I', 'input image (leaf, plant or insect photo)', '輸入影像（葉片、植株或蟲體照片）'], S_Q = ['Q', 'diagnostic question', '診斷問題'], S_CS = [H('cs', 'C^*'), 'final caption', '最終採用的描述'], S_C0 = [H('c0', 'C_0'), 'first caption', '第一版描述'],
   S_VQA = ['\\mathcal M_{\\mathrm{VQA}}', 'answering model (GPT-5-Nano or Qwen-VL-Chat)', '回答模型（GPT-5-Nano 或 Qwen-VL-Chat）'], S_VLM = ['\\mathcal M_{\\mathrm{VLM}}', 'caption model (GPT-5-mini or Qwen2.5-VL-72B)', '描述模型（GPT-5-mini 或 Qwen2.5-VL-72B）'],
   S_A = ['A^{(1)},A^{(2)}', 'the two candidate answers', '兩個候選回答'], S_AS = [H('as', 'A^*'), 'chosen answer', '選中的回答'], S_TAU = [H('tau', '\\tau'), 'quality threshold (paper: 8 / 10)', '品質門檻（論文：8／10）'],
   S_FEW = ['P_{\\mathrm{few}}', 'prompt with example captions that avoid crop and disease names', '提示詞，內含不提作物名與病名的範例'], S_FB = ['\\mathcal R(C_0)', 'feedback on what is lacking', '針對缺點的修改建議'], S_SC = ['s(C_0)', 'quality of the first caption', '第一版描述的品質分數'];
@@ -455,7 +455,7 @@ const SYMS = {
     [S_CS, S_C0, S_SC, S_TAU, S_FB, S_VLM, S_I]],
   vqa: [[[H('v1', 'A^{(i)}'), 'answer from viewpoint i', '第 i 個視角的回答'], S_VQA, S_I, S_CS, S_Q, ['\\mathcal V_i', 'viewpoint i', '第 i 個視角']],
     [['\\mathcal A', 'set of candidates', '候選回答的集合'], ['X', 'image, caption and question together', '圖像、描述、問題合在一起'], ['P_{\\mathrm{task}}', 'prompt for this task type', '該題型的提示詞']],
-    [['\\mathcal E', 'the n worked examples', 'n 個示範例子'], ['(I_j,C_j,Q_j,A_j)', 'image, caption, question, answer of example j', '第 j 個範例的圖像、描述、問題、回答'], ['\\propto', 'proportional to', '成正比'], ['n', 'number of examples (3 in the tables)', '範例數（表中用 3）']]],
+    [['\\mathcal E', 'the n worked examples', 'n 個示範例子'], ['(I_j,C_j,Q_j,A_j)', 'image, caption, question, answer of example j', '第 j 個範例的圖像、描述、問題、回答'], ['\\propto', 'proportional to', '成正比'], ['n', 'number of examples (3 in Tables 2, 5, 6)', '範例數（表 2、5、6 用 3）']]],
   judge: [[['\\mathrm{Score}(A)', 'mean score of answer A', '回答 A 的平均分數'], ['\\Omega', 'set of criteria', '評分項目的集合'], ['g_\\omega', 'score on criterion ω, in [0, 1]', '項目 ω 的分數，介於 0 到 1'], S_CS, S_Q],
     [S_AS, ['\\mathcal A', 'the two candidates', '兩個候選回答'], ['\\arg\\max', 'the answer with the highest score', '取分數最高的回答']],
     [S_AS, ['s^*', 'score of the chosen answer', '選中回答的分數'], ['s^-', 'score of the rejected answer', '落選回答的分數'], ['R', 'short rationale', '簡短理由']]],
@@ -554,7 +554,7 @@ $('#pipe-reset').addEventListener('click', () => { ST.step = 0; pipeView(); });
 const DN = [['accuracy', '準確'], ['completeness', '完整'], ['specificity', '具體'], ['relevance', '相關'], ['clarity', '清楚']];
 const sC = () => ST.d.reduce((a, b) => a + b, 0) / 5;
 FX.cap = () => [
-  {g: 'eq1', eq: 1, name: ['First caption', '第一版描述'], tex: String.raw`${H('c0', 'C_0')}=\mathcal M_{\mathrm{VLM}}(I,P_{\mathrm{few}})`, role: ['The examples in the prompt never name a crop or disease, so the model learns the style by imitation.', '提示詞裡的範例從不提作物名或病名，讓模型照樣模仿。']},
+  {g: 'eq1', eq: 1, name: ['First caption', '第一版描述'], tex: String.raw`${H('c0', 'C_0')}=\mathcal M_{\mathrm{VLM}}(I,P_{\mathrm{few}})`, role: ['The examples in the prompt never name a crop or disease, so the model learns the style by imitation.', '提示詞裡的範例從不提作物名或病名，模型就照著這種寫法描述。']},
   {g: 'eq2', eq: 2, name: ['Quality score', '品質分數'], tex: String.raw`\begin{aligned}${H('s', 's(C)')}&=\frac1k\sum_{i=1}^{k}w_i\cdot d_i(C)\\ &=\tfrac15(${ST.d.map(x => '1\\cdot ' + V(x)).join('+')})=${V(sC().toFixed(1))}\end{aligned}`, role: ['A weighted sum over five dimensions, divided by k.', '五個面向加權相加，再除以 k。']},
   {g: 'eq3', eq: 3, name: ['Accept or rewrite', '採用或改寫'], tex: String.raw`\begin{aligned}${H('cs', 'C^*')}&=\begin{cases}${H('c0', 'C_0')},&\text{if }s(C_0)\ge ${H('tau', '\\tau')}\\ \mathcal M_{\mathrm{VLM}}(I,\mathcal R(C_0)),&\text{otherwise}\end{cases}\\[2pt] s(C_0)&=${V(sC().toFixed(1))}\ ${sC() >= ST.tau - 1e-9 ? '\\ge' : '<'}\ ${H('tau', '\\tau')}=${V(ST.tau.toFixed(1))}\ \Rightarrow\ ${sC() >= ST.tau - 1e-9 ? 'C^*=C_0' : Tx('rewrite once', '改寫一次')}\end{aligned}`, role: ['At most one rewrite, and the rewrite is not checked against τ again.', '最多改寫一次，改寫結果不再拿 τ 檢查。']}];
 { const row = (id, i, en, zh, a, fx, link) => `<div class="ctrl-row" data-fx="cap:${fx}"${lk(link)}><label class="ctrl-lab" for="${id}" style="min-width:5.6em"><span lang="en">${en}</span><span lang="zh">${zh}</span></label><input type="range" id="${id}" data-i="${i}" ${a} style="min-width:60px"><span class="kval"></span></div>`;
@@ -564,7 +564,7 @@ function capView(){
   $$('#cap-ctrls input').forEach(x => x.nextElementSibling.textContent = x.value);
   const s = sC(), ok = s >= ST.tau - 1e-9;
   $('#cap-scores').innerHTML = stat([['s(C₀)', s.toFixed(1), '', ok ? '#2D6A23' : '#A3401B', 's'], [T('decision', '判定'), ok ? T('accept', '採用') : T('rewrite', '改寫'), `τ = ${ST.tau.toFixed(1)}`, ok ? '#2D6A23' : '#7A5A00', 'tau']]);
-  $('#cap-out').innerHTML = `<p class="score-k">C* ${ok ? '= C₀' : T('= rewritten', '＝改寫後')}</p><p class="note" style="margin:2px 0 0">` + (ok ? T('Long, slender leaves with many orange-brown pustules; premature browning; pustules 1–2 mm.', '葉片細長，表面有許多橘褐色孢子堆；提早褐化；孢子堆 1–2 mm。')
+  $('#cap-out').innerHTML = `<p class="score-k">C* ${ok ? '= C₀' : T('= rewritten', '＝改寫後')}</p><p class="note" style="margin:2px 0 0">` + (ok ? T('Long, slender leaves with many orange-brown pustules; premature browning; pustules 1–2 mm.', '葉片細長，表面有許多橘褐色孢子堆；葉片提早變褐；孢子堆 1–2 mm。')
     : T('Long, slender leaves <b>with parallel venation</b>; <b>irregular-oval</b> orange-brown pustules, <b>2–8 mm, concentrated mid-blade</b>; about <b>30% of leaf area</b>.', '葉片細長、<b>平行脈</b>；<b>不規則橢圓形</b>橘褐色孢子堆，<b>2–8 mm、集中在葉片中段</b>；約佔<b>葉面 30%</b>。')) + '</p>';
   drawFx('cap'); paintLinks($('#cap'));
 }
@@ -624,7 +624,7 @@ segBind('j-len', 'len', () => judgeView(), true);
 
 /* ============================ 05 trust ============================ */
 const kap = () => (ST.po - ST.pe) / (1 - ST.pe);
-FX.trust = () => [{g: 'eq10', eq: 10, name: ["Cohen's kappa", 'Cohen’s Kappa'], tex: String.raw`\kappa=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}=\frac{${V(f2(ST.po))}-${V(f2(ST.pe))}}{1-${V(f2(ST.pe))}}=${V(f2(kap()))}`, role: ['Of the agreement luck cannot explain, how much was achieved? Paper: 0.90, 95% CI [0.86, 0.94].', '在運氣解釋不了的部分裡，做到了多少？論文：0.90，95% 信賴區間 [0.86, 0.94]。']},
+FX.trust = () => [{g: 'eq10', eq: 10, name: ["Cohen's kappa", 'Cohen’s Kappa'], tex: String.raw`\kappa=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}=\frac{${V(f2(ST.po))}-${V(f2(ST.pe))}}{1-${V(f2(ST.pe))}}=${V(f2(kap()))}`, role: ['The share of the agreement left after removing what luck alone would give. Paper: 0.90, 95% CI [0.86, 0.94].', '扣掉碰巧就會一致的部分，評審和專家還一致多少。論文：0.90，95% 信賴區間 [0.86, 0.94]。']},
   {g: 'fx_pe_def', name: ['How Pₑ is defined (standard, not in the paper)', 'Pₑ 怎麼算（標準定義，論文沒寫）'], tex: String.raw`${H('pe', 'P_e')}=p_1\,q_1+p_2\,q_2`, role: ['Chance that judge and experts pick the same answer if they choose independently. The paper does not report these shares.', '評審和專家各選各的，剛好選到同一個回答的機率。論文沒有公布這些比例。']},
   {g: 'fx_pe_back', name: ['Pₑ back-calculated from the paper', '由論文數字反推 Pₑ'], tex: String.raw`\begin{aligned}\kappa&=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}\\ \kappa\,(1-${H('pe', 'P_e')})&=${H('po', 'P_o')}-${H('pe', 'P_e')}\\ ${H('pe', 'P_e')}\,(1-\kappa)&=${H('po', 'P_o')}-\kappa\\ ${H('pe', 'P_e')}&=\frac{${H('po', 'P_o')}-\kappa}{1-\kappa}=\frac{0.96-0.90}{1-0.90}=0.60\end{aligned}`, role: ['Our calculation. Both inputs are rounded, so Pₑ is roughly 0.57–0.62.', '本頁自行計算。0.96 和 0.90 都四捨五入過，所以 Pₑ 約在 0.57–0.62 之間。']}];
 function trustView(){
@@ -640,13 +640,13 @@ function trustView(){
 
 /* ============================ 06 CDDMBench ============================ */
 FX.cddm = () => { const t = T2[ST.cm][ST.cc], i = ST.ct, qa = i === 2, a = t[0][i], b = t[3][i], u = qa ? '' : '\\%', n = 3963, p1 = a / 100, p2 = b / 100, pb = (p1 + p2) / 2, z = (p2 - p1) / Math.sqrt(2 * pb * (1 - pb) / n);
-  return [{g: 'fx_delta', name: ['Total gain for the current choice', '目前選項的總進步'], tex: String.raw`\begin{aligned}\Delta&=${H('full', '\\mathrm{Acc}_{\\mathrm{full}}')}-${H('base', '\\mathrm{Acc}_{\\mathrm{base}}')}\\ &=${V(b.toFixed(2) + u)}-${V(a.toFixed(2) + u)}=${V((b - a).toFixed(2))}\end{aligned}`, role: ['The headline +22.7 is disease classification with GPT-5-Nano and GPT-5-mini captions, for the full pipeline.', '論文主打的 +22.7，是 GPT-5-Nano 搭配 GPT-5-mini 描述、完整流程的病害分類。']},
+  return [{g: 'fx_delta', name: ['Total gain for the current choice', '目前選項的總進步'], tex: String.raw`\begin{aligned}\Delta&=${H('full', qa ? '\\mathrm{QA}_{\\mathrm{full}}' : '\\mathrm{Acc}_{\\mathrm{full}}')}-${H('base', qa ? '\\mathrm{QA}_{\\mathrm{base}}' : '\\mathrm{Acc}_{\\mathrm{base}}')}\\ &=${V(b.toFixed(qa ? 1 : 2) + u)}-${V(a.toFixed(qa ? 1 : 2) + u)}=${V((b - a).toFixed(qa ? 1 : 2))}\end{aligned}`, role: ['The headline +22.7 is disease classification with GPT-5-Nano and GPT-5-mini captions, for the full pipeline.', '論文主打的 +22.7，是 GPT-5-Nano 搭配 GPT-5-mini 描述、完整流程的病害分類。']},
     {g: 'fx_ztest', name: ['Is it just chance? Two-proportion z-test', '是不是碰巧？雙比例 z 檢定'], tex: String.raw`\begin{aligned}z&=\frac{p_2-p_1}{\sqrt{\bar p(1-\bar p)\left(\frac1n+\frac1n\right)}},\quad \bar p=\frac{p_1+p_2}{2}` + (qa ? '' : String.raw`\\ &=\frac{${p2.toFixed(4)}-${p1.toFixed(4)}}{\sqrt{${pb.toFixed(4)}(1-${pb.toFixed(4)})\left(\frac{1}{${n}}+\frac{1}{${n}}\right)}}=${V(z.toFixed(1))}`) + String.raw`\end{aligned}`,
       role: qa ? ['Applies to accuracies, not to the GPT-4-graded QA score.', '適用於準確率，不適用於 GPT-4 評分的問答分數。'] : ['Standard formula, computed here from Table 2. The paper reports p < 0.0001 for these baseline-to-full comparisons.', '標準公式，由本頁用表 2 計算。論文指出這些「基準對完整流程」的比較都是 p < 0.0001。']}]; };
 function cddmView(){ const t = T2[ST.cm][ST.cc], i = ST.ct, d = i === 2 ? 1 : 2, sub = t => `<small class="bar-step">${t}</small>`,
-    L = [T('Image only', '只看圖') + sub(T('no caption (zero-shot)', '沒有描述（零樣本）')), T('+ caption', '＋描述') + sub(T('text describing the symptoms', '症狀的文字說明')), T('+ 3 examples', '＋3 個範例') + sub(T('put in the prompt', '放進提示詞')), T('+ two answers, judge', '＋兩個回答與評審') + sub(T('the judge picks one', '由評審選一個'))];
+    L = [T('Image only', '只看圖') + sub(T('no caption (zero-shot)', '沒有描述（零樣本）')), T('+ caption (refined)', '＋描述（改寫後）') + sub(T('morphology, symptoms, severity in words', '形態、症狀、嚴重度的文字')), T('+ 3 examples', '＋3 個範例') + sub(T('put in the prompt', '放進提示詞')), T('+ two answers, judge', '＋兩個回答與評審') + sub(T('the judge picks one', '由評審選一個'))];
   $('#cd-bars').innerHTML = t.map((r, j) => { const x = j ? r[i] - t[j - 1][i] : 0; return bar(L[j], r[i], r[i].toFixed(d) + (i === 2 ? '' : '%') + (j ? `<small class="${x < 0 ? 'con' : 'pro'}"> ${sgn(x, d)}</small>` : ''), j ? 'var(--green)' : '#A9A8A2', j === 0 ? 'base' : j === 3 ? 'full' : ''); }).join(''); 
-  $('#cd-note').textContent = (ST.cm === 'qwen' && ST.cc === 'mini' ? T('Table 2 has no zero-shot row for this block; the first bar uses the zero-shot row of the Qwen2.5-VL-72B block. ', '表 2 這一組沒有零樣本列，第一條沿用 Qwen2.5-VL-72B 那一組的零樣本結果。') : '') + (i === 2 ? T('Scored by GPT-4, out of 100. Each bar keeps everything from the bar above.', '由 GPT-4 打分，滿分 100；每條都包含上一條的東西。') : T('Correct if the answer contains the right name. Each bar keeps everything from the bar above.', '回答有出現正確名稱就算對；每條都包含上一條的東西。'));
+  $('#cd-note').textContent = (ST.cm === 'qwen' && ST.cc === 'mini' ? T('Table 2 has no zero-shot row for this block; the first bar uses the zero-shot row of the Qwen2.5-VL-72B block. ', '表 2 這一組沒有零樣本列，第一條沿用 Qwen2.5-VL-72B 那一組的零樣本結果。') : '') + (i === 2 ? T('Scored by GPT-4, out of 100. Each bar keeps the setting of the bar above and adds one part.', '由 GPT-4 打分，滿分 100；每一條保留上一條的設定，再多加一項。') : T('Correct if the answer contains the right name. Each bar keeps the setting of the bar above and adds one part.', '回答有出現正確名稱就算對；每一條保留上一條的設定，再多加一項。'));
   drawFx('cddm'); paintLinks($('#cddm')); }
 segBind('cd-m', 'cm', cddmView); segBind('cd-c', 'cc', cddmView); segBind('cd-t', 'ct', cddmView, true);
 const T3 = {gpt: [[47, 11, 65], [48.9, 30.2, 72.5], [51.2, 31.4, 75.5]], qwen: [[28.55, 5.8, 41.5], [28.6, 12, 45.5], [29.3, 12.1, 46.5]]};
@@ -668,7 +668,7 @@ const CK = {gpt0: ['gpt', 0], gpt1: ['gpt', 1], gpt2: ['gpt', 2], gpt3: ['gpt', 
 const STG = () => [T('zero-shot', '零樣本'), T('+ caption', '＋描述'), T('+ examples', '＋範例'), T('+ judge', '＋評審')];
 FX.agmmu = () => { const r = t5(ST.am, 3, ST.av), [m, j] = CK[ST.ck], q = T5[m][j], term = AN.map((n, i) => n + '\\cdot ' + V(r[i].toFixed(2))); return [
   {g: 'fx_agmmu_wavg', name: ['Weighted average (full pipeline)', '加權平均（完整流程）'], tex: String.raw`\begin{aligned}\mathrm{Avg}&=\frac{\sum_{t=1}^{5}n_t\cdot\mathrm{Acc}_t}{767}\\ &=\tfrac{1}{767}(${term.slice(0, 3).join('+')}\\ &\qquad\quad+${term.slice(3).join('+')})\\ &=${V(wavg(r).toFixed(2))}\end{aligned}`, role: [`Reported: ${r[5]}. Switch Table 5 to “columns swapped back” and compare.`, `論文報告：${r[5]}。把表 5 切到「欄位換回」比較看看。`]},
-  {g: 'fx_whole', name: ['Whole-number check', '整數檢查'], tex: String.raw`\begin{aligned}c_t&=n_t\cdot\mathrm{Acc}_t\in\mathbb Z\\ 145\cdot ${V(q[2].toFixed(2))}\%&=${V((1.45 * q[2]).toFixed(2))}\\ 161\cdot ${V(q[3].toFixed(2))}\%&=${V((1.61 * q[3]).toFixed(2))}\end{aligned}`, role: ['You cannot get 0.2 of a question right. The Table 5 caption itself says counts can be recovered this way.', '不可能答對 0.2 題。表 5 的說明也寫了可以這樣還原答對題數。']},
+  {g: 'fx_whole', name: ['Whole-number check', '整數檢查'], tex: String.raw`\begin{aligned}c_t&=\mathrm{round}(n_t\cdot\mathrm{Acc}_t),\ \ |n_t\cdot\mathrm{Acc}_t-c_t|<0.02\\ 145\cdot ${V(q[2].toFixed(2))}\%&=${V((1.45 * q[2]).toFixed(2))}\\ 161\cdot ${V(q[3].toFixed(2))}\%&=${V((1.61 * q[3]).toFixed(2))}\end{aligned}`, role: ['Displayed cells are rounded to two decimals, so n·Acc should land within about 0.02 of a whole number. You cannot get 0.2 of a question right. The Table 5 caption itself says counts can be recovered this way.', '表上的格子四捨五入到小數兩位，所以題數 × 準確率應落在整數 ±0.02 內；不可能答對 0.2 題。表 5 的說明也寫了可以這樣還原答對題數。']},
   {g: 'fx_wsum', name: ['MIRAGE management score', 'MIRAGE 管理建議分數'], tex: String.raw`\text{W-Sum}=\frac{2\cdot\mathrm{Acc}+\mathrm{Rel}+\mathrm{Comp}+\mathrm{Pars}}{20}\in[0,1]`, role: ['Agri-CPJ at its best: 0.79; GPT-4.1 zero-shot: 0.82.', 'Agri-CPJ 最佳 0.79；GPT-4.1 零樣本 0.82。']}]; };
 function agView(){
   const C = ['#BEBDB7', '#93BC83', '#4E8F40', '#1F4A18'], y = v => 190 - v * 1.6, X0 = 34, G = 120; let s = '';
@@ -796,8 +796,8 @@ window.__katexReady = () => { $$('.tex, .sym-details').forEach(t => { delete t.d
 (function boot(){ let l = 'zh'; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('agricpj-lang') || 'zh'; } catch (e) {}
   buildPane(); setLang(l === 'en' ? 'en' : 'zh'); BOOTED = true; renderAll(); spy(true); if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } })();
 </script>
-<script src="assets/data/gloss.js?v=53826b99"></script>
-<script src="assets/data/alias.js?v=fb9469cd"></script>
+<script src="assets/data/gloss.js?v=79fd34db"></script>
+<script src="assets/data/alias.js?v=d44e2ac8"></script>
 <script src="assets/js/ui.js?v=f26f3d9f"></script>
 </body>
 </html>
