@@ -381,3 +381,5 @@ footer{border-top:1px solid var(--rule);padding-block:28px 48px;font-size:12.5px
 }
 .slide::after{content:attr(data-n);position:absolute;right:14px;bottom:9px;font:400 11px var(--mono);color:var(--muted);letter-spacing:.04em}
 .cover::after,.endpage::after{display:none}
+.title-slide .pts{font-size:21px;margin:12px 0}
+.title-slide .big{font-size:29px}

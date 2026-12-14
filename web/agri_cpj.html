@@ -13,7 +13,7 @@
      data-link="k" links a widget part to formula terms \htmlData{link=k}{...}; data-fx="sec:i" activates formula i. -->
 <link rel="stylesheet" href="vendor/katex/katex.min.css?v=71eb1cd3">
 <link rel="stylesheet" href="assets/css/tokens.css?v=a0e0ba5e">
-<link rel="stylesheet" href="assets/css/report.css?v=618a8073">
+<link rel="stylesheet" href="assets/css/report.css?v=4b59b4ba">
 <link rel="preload" href="assets/fonts/cwtex-fangsong-subset.woff2" as="font" type="font/woff2" crossorigin>
 <script defer src="vendor/katex/katex.min.js?v=f5a2b1a7" onload="window.__katexReady&&window.__katexReady()"></script>
 </head>
@@ -94,7 +94,7 @@
 <div class="fx-slot" data-sec="why"></div>
 <section class="slide" id="why" data-sec="why" data-fxd="why:1"><div class="sin">
   <div class="s-head"><span class="sec-num">00</span><div><h2><span lang="en">Same question: the plain VLM says corn, Agri-CPJ says wheat</span><span lang="zh">同一題，一般 VLM 答玉米，Agri-CPJ 答小麥</span></h2><p class="take"><span lang="en">Same photo, same answering model; what differs is the steps in between</span><span lang="zh">同一張照片、同一個回答模型，差在中間多了幾個步驟</span></p></div></div>
-  <div class="figure" style="--fz:1.36">
+  <div class="figure" style="--fz:1.28">
     <div class="fig-head"><p class="fig-title"><span lang="en">Same question, two methods (paper Fig. 1)</span><span lang="zh">同一個問題，兩種做法（論文圖 1）</span></p><span class="badge real">PAPER</span></div>
     <div class="demo wide"><div class="demo-vis">
       <div class="why-top"><figure><img src="img/wheat-leaf-rust.jpg" width="640" height="426" alt="Wheat leaves with orange-brown leaf rust pustules"><figcaption><span lang="en">Similar photo, not the paper’s. James Kolmer / USDA ARS, public domain</span><span lang="zh">同類照片，非論文原圖。James Kolmer／USDA ARS，公有領域</span></figcaption></figure>
@@ -226,7 +226,7 @@
 <div class="fx-slot" data-sec="cddm"></div>
 <section class="slide" id="cddm" data-sec="cddm" data-fxd="cddm:0"><div class="sin">
   <div class="s-head"><span class="sec-num">06</span><div><h2><span lang="en">CDDMBench: add one part at a time</span><span lang="zh">CDDMBench：一次加一個元件</span></h2><p class="take"><span lang="en">CDDMBench is a public crop-disease test: 3,963 images + 20 knowledge questions</span><span lang="zh">CDDMBench 是作物病害的公開考題：3,963 張圖＋20 題知識問答</span></p></div></div>
-  <div class="figure" style="--fz:1.36">
+  <div class="figure" style="--fz:1.28">
     <div class="fig-head"><p class="fig-title"><span lang="en">Results from Table 2</span><span lang="zh">表 2 的結果</span></p><span class="badge real">PAPER</span></div>
     <div class="demo wide"><div class="demo-vis"><div class="bars wide" id="cd-bars"></div><p class="note" id="cd-note" style="margin:10px 0 0"></p></div>
       <div class="demo-side"><div class="ctrls" style="grid-column:1/-1" data-fx="cddm:0">
@@ -795,7 +795,7 @@ window.__katexReady = () => { $$('.tex, .sym-details').forEach(t => { delete t.d
 (function boot(){ let l = 'zh'; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('agricpj-lang') || 'zh'; } catch (e) {}
   buildPane(); setLang(l === 'en' ? 'en' : 'zh'); BOOTED = true; renderAll(); spy(true); if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } })();
 </script>
-<script src="assets/data/gloss.js?v=d67edb98"></script>
+<script src="assets/data/gloss.js?v=af8b4e88"></script>
 <script src="assets/data/alias.js?v=fb9469cd"></script>
 <script src="assets/js/ui.js?v=f26f3d9f"></script>
 </body>
