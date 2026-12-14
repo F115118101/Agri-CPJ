@@ -432,3 +432,7 @@ td.num{font-family:var(--mono);white-space:nowrap}
   .slide{box-shadow:none;clip-path:none;padding:28px 0}
   .rv{opacity:1!important;transform:none!important}
 }
+
+/* theme switch: 500 ms crossfade */
+::view-transition-old(root),::view-transition-new(root){animation-duration:500ms;animation-timing-function:ease-in-out}
+.theme-fade,.theme-fade *,.theme-fade *::before,.theme-fade *::after{transition:background-color .5s ease-in-out,color .5s ease-in-out,border-color .5s ease-in-out,fill .5s ease-in-out,stroke .5s ease-in-out,box-shadow .5s ease-in-out!important}

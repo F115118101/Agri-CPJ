@@ -222,11 +222,18 @@ const PREFS = {
 const store = (() => { try { return JSON.parse(localStorage.getItem('agricpj-prefs') || '{}'); } catch (e) { return {}; } })();
 const prefs = {};
 const sysDark = matchMedia('(prefers-color-scheme: dark)'), sysReduce = matchMedia('(prefers-reduced-motion: reduce)');
+/* theme change: 500 ms crossfade of the whole page (View Transitions), or a 500 ms colour transition where that API is missing */
+function themeFade(swap){
+  if (root.dataset.motion === 'reduce') { swap(); return; }
+  if (document.startViewTransition) { document.startViewTransition(swap); return; }
+  root.classList.add('theme-fade'); swap();
+  clearTimeout(themeFade.t); themeFade.t = setTimeout(() => root.classList.remove('theme-fade'), 520);
+}
 function applyPref(name, v, save){
   const P0 = PREFS[name]; if (!P0.keys.includes(v)) v = P0.def;
   prefs[name] = v;
   if (name === 'lang') { if (window.setLang) setLang(v); }
-  else if (name === 'theme') { const t = v === 'system' ? (sysDark.matches ? 'dark' : 'light') : v; if (root.dataset.theme !== t) { root.dataset.theme = t; root.style.colorScheme = t; window.redrawAll && redrawAll(); } }
+  else if (name === 'theme') { const t = v === 'system' ? (sysDark.matches ? 'dark' : 'light') : v; if (root.dataset.theme !== t) themeFade(() => { root.dataset.theme = t; root.style.colorScheme = t; window.redrawAll && redrawAll(); }); }
   else if (name === 'sync') { root.dataset.sync = v; if (v !== 'off' && window.reSpy) reSpy(); }
   else if (name === 'fx') { if (root.dataset.fx !== v) { root.dataset.fx = v; window.redrawAll && redrawAll(); } }
   else if (name === 'sym') { root.dataset.sym = v; $$('.sym-details').forEach(d => { d.open = v === 'open'; }); }
