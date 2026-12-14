@@ -262,7 +262,7 @@
 <section class="slide" id="agmmu-b" data-sec="agmmu" data-fxd="agmmu:1"><div class="sin">
   <div class="s-head"><span class="sec-num">07</span><div><h2><span lang="en">Check: two columns in Table 5 look swapped</span><span lang="zh">驗算：表 5 有兩欄疑似對調</span></h2><p class="take"><span lang="en">Accuracy × number of questions should be a whole number</span><span lang="zh">準確率 × 題數，應該要是整數</span></p></div></div>
   <div class="figure" style="--fz:1.25">
-    <div class="fig-head"><p class="fig-title"><span lang="en">Pick a row of Table 5</span><span lang="zh">選表 5 的一列</span></p><span class="badge">CHECK</span></div>
+    <div class="fig-head"><p class="fig-title"><span lang="en">Pick a row of Table 5</span><span lang="zh">選表 5 的一列</span></p><span class="badge check">CHECK</span><p class="fig-note"><span lang="en">The paper says each average can be recomputed from the rounded cells to within 0.4 pp (§4.6).</span><span lang="zh">論文說各列平均可由四捨五入後的數字重算，誤差在 0.4 個百分點內（§4.6）。</span></p></div>
     <div class="demo wide"><div class="demo-vis" data-fx="agmmu:1"><div class="seg" id="ck-row" style="margin-bottom:10px;border-radius:14px"></div><div class="tablewrap"><table id="ck-table"></table></div><p class="note" id="ck-note" style="margin:10px 0 0"></p></div></div>
   </div>
   <ul class="pts" style="font-size:20px;margin:14px 0 0">
@@ -521,7 +521,7 @@ A^{(1)}&=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_{\mathrm{
 A^{(2)}&=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_{\mathrm{crop}})\\
 ${H('as', 'A^*')}&=\arg\max_{A\in\{A^{(1)},A^{(2)}\}}\mathrm{Score}(A)\\
 R&=\mathrm{GenerateRationale}(A^{(1)},A^{(2)},${H('as', 'A^*')})\end{aligned}`, role: ['s and Score are defined in units 02 and 04.', 's 與 Score 的定義在 02 和 04。']},
-  {g: 'fx_api_calls', name: ['API calls', 'API 呼叫次數'], tex: String.raw`N_{\mathrm{call}}=\underbrace{1}_{C_0}+\underbrace{\mathbf 1[s(C_0)<\tau]}_{\text{${T('rewrite', '改寫')}}}+\underbrace{2}_{A^{(1)},A^{(2)}}+\underbrace{1}_{\text{${T('judge', '評審')}}}=${V(ST.br === 'refine' ? 5 : 4)}`, role: ["With 80% rewritten, the average is 1 + 0.8 + 2 + 1 = 4.8. This is the paper's count. Algorithm 1 line 7 also asks an LLM judge for rewrite feedback; the 4.8 does not list that call separately.", '80% 需要改寫，平均 1 + 0.8 + 2 + 1 = 4.8 次，這是論文的算法。演算法 1 第 7 行另有 LLM 評審產生改寫建議，4.8 次沒有把它分開列。']}];
+  {g: 'fx_api_calls', name: ['API calls', 'API 呼叫次數'], tex: String.raw`N_{\mathrm{call}}=\underbrace{1}_{C_0}+\underbrace{\mathbf 1[s(C_0)<\tau]}_{\text{${T('rewrite', '改寫')}}}+\underbrace{2}_{A^{(1)},A^{(2)}}+\underbrace{1}_{\text{${T('judge', '評審')}}}=${V(ST.br === 'refine' ? 5 : 4)}`, role: ["With 80% rewritten, the average is 1 + 0.8 + 2 + 1 = 4.8. This is the paper's count. Algorithm 1 line 7 also asks an LLM judge for rewrite feedback; the 4.8 does not list that call separately.", '80% 需要改寫，平均 1 + 0.8 + 2 + 1 = 4.8 次，這是論文的算式。演算法 1 第 7 行另有 LLM 評審產生改寫建議，4.8 次沒有把它分開列。']}];
 function pipeView(){
   const ref = ST.br === 'refine', k = ST.step, G = '#367C2B';
   const order = ref ? ['c0', 'gate', 'ref', 'a', 'j', 'out'] : ['c0', 'gate', 'a', 'j', 'out'];
@@ -624,7 +624,7 @@ segBind('j-len', 'len', () => judgeView(), true);
 /* ============================ 05 trust ============================ */
 const kap = () => (ST.po - ST.pe) / (1 - ST.pe);
 FX.trust = () => [{g: 'eq10', eq: 10, name: ["Cohen's kappa", 'Cohen’s Kappa'], tex: String.raw`\kappa=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}=\frac{${V(f2(ST.po))}-${V(f2(ST.pe))}}{1-${V(f2(ST.pe))}}=${V(f2(kap()))}`, role: ['Of the agreement luck cannot explain, how much was achieved? Paper: 0.90, 95% CI [0.86, 0.94].', '在運氣解釋不了的部分裡，做到了多少？論文：0.90，95% 信賴區間 [0.86, 0.94]。']},
-  {g: 'fx_pe_def', name: ['How Pₑ is defined (standard, not in the paper)', 'Pₑ 的算法（標準定義，論文沒寫）'], tex: String.raw`${H('pe', 'P_e')}=p_1\,q_1+p_2\,q_2`, role: ['Chance that judge and experts pick the same answer if they choose independently. The paper does not report these shares.', '評審和專家各選各的，剛好選到同一個回答的機率。論文沒有公布這些比例。']},
+  {g: 'fx_pe_def', name: ['How Pₑ is defined (standard, not in the paper)', 'Pₑ 怎麼算（標準定義，論文沒寫）'], tex: String.raw`${H('pe', 'P_e')}=p_1\,q_1+p_2\,q_2`, role: ['Chance that judge and experts pick the same answer if they choose independently. The paper does not report these shares.', '評審和專家各選各的，剛好選到同一個回答的機率。論文沒有公布這些比例。']},
   {g: 'fx_pe_back', name: ['Pₑ back-calculated from the paper', '由論文數字反推 Pₑ'], tex: String.raw`\begin{aligned}\kappa&=\frac{${H('po', 'P_o')}-${H('pe', 'P_e')}}{1-${H('pe', 'P_e')}}\\ \kappa\,(1-${H('pe', 'P_e')})&=${H('po', 'P_o')}-${H('pe', 'P_e')}\\ ${H('pe', 'P_e')}\,(1-\kappa)&=${H('po', 'P_o')}-\kappa\\ ${H('pe', 'P_e')}&=\frac{${H('po', 'P_o')}-\kappa}{1-\kappa}=\frac{0.96-0.90}{1-0.90}=0.60\end{aligned}`, role: ['Our calculation. Both inputs are rounded, so Pₑ is roughly 0.57–0.62.', '本頁自行計算。0.96 和 0.90 都四捨五入過，所以 Pₑ 約在 0.57–0.62 之間。']}];
 function trustView(){
   $('#k-po').value = ST.po; $('#k-pe').value = ST.pe; $('#k-pov').textContent = f2(ST.po); $('#k-pev').textContent = f2(ST.pe);
@@ -676,7 +676,7 @@ function agView(){
     s += tx(X0 + 59 + i * G, 206, T(t[0], t[1]) + (star ? ' *' : ''), {a: 'middle', fs: 12, sans: true}); });
   STG().forEach((t, j) => s += `<rect x="${X0 + 8 + j * 110}" y="221" width="10" height="10" rx="2" fill="${C[j]}"/>` + tx(X0 + 23 + j * 110, 230, t, {fs: 11, c: '#464744', sans: true}));
   if (ST.av === 'print') s += tx(636, 230, T('* see next slide', '* 見下一張'), {a: 'end', fs: 11, c: '#464744', sans: true});
-  $('#ag-svg').innerHTML = s; const b = $('#ag-badge'); b.textContent = ST.av === 'print' ? 'PAPER' : 'CHECK'; b.classList.toggle('real', ST.av === 'print'); drawFx('agmmu');
+  $('#ag-svg').innerHTML = s; const b = $('#ag-badge'); b.textContent = ST.av === 'print' ? 'PAPER' : 'CHECK'; b.classList.toggle('real', ST.av === 'print'); b.classList.toggle('check', ST.av !== 'print'); drawFx('agmmu');
 }
 segBind('ag-m', 'am', agView); segBind('ag-v', 'av', agView);
 $('#ck-row').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ST.ck = b.dataset.v; ckView(); } });

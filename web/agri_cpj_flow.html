@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#367C2B">
 <title>Agri-CPJ · 流程詳解</title>
 <!-- Slide version of 流程詳解.md: what goes in and out of every step.
      Prompts are verbatim from the authors' MIT-licensed repo (commit f9abd8f). -->
@@ -141,10 +142,13 @@ pre{margin:0;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:a
   .pr>summary small{float:none;display:block}
 }
 </style>
+<link rel="stylesheet" href="assets/css/tokens.css?v=a0e0ba5e">
+<link rel="stylesheet" href="assets/css/flow.css?v=b8c98e21">
+<link rel="preload" href="assets/fonts/cwtex-fangsong-subset.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <header class="bar" id="bar">
-<div class="bar-in"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 11 4 21 4c0 10-5 16-14 16M4 20c3-6 7-9 12-11" fill="none" stroke="#9BD770" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agri-CPJ 流程詳解</span><a class="btn" href="agri_cpj.html">回論文導讀</a></div>
+<div class="bar-in"><a class="brand" href="agri_cpj.html#cover" title="回到論文導讀封面"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27C5 15 12 6 27 5c1 14-7 22-19 22" fill="#E7F0E3" stroke="#1B1C1B" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 27C11 20 16 15 23 10M12 20l-1-5M16 16l5 1M15 17l-1-6" fill="none" stroke="#1B1C1B" stroke-width="1.1" stroke-linecap="round"/><circle cx="19.5" cy="20" r="3.6" fill="#FFDE00"/><circle cx="19.5" cy="20" r="1.9" fill="#A3401B"/></svg><span class="brand-name">Agri-CPJ</span><span class="brand-sub">流程詳解</span></a><a class="btn" href="agri_cpj.html">回論文導讀</a></div>
 <nav class="toc" id="toc" aria-label="目錄"><a href="#top"><span>·</span>總覽</a><a href="#all"><span>0</span>全貌</a><a href="#vlm"><span>0</span>一般 VLM</a><a href="#s1"><span>1</span>描述</a><a href="#s2"><span>2</span>兩個回答</a><a href="#s3"><span>3</span>評審</a><a href="#json"><span>3</span>輸出格式</a><a href="#eval"><span>4</span>算對錯</a><a href="#diff"><span>5</span>和程式碼的不同</a><a href="#ver"><span>6</span>三個版本</a><a href="#sup"><span>7</span>補充資料</a><a href="#src"><span>·</span>出處</a></nav>
 </header>
 <main class="deck" id="deck">
