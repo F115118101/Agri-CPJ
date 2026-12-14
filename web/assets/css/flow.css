@@ -26,6 +26,8 @@ mark{background:var(--yellow);color:#1D1D1F;border-radius:4px}
 .deck{width:auto!important;min-width:0!important;max-width:none;margin:0;padding:0}
 .slide{--band:var(--band-a);--card:var(--card-on-a);background:var(--band);border:0!important;margin:0!important}
 .slide[data-band="b"]{--band:var(--band-b);--card:var(--card-on-b)}
+.slide{background:var(--wash-a),var(--band)}
+.slide[data-band="b"]{background:var(--wash-b),var(--band)}
 .slide::after{display:none}
 .sin,.title-slide .sin{zoom:1!important;width:auto;min-height:0;max-width:1040px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(18px,3vw,40px);gap:18px}
 .slide[data-band="a"]+.slide[data-band="a"] .sin,.slide[data-band="b"]+.slide[data-band="b"] .sin{padding-top:0}
