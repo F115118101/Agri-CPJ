@@ -1,0 +1,41 @@
+/* Agri-CPJ report: the only place that defines colour, type and spacing.
+   Palette: John Deere site (white, near-black ink, #367C2B green, #FFDE00 yellow, #F1F0F0 grey).
+   Background wash: the MLU-Explain body gradient (217deg corner + bottom band), in green instead of coral.
+   Display type: the Distill "Why Momentum Really Works" heading stack (Hoefler Text, Cochin, Georgia, weight 400),
+   with cwTeX Q Fangsong (subset, GPL-2.0, see fonts/LICENSE-cwTeX.txt) for Chinese. */
+@font-face{font-family:"cwTeX Q Fangsong";src:url(../fonts/cwtex-fangsong-subset.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(../fonts/IBMPlexMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(../fonts/IBMPlexMono-SemiBold.woff2) format("woff2");font-weight:600 700;font-display:swap}
+:root{
+  --ground:#F2F2EF;            /* page, neutral grey (no yellow cast) */
+  --paper:#FFFFFF;             /* slides, cards */
+  --surface:#F1F0EE;           /* Deere light grey: controls, table heads */
+  --surface-2:#E8E7E3;
+  --ink:#1B1C1B;               /* Deere text */
+  --ink-2:#464744;
+  --muted:#6B6C68;             /* 5.3:1 on white */
+  --rule:#D9D8D3;
+  --rule-2:#ECEBE7;
+  --green:#367C2B;             /* Deere green, 5.0:1 on white */
+  --green-deep:#1F4A18;
+  --green-ink:#2D6A23;         /* green text on white, 6.3:1 */
+  --green-wash:#E7F0E3;
+  --green-mist:rgba(54,124,43,.07);
+  --yellow:#FFDE00;            /* Deere yellow: "now" and live values only */
+  --yellow-wash:#FFF5B3;
+  --rust:#A3401B;              /* errors, wrong answers (text, 6.2:1) */
+  --rust-wash:#F8E7DF;
+  --blue:#2B5D8C;              /* baselines, other systems */
+  --blue-wash:#E3ECF5;
+  --ochre:#7A5A00;             /* TOY / assumed values */
+  --display:"Hoefler Text","HoeflerText-Regular",Cochin,Georgia,"cwTeX Q Fangsong","FangSong","STFangsong",serif;
+  --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --mono:"Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --r:3px; --pill:999px;
+  --bar-h:104px;
+  --wash:linear-gradient(217deg,rgba(84,150,58,.30),rgba(242,242,239,0) 36%),linear-gradient(0deg,rgba(84,150,58,.17),rgba(242,242,239,0) 12%);
+  --t-fast:140ms; --t-mid:220ms;
+}
+@media (prefers-reduced-motion:reduce){:root{--t-fast:0ms;--t-mid:0ms}}
+/* names used by the slide scripts */
+:root{--accent:var(--green);--good:var(--green-ink);--bad:var(--rust);--warm:var(--ochre);--accent-2:var(--blue)}

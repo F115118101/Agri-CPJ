@@ -1,0 +1,2495 @@
+{
+ "agricpj": {
+  "kind": "term",
+  "zh": "Agri-CPJ（Caption–Prompt–Judge）",
+  "en": "Agri-CPJ (Caption–Prompt–Judge)",
+  "dz": "本論文的方法：先寫形態描述（Caption），接著用提示詞從兩個視角各答一次（Prompt），再由 LLM 評審選答（Judge）。它延伸自作者在 ICASSP 2026 發表的 4 頁論文。",
+  "de": "The paper's method: write a morphological caption (Caption), answer twice from two viewpoints with prompts (Prompt), then let an LLM judge pick one answer (Judge). It extends the authors' 4-page ICASSP 2026 paper.",
+  "src": "摘要；§1；註 2",
+  "srcEn": "Abstract; §1; footnote 2",
+  "see": [
+   "caption",
+   "viewpoint",
+   "llm_judge",
+   "fx_algo1"
+  ]
+ },
+ "training_free": {
+  "kind": "term",
+  "zh": "免訓練（training-free）",
+  "en": "Training-free",
+  "dz": "整個流程只用提示詞呼叫現成模型，不更新任何權重，推論時也不需要 GPU。要加入新作物或新病害，在提示詞裡加一個範例即可。",
+  "de": "The pipeline only prompts off-the-shelf models through API calls. No weights are updated and no GPU is needed at inference. A new crop or disease can be added as a few-shot example in the prompt.",
+  "src": "§1；§3；§3.4",
+  "srcEn": "§1; §3; §3.4",
+  "see": [
+   "few_shot",
+   "api_call",
+   "extension"
+  ]
+ },
+ "vlm": {
+  "kind": "term",
+  "zh": "視覺語言模型（VLM／LVLM）",
+  "en": "Vision-language model (VLM / LVLM)",
+  "dz": "同時讀圖像和文字、再用文字回答的模型；LVLM 指大型的版本。論文舉 Qwen-VL、GPT 系列、LLaVA、Flamingo 為例，並指出同一張圖可能因提示詞些微不同而答對或答錯。",
+  "de": "A model that reads an image plus text and answers in text; LVLM means a large one. The paper cites Qwen-VL, the GPT series, LLaVA and Flamingo, and notes that the same image can get a right or wrong answer depending on small prompt changes.",
+  "src": "§1",
+  "srcEn": "§1",
+  "see": [
+   "vqa",
+   "qwenvlchat",
+   "gpt5nano"
+  ]
+ },
+ "vqa": {
+  "kind": "term",
+  "zh": "視覺問答（VQA）",
+  "en": "Visual question answering (VQA)",
+  "dz": "給模型一張圖和一個問題，要它回答。在 Agri-CPJ 裡，VQA 是第二階段：小模型讀圖、描述和問題，從兩個視角各答一次。",
+  "de": "The model gets an image and a question and must answer. In Agri-CPJ, VQA is stage 2: a lightweight model reads the image, the caption and the question, and answers once from each of two viewpoints.",
+  "src": "§3.3，式 (4)(5)",
+  "srcEn": "§3.3, Eq. (4)(5)",
+  "see": [
+   "eq4",
+   "viewpoint",
+   "gpt5nano"
+  ]
+ },
+ "caption": {
+  "kind": "term",
+  "zh": "結構化形態描述（caption）",
+  "en": "Structured morphological caption",
+  "dz": "第一階段由大型 VLM 寫的文字，記錄葉片構造、症狀、嚴重度和不確定之處，不寫作物名和病名。例如圖 1：「細長線形葉片、平行脈，橘褐色孢子堆 1–2 mm」。",
+  "de": "Text written by a large VLM in stage 1. It records leaf structure, symptoms, severity and uncertainty, without crop or disease names. Fig. 1 example: \"slender, linear blade with parallel venation… orange-brown pustules (1–2 mm)\".",
+  "src": "§3.2；圖 1；圖 2",
+  "srcEn": "§3.2; Fig. 1; Fig. 2",
+  "see": [
+   "label_leakage",
+   "eq1",
+   "quality_gate",
+   "caption_reuse"
+  ]
+ },
+ "label_leakage": {
+  "kind": "term",
+  "zh": "標籤洩漏（label leakage）",
+  "en": "Label leakage",
+  "dz": "描述裡出現指向病名的字眼，例如「典型的晚疫病病斑」，回答模型還沒看完證據就先認定某類病原。所以描述的提示詞不准寫病名，也不要求寫到物種。",
+  "de": "Caption wording that points to a disease, such as \"lesion morphology typical of late blight\", anchors the answering model to a pathogen class before it weighs the evidence. Caption prompts therefore avoid disease names and do not ask for species.",
+  "src": "§3.2",
+  "srcEn": "§3.2",
+  "see": [
+   "implicit_cue",
+   "caption",
+   "late_blight",
+   "biotrophic"
+  ]
+ },
+ "implicit_cue": {
+  "kind": "term",
+  "zh": "隱性診斷暗示（implicit diagnostic cue）",
+  "en": "Implicit diagnostic cue",
+  "dz": "沒寫病名、但已帶有推論的字眼，例如「闊葉作物」「C4 型禾草」。提示詞改了約 12 輪，第一版描述仍有約 35% 含至少一個這類暗示。",
+  "de": "Wording that names no disease but already carries an inference, such as \"broadleaf crop\" or \"C4 grass\". After about twelve prompt revisions, roughly 35% of first-pass captions still held at least one such cue.",
+  "src": "§3.2；§4.4",
+  "srcEn": "§3.2; §4.4",
+  "val": "35%",
+  "see": [
+   "label_leakage",
+   "c4_grass",
+   "broadleaf",
+   "single_pass"
+  ]
+ },
+ "quality_gate": {
+  "kind": "term",
+  "zh": "品質關卡（quality gate）",
+  "en": "Quality gate",
+  "dz": "LLM 評審依五個面向替第一版描述打分，s(C₀) 達到門檻 τ = 8/10 就直接採用，否則改寫一次。τ 提高到 8.5 時描述略好，但改寫比例和 API 成本約加倍，所以維持 8。",
+  "de": "An LLM judge scores the first caption on five dimensions. If s(C₀) reaches τ = 8/10 it is accepted; otherwise it is rewritten once. Raising τ to 8.5 improved captions slightly but roughly doubled the refinement rate and its API cost, so 8 was kept.",
+  "src": "§3.2，式 (3)；§4.1",
+  "srcEn": "§3.2, Eq. (3); §4.1",
+  "val": "τ = 8/10",
+  "see": [
+   "eq2",
+   "eq3",
+   "sym_tau",
+   "single_pass"
+  ]
+ },
+ "single_pass": {
+  "kind": "term",
+  "zh": "單次改寫（single-pass refinement）",
+  "en": "Single-pass refinement",
+  "dz": "描述沒過門檻時，評審先寫出缺點，VLM 依建議改寫一次，改寫結果直接採用、不再評分。CDDMBench 上約 80% 的第一版描述會走這一步。",
+  "de": "When a caption falls below τ, the judge writes feedback and the VLM rewrites the caption once. The rewrite is accepted without being scored again. About 80% of first captions on CDDMBench took this path.",
+  "src": "§3.2；演算法 1；§4.1",
+  "srcEn": "§3.2; Algorithm 1; §4.1",
+  "val": "80%",
+  "see": [
+   "refine_budget",
+   "sym_Nmax",
+   "sym_Rfb",
+   "eq3"
+  ]
+ },
+ "refine_budget": {
+  "kind": "term",
+  "zh": "改寫預算（refinement budget）",
+  "en": "Refinement budget",
+  "dz": "每張圖最多允許的改寫呼叫次數，演算法 1 記為 N_max，論文設為 1。因為約 80% 的描述會改寫，描述階段平均每題 1.8 次呼叫。",
+  "de": "The maximum number of refinement calls per image, written N_max in Algorithm 1 and set to 1. Because about 80% of captions get rewritten, the caption stage averages 1.8 calls per query.",
+  "src": "演算法 1；§4.4；表 1",
+  "srcEn": "Algorithm 1; §4.4; Table 1",
+  "val": "N_max = 1",
+  "see": [
+   "single_pass",
+   "sym_Nmax",
+   "api_call"
+  ]
+ },
+ "viewpoint": {
+  "kind": "term",
+  "zh": "回答視角（viewpoint）",
+  "en": "Answer viewpoint",
+  "dz": "回答模型對同一題答兩次，每次指定一個視角。辨識題用「病害」對「作物」，知識題用「防治方法」對「病因與病原生活史」。作者也試過「嚴重度」對「管理」，以病害／作物這組最互補。",
+  "de": "The answering model answers each question twice, once per assigned viewpoint. Recognition questions use disease vs crop; knowledge questions use treatment vs aetiology and pathogen life cycle. The authors also tried severity vs management; disease/crop was the most complementary on CDDMBench.",
+  "src": "§3.3",
+  "srcEn": "§3.3",
+  "see": [
+   "candidate",
+   "eq4",
+   "sym_Vi",
+   "aetiology"
+  ]
+ },
+ "candidate": {
+  "kind": "term",
+  "zh": "候選回答（candidate answer）",
+  "en": "Candidate answer",
+  "dz": "兩個視角各產生一個回答，記為 A⁽¹⁾、A⁽²⁾，交給評審比較。論文說兩者很少大幅重疊，評審才有真正的選擇；代價是每題多一次 VQA 呼叫。",
+  "de": "Each viewpoint yields one answer, A⁽¹⁾ and A⁽²⁾, which the judge compares. The paper reports the two rarely overlapped heavily, so the judge had a real choice. The cost is one extra VQA call per query.",
+  "src": "§3.1；§3.3",
+  "srcEn": "§3.1; §3.3",
+  "see": [
+   "viewpoint",
+   "eq5",
+   "sym_Aset"
+  ]
+ },
+ "few_shot": {
+  "kind": "term",
+  "zh": "少樣本提示（few-shot）",
+  "en": "Few-shot prompting",
+  "dz": "在提示詞裡放幾個做好的範例，讓模型照樣作答。表 2 用 3 個範例：Qwen-VL-Chat 作物分類 +24.09 個百分點；GPT-5-Nano 的作物分類反而降 1.10 個百分點。",
+  "de": "Putting a few worked examples in the prompt so the model imitates them. Table 2 uses three shots: Qwen-VL-Chat gains +24.09 pp in crop classification, while GPT-5-Nano's crop accuracy drops 1.10 pp.",
+  "src": "§3.3，式 (6)；§4.2；§4.4",
+  "srcEn": "§3.3, Eq. (6); §4.2; §4.4",
+  "see": [
+   "zero_shot",
+   "exemplar_pool",
+   "eq6"
+  ]
+ },
+ "zero_shot": {
+  "kind": "term",
+  "zh": "零樣本（zero-shot）",
+  "en": "Zero-shot",
+  "dz": "提示詞裡不放任何範例，直接提問。論文的基準線是零樣本、無描述：GPT-5-Nano 在 CDDMBench 作物 47.00%、病害 11.00%、知識問答 65 分。",
+  "de": "Asking without any examples in the prompt. The paper's baselines are zero-shot without captions: GPT-5-Nano scores 47.00% crop, 11.00% disease and 65 knowledge-QA points on CDDMBench.",
+  "src": "§4.1；表 2",
+  "srcEn": "§4.1; Table 2",
+  "see": [
+   "few_shot",
+   "cddmbench"
+  ]
+ },
+ "exemplar_pool": {
+  "kind": "term",
+  "zh": "範例池（in-context exemplar pool）",
+  "en": "In-context exemplar pool",
+  "dz": "固定、人工挑選的 5 組「圖像–描述–回答」範例，涵蓋多種作物和病害。0、1、3、5 個範例的實驗都是這 5 組的巢狀子集。5 個範例比 3 個多不到 1 個百分點。",
+  "de": "A fixed, hand-curated set of five image–caption–answer examples covering several crops and diseases. The 0-, 1-, 3- and 5-shot conditions are nested subsets of it. Five shots added under 1 pp over three. Sensitivity to a different pool was not measured.",
+  "src": "§3.3；§4.4；§4.8",
+  "srcEn": "§3.3; §4.4; §4.8",
+  "val": "5",
+  "see": [
+   "few_shot",
+   "sym_E",
+   "sym_n"
+  ]
+ },
+ "llm_judge": {
+  "kind": "term",
+  "zh": "LLM 評審（LLM-as-a-Judge）",
+  "en": "LLM-as-a-Judge",
+  "dz": "用一個語言模型替其他模型的輸出打分。Agri-CPJ 用了兩次：替描述評品質，以及比較兩個候選回答並寫下理由。評審和產生回答的是不同模型。",
+  "de": "Using a language model to score other models' outputs. Agri-CPJ uses it twice: to score caption quality, and to compare the two candidate answers and write a rationale. The judge is a different model from the one that wrote the answers.",
+  "src": "§3.2；§3.4",
+  "srcEn": "§3.2; §3.4",
+  "see": [
+   "rubric",
+   "rationale",
+   "text_only",
+   "ref_free"
+  ]
+ },
+ "rubric": {
+  "kind": "term",
+  "zh": "評分表（rubric）",
+  "en": "Scoring rubric",
+  "dz": "評審打分的項目清單。圖 2 列五項：作物、病害、症狀正確、格式符合、完整度，各 0–1 分，總分 0–5。最初有 10 項且彼此重複，後來每種題型減到五、六項，也拿掉了長度。",
+  "de": "The criteria the judge scores. Fig. 2 lists plant accuracy, disease accuracy, symptom accuracy, format adherence and completeness, each 0–1, total 0–5. A first draft had ten overlapping items; it was cut to five or six per task type, and length was dropped.",
+  "src": "§3.1；§3.4；圖 2",
+  "srcEn": "§3.1; §3.4; Fig. 2",
+  "see": [
+   "eq7",
+   "verbosity_bias",
+   "sym_Omega"
+  ]
+ },
+ "rationale": {
+  "kind": "term",
+  "zh": "選擇理由（rationale）",
+  "en": "Rationale",
+  "dz": "評審寫下為什麼選某個回答，式 (8) 記為 R。番茄早疫病例子中，評審說回答 1 病原明確、處置可行，回答 2 對管理決策幫助有限。農藝專家回饋說他們最先看的就是 R。",
+  "de": "The judge's written reason, R in Eq. (8). In the tomato early-blight example it says Answer 1 gives precise pathogen identification and actionable treatment, while Answer 2 offers limited management guidance. Agronomists said R was the part they read first.",
+  "src": "§3.4，式 (8)；§4.5",
+  "srcEn": "§3.4, Eq. (8); §4.5",
+  "see": [
+   "sym_R",
+   "faithfulness",
+   "eq8"
+  ]
+ },
+ "inspectability": {
+  "kind": "term",
+  "zh": "可檢查性（inspectability）",
+  "en": "Inspectability",
+  "dz": "描述、兩個候選回答和評審理由都是人讀得懂的文字，使用者可以對照圖片和專業知識，指出是哪一句有錯。這是論文主張的可解釋性範圍。",
+  "de": "The caption, both candidates and the judge's rationale are readable text that a practitioner can check against the image and domain knowledge, pointing to the exact sentence they dispute. This is the extent of the explainability the paper claims.",
+  "src": "§1；§4.5；§4.8",
+  "srcEn": "§1; §4.5; §4.8",
+  "see": [
+   "faithfulness",
+   "rationale",
+   "saliency"
+  ]
+ },
+ "faithfulness": {
+  "kind": "term",
+  "zh": "忠實性（faithfulness）",
+  "en": "Faithfulness",
+  "dz": "文字理由是否反映模型內部真正的計算過程。論文說明沒有測試這一點，並引用 Turpin 等 (2023) 等研究：思維鏈的說明可能和實際原因不一致。",
+  "de": "Whether a written rationale reflects the computation that actually produced the output. The paper states it did not test this, citing Turpin et al. (2023) and others showing that chain-of-thought explanations can diverge from the actual causes.",
+  "src": "§1；§2.2；§4.8",
+  "srcEn": "§1; §2.2; §4.8",
+  "see": [
+   "inspectability",
+   "cot",
+   "rationale"
+  ]
+ },
+ "verbosity_bias": {
+  "kind": "term",
+  "zh": "冗長偏誤（verbosity bias）",
+  "en": "Verbosity bias",
+  "dz": "評審偏好較長的回答，即使短的比較正確。早期評分表含長度，約 12% 的選錯可追溯到這點；拿掉長度後降到約 5%，但沒有完全消失。",
+  "de": "A judge's preference for longer answers even when a shorter one is more accurate. With length in the early rubric, about 12% of misselections traced to it; removing length cut this to about 5%, though not to zero.",
+  "src": "§2.3；§3.4；表 4",
+  "srcEn": "§2.3; §3.4; Table 4",
+  "val": "12% → 5%",
+  "see": [
+   "rubric",
+   "position_bias",
+   "error_analysis"
+  ]
+ },
+ "position_bias": {
+  "kind": "term",
+  "zh": "位置偏誤（position bias）",
+  "en": "Position bias",
+  "dz": "評審偏好排在提示詞前面的候選。Agri-CPJ 固定把病害視角放第一、作物視角放第二，所以作者另做了交換順序的對照實驗。",
+  "de": "A judge's tendency to favour whichever candidate appears first. Agri-CPJ always lists the disease-focused answer first and the crop-focused one second, so the authors ran a swap-control test.",
+  "src": "§2.3；§4.8",
+  "srcEn": "§2.3; §4.8",
+  "see": [
+   "swap_control",
+   "verbosity_bias"
+  ]
+ },
+ "swap_control": {
+  "kind": "term",
+  "zh": "交換順序對照（swap control）",
+  "en": "Swap control",
+  "dz": "在 AgMMU 隨機抽 200 題，兩種順序各評一次。8.5% 會改選（95% Wilson 區間 [5.4%, 13.2%]），兩種順序間 κ = 0.83；改選率最高的是管理建議題，14.3%。",
+  "de": "On 200 random AgMMU questions both candidate orders were judged. The choice flipped in 8.5% (95% Wilson CI [5.4%, 13.2%]), with κ = 0.83 between orderings; management instruction flipped most, 14.3%. Position is partly confounded with answer role.",
+  "src": "§4.8；附錄 D",
+  "srcEn": "§4.8; Appendix D",
+  "val": "n = 200；8.5%",
+  "see": [
+   "position_bias",
+   "wilson_ci",
+   "cohen_kappa"
+  ]
+ },
+ "text_only": {
+  "kind": "term",
+  "zh": "純文字評審（text-only judge）",
+  "en": "Text-only judge",
+  "dz": "評審只收到描述、問題和兩個候選回答，看不到原圖。論文說這是為了不讓評審自己的看圖判斷蓋過以描述為依據的推理。AgMMU 實驗的評審是 GPT-5-mini，溫度 0。",
+  "de": "The judge receives only the caption, the question and the two candidates, not the image. The paper says this keeps the judge's own image reading from overriding caption-grounded reasoning. On AgMMU the judge was GPT-5-mini at temperature 0.",
+  "src": "§3.4；§4.1",
+  "srcEn": "§3.4; §4.1",
+  "see": [
+   "ref_free",
+   "gpt5mini"
+  ]
+ },
+ "ref_free": {
+  "kind": "term",
+  "zh": "不看標準答案的選擇（reference-free selection）",
+  "en": "Reference-free selection",
+  "dz": "評審比較兩個候選時拿不到正確答案，只拿兩者互相比較。論文說若給了正確答案，選擇就失去意義。正確答案只在計分階段用到。",
+  "de": "The judge compares the two candidates with each other and never sees the ground-truth answer. The paper says giving it the label would make the selection trivial. The label is used only at scoring time.",
+  "src": "§3.4；§4.1",
+  "srcEn": "§3.4; §4.1",
+  "see": [
+   "text_only",
+   "keyword_acc"
+  ]
+ },
+ "api_call": {
+  "kind": "term",
+  "zh": "API 呼叫（API call）",
+  "en": "API call",
+  "dz": "對線上模型送出一次請求。Agri-CPJ 每題 4 次（描述通過門檻）或 5 次（需要改寫），平均 4.8 次；比較表中的單次系統都是 1 次。",
+  "de": "One request to a hosted model. Agri-CPJ uses 4 calls per query when the caption passes and 5 when it is rewritten, 4.8 on average. The single-pass systems in the comparison use 1.",
+  "src": "§3.4；表 1",
+  "srcEn": "§3.4; Table 1",
+  "val": "4.8",
+  "see": [
+   "fx_api_calls",
+   "sym_Ncall",
+   "cost_query"
+  ]
+ },
+ "cost_query": {
+  "kind": "term",
+  "zh": "每題成本（per-query cost）",
+  "en": "Per-query cost",
+  "dz": "依平均 token 數和牌價估算的單題費用：GPT 系列 0.00142、Qwen 系列 0.00053 美元。單次系統 GPT-4o 為 0.00375、Gemini 1.5 Pro 0.00188、Claude 3 Haiku 0.00039 美元。",
+  "de": "Estimated cost of one query from average token counts and list prices: $0.00142 for the GPT-series setup and $0.00053 for the Qwen series, against $0.00375 for GPT-4o, $0.00188 for Gemini 1.5 Pro and $0.00039 for Claude 3 Haiku.",
+  "src": "表 1；§4.1",
+  "srcEn": "Table 1; §4.1",
+  "see": [
+   "fx_cost_query",
+   "list_price",
+   "token"
+  ]
+ },
+ "token": {
+  "kind": "term",
+  "zh": "token（詞元）",
+  "en": "Token",
+  "dz": "模型計算文字長度和收費的單位。表 1 的平均輸入／輸出 token：描述初稿 1150／120、改寫 550／130、雙回答 725／150、評審 550／120。",
+  "de": "The unit models use to measure text and to bill. Table 1 averages (input/output): initial caption 1150/120, refinement 550/130, dual-answer VQA 725/150, judge 550/120.",
+  "src": "表 1",
+  "srcEn": "Table 1",
+  "see": [
+   "list_price",
+   "sym_t",
+   "fx_call_price"
+  ]
+ },
+ "list_price": {
+  "kind": "term",
+  "zh": "牌價（list price）",
+  "en": "List price",
+  "dz": "每百萬 token 的公布價格（輸入／輸出，美元）：GPT-5-mini 0.25／2.00、GPT-5-Nano 0.05／0.40、Qwen2.5-VL-72B 0.13／0.40、Qwen-VL-Chat 0.03／0.25。Qwen 以人民幣計價，按 7.2 比 1 換算。",
+  "de": "Published price per million input/output tokens: GPT-5-mini $0.25/$2.00, GPT-5-Nano $0.05/$0.40, Qwen2.5-VL-72B $0.13/$0.40, Qwen-VL-Chat $0.03/$0.25. Qwen prices are in CNY, converted at an assumed 7.2 CNY per USD.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "see": [
+   "token",
+   "sym_pi",
+   "fx_call_price"
+  ]
+ },
+ "hosted_api": {
+  "kind": "term",
+  "zh": "線上 API 的可重現性限制",
+  "en": "Hosted-API reproducibility limitation",
+  "dz": "所有模型都透過線上 API 使用，沒有固定版本的權重檔。供應商不提供不可變的版本代號，同名模型可能被更新，作者無法保證日後重跑數字相同。程式碼、提示詞和套件版本已公開。",
+  "de": "All models were used through hosted APIs, not pinned checkpoints. Providers give no immutable version ID and weights behind a model name can change, so the authors cannot guarantee identical numbers on a rerun. Code, prompts and package versions are released.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "see": [
+   "api_call",
+   "langchain"
+  ]
+ },
+ "caption_reuse": {
+  "kind": "term",
+  "zh": "描述重複使用（caption reuse）",
+  "en": "Caption reuse and amortisation",
+  "dz": "描述在提問前就產生，所以同一張照片的描述可以讓後續多個問題共用，改寫只跑一次。論文說描述階段佔每次對話 API 成本的大半，分攤後每題成本會下降。",
+  "de": "The caption is made before any question, so one caption can serve several questions about the same photo and refinement runs once. The paper says captioning is most of the API cost per session, so sharing it lowers the cost per question.",
+  "src": "§3.1",
+  "srcEn": "§3.1",
+  "see": [
+   "fx_cost_query",
+   "sym_n",
+   "caption"
+  ]
+ },
+ "keyword_acc": {
+  "kind": "term",
+  "zh": "關鍵字比對準確率（keyword-matching accuracy）",
+  "en": "Keyword-matching accuracy",
+  "dz": "CDDMBench 作物與病害分類的計分方式：回答裡有出現標準答案的作物名或病名就算對。正確答案只在這一步用到，評審選答時看不到。",
+  "de": "How CDDMBench scores crop and disease classification: an answer is correct if it contains the crop or disease name in the ground-truth label. The label is used only here; the judge never sees it.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "see": [
+   "cddmbench",
+   "ref_free"
+  ]
+ },
+ "knowledge_qa": {
+  "kind": "term",
+  "zh": "知識問答（knowledge QA）",
+  "en": "Knowledge QA",
+  "dz": "CDDMBench 的 20 題開放式問答，涵蓋 10 種病害，由 GPT-4 依有用性、相關性和事實正確給 1–10 分，再換算成 100 分。GPT-5-Nano 從 65 分進步到 84.5 分。",
+  "de": "CDDMBench's 20 open questions over 10 disease types, graded by GPT-4 from 1 to 10 for usefulness, relevance and factual accuracy, then scaled to 100. GPT-5-Nano rose from 65 to 84.5 points.",
+  "src": "§4.1；表 2",
+  "srcEn": "§4.1; Table 2",
+  "val": "65 → 84.5",
+  "see": [
+   "cddmbench",
+   "gpt4"
+  ]
+ },
+ "pp": {
+  "kind": "term",
+  "zh": "百分點（percentage point, pp）",
+  "en": "Percentage point (pp)",
+  "dz": "兩個百分比直接相減的差。病害分類從 11.00% 到 33.70%，差 22.7 個百分點；若改算相對成長，約為 206%。",
+  "de": "The plain difference between two percentages. Disease accuracy rising from 11.00% to 33.70% is a gain of 22.7 percentage points; as relative growth it would be about 206%.",
+  "src": "通用定義；數字取自表 2",
+  "srcEn": "standard definition; numbers from Table 2",
+  "see": [
+   "fx_delta"
+  ]
+ },
+ "saliency": {
+  "kind": "term",
+  "zh": "顯著圖（saliency map）",
+  "en": "Saliency map",
+  "dz": "在圖上標出哪些像素對預測影響最大的熱圖。論文指出它只顯示模型看了哪裡，使用者無法用觀察的語言說明哪裡判讀錯；Agri-CPJ 改以文字描述當作可檢查的中間結果。",
+  "de": "A heat map of the pixels that most affected a prediction. The paper notes it shows where a model looked but gives the practitioner nothing to dispute in observational terms; Agri-CPJ uses a text caption as the checkable intermediate record.",
+  "src": "通用定義；§1；§2.1",
+  "srcEn": "standard definition; §1; §2.1",
+  "see": [
+   "gradcam",
+   "shap",
+   "inspectability"
+  ]
+ },
+ "gradcam": {
+  "kind": "term",
+  "zh": "Grad-CAM",
+  "en": "Grad-CAM",
+  "dz": "用末端卷積層特徵圖的梯度加權，產生熱圖，標出推高某類別分數的區域。論文提到 Alpsalaz 等與 Özüpak 等 (2025) 把它用在玉米葉病害 CNN 分類器上。",
+  "de": "Weights the last convolutional feature maps by their gradients to make a heat map of regions that raised a class score. The paper cites Alpsalaz et al. and Özüpak et al. (2025) applying it to CNN maize-leaf-disease classifiers.",
+  "src": "通用定義；§1",
+  "srcEn": "standard definition; §1",
+  "see": [
+   "saliency",
+   "shap"
+  ]
+ },
+ "shap": {
+  "kind": "term",
+  "zh": "SHAP",
+  "en": "SHAP",
+  "dz": "以 Shapley 值把一次預測分攤到各個輸入特徵，算出每個特徵的貢獻。論文提到它被用在玉米與棉花葉病害分類器的歸因說明。",
+  "de": "Splits one prediction among input features using Shapley values, giving each feature's contribution. The paper mentions SHAP-based attribution for maize and cotton leaf-disease classifiers.",
+  "src": "通用定義；§1；§2.1",
+  "srcEn": "standard definition; §1; §2.1",
+  "see": [
+   "saliency",
+   "gradcam"
+  ]
+ },
+ "cot": {
+  "kind": "term",
+  "zh": "思維鏈（chain-of-thought）",
+  "en": "Chain-of-thought (CoT)",
+  "dz": "讓模型先寫出推理步驟再給答案的提示方式。論文指出思維鏈的推理和答案在同一次生成中產生；Agri-CPJ 的描述則在問題交給回答模型之前就寫好並檢查過。",
+  "de": "Prompting a model to write reasoning steps before its answer. The paper notes that in CoT the trace and answer come from one decoding pass, while Agri-CPJ writes and checks the caption before the question reaches the answering model.",
+  "src": "通用定義；§2.2；§3.1",
+  "srcEn": "standard definition; §2.2; §3.1",
+  "see": [
+   "faithfulness",
+   "caption"
+  ]
+ },
+ "pnp_vqa": {
+  "kind": "term",
+  "zh": "Plug-and-Play VQA",
+  "en": "Plug-and-Play VQA",
+  "dz": "Tiong 等 (2022) 把凍結的圖像描述模型接上凍結的語言模型，不做聯合訓練就能零樣本回答圖像問題。論文引用它說明單靠描述就能帶有回答所需的視覺資訊。",
+  "de": "Tiong et al. (2022) joined a frozen captioning model to a frozen language model for zero-shot VQA with no joint training. The paper cites it as evidence that a caption alone can carry enough visual information for question answering.",
+  "src": "§2.2",
+  "srcEn": "§2.2",
+  "see": [
+   "captionqa",
+   "caption"
+  ]
+ },
+ "captionqa": {
+  "kind": "term",
+  "zh": "CaptionQA",
+  "en": "CaptionQA",
+  "dz": "Yang 等 (2026) 量測答案品質有多少來自描述、多少來自原圖，發現描述的用處隨領域和題型而變。論文說 Agri-CPJ 的品質關卡和病害專用提示，讓描述往高用處那端靠。",
+  "de": "Yang et al. (2026) measured how much answer quality comes from the caption versus the image, and found caption usefulness varies by domain and question type. The paper says Agri-CPJ's gating and disease-specific prompts push captions toward the high-utility end.",
+  "src": "§2.2",
+  "srcEn": "§2.2",
+  "see": [
+   "pnp_vqa",
+   "quality_gate"
+  ]
+ },
+ "reveal": {
+  "kind": "term",
+  "zh": "REVEAL",
+  "en": "REVEAL",
+  "dz": "Hu 等 (2023) 的檢索增強方法，把回答對應到事先建好的外部知識庫，因此能追到來源。Agri-CPJ 不需要知識庫；論文也指出，它的用藥建議因此沒有可查證的出處。",
+  "de": "A retrieval-augmented method by Hu et al. (2023) that grounds outputs in a curated knowledge base, so answers can be traced to sources. Agri-CPJ needs no knowledge base; the paper notes its treatment advice therefore cites no checkable source.",
+  "src": "§2.2；§4.8",
+  "srcEn": "§2.2; §4.8",
+  "see": [
+   "phi",
+   "ipm"
+  ]
+ },
+ "langchain": {
+  "kind": "term",
+  "zh": "LangChain",
+  "en": "LangChain",
+  "dz": "用來串接語言模型呼叫的 Python 框架。論文所有 API 呼叫都經過 LangChain，公開的程式碼也列出 langchain、tenacity、retry 等套件版本。",
+  "de": "A Python framework for chaining language-model calls. All of the paper's API calls go through LangChain, and the released code lists the versions of langchain, tenacity and retry.",
+  "src": "通用定義；§4.1",
+  "srcEn": "standard definition; §4.1",
+  "see": [
+   "api_call",
+   "hosted_api"
+  ]
+ },
+ "ablation": {
+  "kind": "term",
+  "zh": "消融實驗（ablation）",
+  "en": "Ablation study",
+  "dz": "一次加入或拿掉一個元件，看結果怎麼變。論文依序加入原始描述、改寫、範例、評審，發現「有描述」本身貢獻最大，改寫再加上一小段。",
+  "de": "Adding or removing one component at a time to see its effect. The paper adds a raw caption, refinement, examples and the judge in turn, and finds that having a caption at all gives the largest gain, with refinement adding a smaller step.",
+  "src": "§4.4；表 3；圖 4",
+  "srcEn": "§4.4; Table 3; Fig. 4",
+  "see": [
+   "raw_caption",
+   "single_pass",
+   "mcnemar"
+  ]
+ },
+ "raw_caption": {
+  "kind": "term",
+  "zh": "原始描述（raw caption）",
+  "en": "Raw (unrefined) caption",
+  "dz": "未經改寫的第一版描述。表 3 中，GPT-5-Nano 加上原始描述後病害分類 +19.20 個百分點，改寫再 +1.20；Qwen-VL-Chat 分別是 +6.20 與 +0.10。",
+  "de": "The first caption before refinement. In Table 3, a raw caption adds +19.20 pp to GPT-5-Nano's disease accuracy and refinement adds +1.20 more; for Qwen-VL-Chat the two steps are +6.20 and +0.10.",
+  "src": "§4.4；表 3",
+  "srcEn": "§4.4; Table 3",
+  "see": [
+   "ablation",
+   "caption",
+   "single_pass"
+  ]
+ },
+ "human_val": {
+  "kind": "term",
+  "zh": "專家驗證（human validation）",
+  "en": "Expert validation study",
+  "dz": "5 位植物病理學博士、來自 3 個機構，用同一份 5 分評分表，獨立評 CDDMBench 隨機 10%（396 組）的評審配對。專家多數意見與 LLM 評審一致的比例為 96.0%。",
+  "de": "Five PhD plant pathologists from three institutions independently scored a random 10% sample (N = 396) of judged CDDMBench pairs with the same 5-point rubric. The expert majority matched the LLM judge in 96.0% of cases.",
+  "src": "§4.5",
+  "srcEn": "§4.5",
+  "val": "N = 396；96.0%",
+  "see": [
+   "cohen_kappa",
+   "fleiss_kappa",
+   "wilson_ci",
+   "pearson_r"
+  ]
+ },
+ "error_analysis": {
+  "kind": "term",
+  "zh": "錯誤分析（error patterns）",
+  "en": "Error pattern analysis",
+  "dz": "表 4 從 150 筆抽樣預測整理出四類錯誤：早期症狀不明約 18%、複合感染約 12%、影像品質差約 8%、評審偏好冗長約 5%。",
+  "de": "Table 4 sorts 150 sampled predictions into four error types: early-stage ambiguity (~18%), co-infection (~12%), low image quality (~8%) and judge verbosity bias (~5%).",
+  "src": "§4.5；表 4",
+  "srcEn": "§4.5; Table 4",
+  "see": [
+   "early_stage",
+   "coinfection",
+   "fx_err_sum"
+  ]
+ },
+ "mgmt_drop": {
+  "kind": "term",
+  "zh": "評審在管理建議題的退步",
+  "en": "Judge regression on management questions",
+  "dz": "在 AgMMU 加入評審後，GPT-5-Nano 的管理建議題從 90.06% 降到 74.48%（z = −3.66，p = 0.0003）。論文歸因於評分表以教科書說法為準，並建議這類題目可考慮略過評審。",
+  "de": "Adding the judge on AgMMU dropped GPT-5-Nano's management-instruction accuracy from 90.06% to 74.48% (z = −3.66, p = 0.0003). The paper attributes this to a rubric calibrated on textbook wording and suggests skipping the judge for that category.",
+  "src": "§4.6",
+  "srcEn": "§4.6",
+  "see": [
+   "agmmu",
+   "z_test",
+   "rubric"
+  ]
+ },
+ "exact_match": {
+  "kind": "term",
+  "zh": "完全比對準確率（exact match）",
+  "en": "Exact-match accuracy",
+  "dz": "回答的選項代號（A、B、C、D）和正確選項相同才算對。AgMMU 選擇題用這種方式計分。",
+  "de": "An answer counts only if its option letter (A, B, C or D) equals the correct one. AgMMU multiple-choice questions are scored this way.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "see": [
+   "agmmu"
+  ]
+ },
+ "wall_clock": {
+  "kind": "term",
+  "zh": "實際執行時間（wall-clock time）",
+  "en": "Wall-clock time",
+  "dz": "跑完一次 CDDMBench（3963 張圖）約需：描述與改寫 8 小時、雙回答 5 小時、評審 0.5 小時。前兩段一次只送一個請求；評審每批並行送 5 個，也不傳圖。",
+  "de": "One full CDDMBench run (3963 images) took about 8 h for captioning and refinement, 5 h for the two answers and 0.5 h for judging. Stages 1–2 send one request at a time; stage 3 sends five judge calls concurrently and carries no image.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "see": [
+   "api_call"
+  ]
+ },
+ "gpt5nano": {
+  "kind": "model",
+  "zh": "GPT-5-Nano",
+  "en": "GPT-5-Nano",
+  "dz": "OpenAI 的小型模型，在 GPT 系列組合中負責第二階段的雙視角回答，設定 reasoning_effort=medium、verbosity=low，溫度無法調整。參數量未公開；AgMMU 完整流程 77.84%。",
+  "de": "OpenAI's small model, used for the two-viewpoint answers in the GPT-series setup with reasoning_effort=medium and verbosity=low; temperature is not exposed. Parameter count undisclosed. Full pipeline: 77.84% on AgMMU.",
+  "src": "§4.1；表 1；表 5",
+  "srcEn": "§4.1; Table 1; Table 5",
+  "val": "77.84%",
+  "see": [
+   "gpt5mini",
+   "vqa",
+   "agmmu"
+  ]
+ },
+ "gpt5mini": {
+  "kind": "model",
+  "zh": "GPT-5-mini",
+  "en": "GPT-5-mini",
+  "dz": "負責寫描述、改寫描述和擔任純文字評審，溫度 0。牌價每百萬 token 0.25／2.00 美元。用它的描述時，GPT-5-Nano 作物分類比用 Qwen2.5-VL-72B 描述高 10.18 個百分點。",
+  "de": "Writes and refines captions and acts as the text-only judge, at temperature 0. List price $0.25/$2.00 per million input/output tokens. With its captions, GPT-5-Nano's crop accuracy was 10.18 pp higher than with Qwen2.5-VL-72B captions.",
+  "src": "§4.1；§4.2；表 1",
+  "srcEn": "§4.1; §4.2; Table 1",
+  "see": [
+   "gpt5nano",
+   "qwen25vl72b",
+   "llm_judge"
+  ]
+ },
+ "qwenvlchat": {
+  "kind": "model",
+  "zh": "Qwen-VL-Chat",
+  "en": "Qwen-VL-Chat",
+  "dz": "7B 參數的開源模型，在 Qwen 系列組合中負責雙視角回答，設定溫度 0.5、top_p 0.8、max_tokens 400。AgMMU 完整流程 64.54%，和 LLaVA-1.5-7B（64.16%）相近。",
+  "de": "A 7B open vision-language model that gives the two-viewpoint answers in the Qwen-series setup, at temperature 0.5, top_p 0.8, max_tokens 400. Its full pipeline reaches 64.54% on AgMMU, close to LLaVA-1.5-7B (64.16%).",
+  "src": "§4.1；表 1；表 5",
+  "srcEn": "§4.1; Table 1; Table 5",
+  "val": "7B",
+  "see": [
+   "qwen25vl72b",
+   "llava15_7b"
+  ]
+ },
+ "qwen25vl72b": {
+  "kind": "model",
+  "zh": "Qwen2.5-VL-72B-Instruct",
+  "en": "Qwen2.5-VL-72B-Instruct",
+  "dz": "72B 參數的開源模型，在 Qwen 系列組合中寫描述、改寫和評審（表 1），牌價每百萬 token 0.13／0.40 美元。它的描述對 GPT-5-Nano 的幫助不如 GPT-5-mini，對 Qwen-VL-Chat 則較好。",
+  "de": "A 72B open model that writes, refines and judges in the Qwen-series setup (Table 1), at $0.13/$0.40 per million tokens. Its captions helped GPT-5-Nano less than GPT-5-mini's did, but gave Qwen-VL-Chat better crop and disease accuracy.",
+  "src": "§4.1；§4.2；§4.3；表 1",
+  "srcEn": "§4.1; §4.2; §4.3; Table 1",
+  "val": "72B",
+  "see": [
+   "gpt5mini",
+   "qwenvlchat"
+  ]
+ },
+ "gpt4o": {
+  "kind": "model",
+  "zh": "GPT-4o",
+  "en": "GPT-4o",
+  "dz": "OpenAI 的商用模型。AgMMU 排行榜單次呼叫 85.25%，比 Agri-CPJ（GPT 系列）高 7.41 個百分點，每題估計 0.00375 美元，參數量未公開。MIRAGE 零樣本辨識準確率 39.3%。",
+  "de": "OpenAI's commercial model. Single-pass it scores 85.25% on the AgMMU leaderboard, 7.41 pp above Agri-CPJ (GPT series), at an estimated $0.00375 per query; parameter count undisclosed. MIRAGE zero-shot ID accuracy: 39.3%.",
+  "src": "§4.1；§4.6；表 1；表 6",
+  "srcEn": "§4.1; §4.6; Table 1; Table 6",
+  "val": "85.25%",
+  "see": [
+   "gemini15pro",
+   "cost_query"
+  ]
+ },
+ "gemini15pro": {
+  "kind": "model",
+  "zh": "Gemini 1.5 Pro",
+  "en": "Gemini 1.5 Pro",
+  "dz": "Google 的商用模型。AgMMU 單次呼叫 80.42%，比 Agri-CPJ（GPT 系列）高 2.58 個百分點；每題估計 0.00188 美元，參數量未公開。",
+  "de": "Google's commercial model: 80.42% single-pass on AgMMU, 2.58 pp above Agri-CPJ (GPT series), at an estimated $0.00188 per query. Parameter count undisclosed.",
+  "src": "§4.1；§4.6；表 1",
+  "srcEn": "§4.1; §4.6; Table 1",
+  "val": "80.42%",
+  "see": [
+   "gpt4o",
+   "cost_query"
+  ]
+ },
+ "claude3haiku": {
+  "kind": "model",
+  "zh": "Claude 3 Haiku",
+  "en": "Claude 3 Haiku",
+  "dz": "Anthropic 的商用模型。AgMMU 單次呼叫 62.00%，每題估計 0.00039 美元，是比較表中最便宜的單次系統。論文指出兩種 Agri-CPJ 組合每題都比它貴。",
+  "de": "Anthropic's commercial model: 62.00% single-pass on AgMMU at an estimated $0.00039 per query, the cheapest single-pass system in the comparison. The paper notes both Agri-CPJ setups cost more per query.",
+  "src": "§4.1；表 1",
+  "srcEn": "§4.1; Table 1",
+  "val": "62.00%",
+  "see": [
+   "cost_query"
+  ]
+ },
+ "gpt41": {
+  "kind": "model",
+  "zh": "GPT-4.1",
+  "en": "GPT-4.1",
+  "dz": "MIRAGE 論文公布的零樣本基準之一：辨識準確率 43.9%、推理分數 3.01、管理建議 W-Sum 0.82。Agri-CPJ 最佳組合為 41% 與 0.79。",
+  "de": "One of MIRAGE's published zero-shot baselines: 43.9% identification accuracy, 3.01 reasoning score, 0.82 management W-Sum. Agri-CPJ's best setup reaches 41% and 0.79.",
+  "src": "§4.7；表 6",
+  "srcEn": "§4.7; Table 6",
+  "val": "43.9%",
+  "see": [
+   "mirage",
+   "fx_wsum"
+  ]
+ },
+ "llava_ov8b": {
+  "kind": "model",
+  "zh": "LLaVA-OneVision-8B",
+  "en": "LLaVA-OneVision-8B",
+  "dz": "8B 參數的開源模型，AgMMU 排行榜 72.53%。Agri-CPJ（GPT 系列）的 77.84% 落在它和 Gemini 1.5 Pro 之間；論文說以信賴區間來看，和它的高低還不能確定。",
+  "de": "An 8B open model with 72.53% on the AgMMU leaderboard. Agri-CPJ (GPT series) at 77.84% sits between it and Gemini 1.5 Pro; the paper says the confidence interval is too wide to call the ranking against it settled.",
+  "src": "§4.1；§4.6；表 1",
+  "srcEn": "§4.1; §4.6; Table 1",
+  "val": "72.53%",
+  "see": [
+   "agmmu",
+   "wilson_ci"
+  ]
+ },
+ "llava15_7b": {
+  "kind": "model",
+  "zh": "LLaVA-1.5-7B",
+  "en": "LLaVA-1.5-7B",
+  "dz": "7B 參數的開源模型，AgMMU 64.16%。論文拿它和 Qwen-VL-Chat 版 Agri-CPJ（64.54%）比較，理由是參數量相近；13B 版為 66.73%。",
+  "de": "A 7B open model with 64.16% on AgMMU. The paper compares it with the Qwen-VL-Chat version of Agri-CPJ (64.54%) because the two are of similar size. The 13B version scores 66.73%.",
+  "src": "§4.1；§4.6；表 1",
+  "srcEn": "§4.1; §4.6; Table 1",
+  "val": "64.16%",
+  "see": [
+   "qwenvlchat",
+   "agmmu"
+  ]
+ },
+ "gpt4": {
+  "kind": "model",
+  "zh": "GPT-4（問答評分者）",
+  "en": "GPT-4 (QA grader)",
+  "dz": "CDDMBench 原始評測規定由 GPT-4 替知識問答打分，每題 1–10 分，再換算成 100 分。論文照原協定使用，沒有修改。",
+  "de": "The original CDDMBench protocol has GPT-4 grade knowledge QA from 1 to 10 per question, scaled to 100. The paper follows that protocol unchanged.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "see": [
+   "knowledge_qa",
+   "cddmbench"
+  ]
+ },
+ "cddmbench": {
+  "kind": "dataset",
+  "zh": "CDDMBench",
+  "en": "CDDMBench",
+  "dz": "作物病害診斷的評測集（Liu 等，2024）。測試集 3963 張圖，考作物與病害辨識，以關鍵字比對計分；另有 20 題知識問答，涵蓋 10 種病害。",
+  "de": "A crop-disease benchmark (Liu et al., 2024): 3963 test images for crop and disease identification, scored by keyword match, plus a 20-question knowledge QA set over 10 disease types.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "val": "3963",
+  "see": [
+   "keyword_acc",
+   "knowledge_qa",
+   "zero_shot"
+  ]
+ },
+ "agmmu": {
+  "kind": "dataset",
+  "zh": "AgMMU-MCQs",
+  "en": "AgMMU-MCQs",
+  "dz": "767 題四選一選擇題，取自 116,231 段農民與美國農業部授權推廣專家的真實對話。分五類：病害 139、蟲害 144、物種 145、管理 161、症狀 178 題。",
+  "de": "767 four-option multiple-choice questions drawn from 116,231 real dialogues between growers and USDA-authorised Cooperative Extension experts. Five categories: disease 139, insect/pest 144, species 145, management 161, symptoms 178.",
+  "src": "§4.1；§4.6；表 5",
+  "srcEn": "§4.1; §4.6; Table 5",
+  "val": "767",
+  "see": [
+   "extension",
+   "exact_match",
+   "fx_agmmu_wavg"
+  ]
+ },
+ "mirage": {
+  "kind": "dataset",
+  "zh": "MIRAGE MMST-Standard",
+  "en": "MIRAGE MMST-Standard",
+  "dz": "Dongre 等 (2025) 的農業評測集，8184 筆、7,600 多種生物實體，作物和前兩個評測集不重疊。以它自己的指標計分；Agri-CPJ 的提示詞、參數和範例都不改。",
+  "de": "Dongre et al.'s (2025) agricultural benchmark: 8184 instances and 7,600+ biological entities, with no crop overlap with the other two. Scored by its own metrics; Agri-CPJ ran with unchanged prompts, hyperparameters and examples.",
+  "src": "§4.7；表 6",
+  "srcEn": "§4.7; Table 6",
+  "val": "8184",
+  "see": [
+   "id_acc",
+   "reasoning_score",
+   "fx_wsum"
+  ]
+ },
+ "id_acc": {
+  "kind": "metric",
+  "zh": "辨識準確率（ID Acc）",
+  "en": "Identification accuracy (ID Acc)",
+  "dz": "MIRAGE 的指標：回答和參考實體名稱完全相符的比例。Agri-CPJ 最佳組合 41%，GPT-4.1 零樣本 43.9%，Qwen2.5-VL-72B 零樣本 29.8%。",
+  "de": "MIRAGE's exact-match rate against the reference entity name. Agri-CPJ's best setup scores 41%, GPT-4.1 zero-shot 43.9%, Qwen2.5-VL-72B zero-shot 29.8%.",
+  "src": "§4.7；表 6",
+  "srcEn": "§4.7; Table 6",
+  "val": "41%",
+  "see": [
+   "mirage",
+   "gpt41"
+  ]
+ },
+ "reasoning_score": {
+  "kind": "metric",
+  "zh": "推理分數（Reasoning Score）",
+  "en": "Reasoning score",
+  "dz": "MIRAGE 依自己的評分方式給的推理分數，範圍 0–4。Agri-CPJ 最佳組合 2.9，GPT-4.1 零樣本 3.01。MIRAGE 公布的基準由三個推理 LLM 組成的評分群打分。",
+  "de": "MIRAGE's reasoning score from its own grading procedure, range 0–4. Agri-CPJ's best setup scores 2.9; GPT-4.1 zero-shot scores 3.01. MIRAGE's published baselines were graded by an ensemble of three reasoning LLMs.",
+  "src": "§4.7；表 6",
+  "srcEn": "§4.7; Table 6",
+  "val": "0–4",
+  "see": [
+   "mirage"
+  ]
+ },
+ "cohen_kappa": {
+  "kind": "metric",
+  "zh": "Cohen's κ（Cohen's kappa）",
+  "en": "Cohen's kappa (κ)",
+  "dz": "兩個評分者的一致程度，先扣掉碰巧一致的部分；1 為完全一致，0 為和碰運氣一樣。LLM 評審與專家多數意見的 κ = 0.90，95% 信賴區間 [0.86, 0.94]。",
+  "de": "Agreement between two raters after removing agreement expected by chance; 1 is perfect, 0 is chance level. Between the LLM judge and the expert majority, κ = 0.90 (95% CI [0.86, 0.94]).",
+  "src": "通用定義；§3.4，式 (10)；§4.5",
+  "srcEn": "standard definition; §3.4, Eq. (10); §4.5",
+  "val": "0.90",
+  "see": [
+   "eq10",
+   "fleiss_kappa",
+   "sym_kappa"
+  ]
+ },
+ "fleiss_kappa": {
+  "kind": "metric",
+  "zh": "Fleiss' κ（Fleiss' kappa）",
+  "en": "Fleiss' kappa",
+  "dz": "把 Cohen's κ 推廣到三個以上評分者的一致性指標。5 位專家彼此的一致性為 Fleiss' κ = 0.84，95% 信賴區間 [0.79, 0.89]。",
+  "de": "Extends Cohen's κ to three or more raters. Agreement among the five experts was Fleiss' κ = 0.84 (95% CI [0.79, 0.89]).",
+  "src": "通用定義；§4.5",
+  "srcEn": "standard definition; §4.5",
+  "val": "0.84 [0.79, 0.89]",
+  "see": [
+   "cohen_kappa",
+   "human_val"
+  ]
+ },
+ "wilson_ci": {
+  "kind": "metric",
+  "zh": "Wilson 信賴區間（Wilson interval）",
+  "en": "Wilson confidence interval",
+  "dz": "比例的信賴區間，樣本小或比例接近 0、1 時比常態近似準確。論文例：專家一致率 96.0% [93.6%, 97.5%]、AgMMU 77.84% [74.8%, 80.6%]、評審選中答對 73% [68.4%, 77.1%]。",
+  "de": "A confidence interval for a proportion that holds up better than the normal approximation for small samples or rates near 0 or 1. Examples: expert agreement 96.0% [93.6, 97.5], AgMMU 77.84% [74.8, 80.6], judge-selected correctness 73% [68.4, 77.1].",
+  "src": "通用定義；§4.5；§4.6",
+  "srcEn": "standard definition; §4.5; §4.6",
+  "see": [
+   "swap_control",
+   "human_val"
+  ]
+ },
+ "z_test": {
+  "kind": "metric",
+  "zh": "雙比例 z 檢定（two-proportion z-test）",
+  "en": "Two-proportion z-test",
+  "dz": "檢查兩組比例的差距是否大到不像隨機誤差。基準線對完整流程：CDDMBench 六種組合都是 z ≥ 4.8、p < 0.0001；AgMMU 上 GPT-5-Nano z = 5.07。論文說明這是未配對的近似。",
+  "de": "Tests whether two proportions differ by more than random error would explain. Baseline vs full pipeline: all six CDDMBench cases have z ≥ 4.8, p < 0.0001; on AgMMU, GPT-5-Nano has z = 5.07. The paper notes these are unpaired approximations.",
+  "src": "通用定義；§4.4；附錄 E",
+  "srcEn": "standard definition; §4.4; Appendix E",
+  "see": [
+   "fx_ztest",
+   "p_value",
+   "mcnemar"
+  ]
+ },
+ "p_value": {
+  "kind": "metric",
+  "zh": "p 值（p-value）",
+  "en": "p-value",
+  "dz": "假設兩組其實沒有差別時，看到這麼大或更大差距的機率；越小越不像碰巧。例：Qwen-VL-Chat 在 AgMMU 的進步 p = 0.0012；GPT-5-Nano 蟲害題的下降 p = 0.566，不顯著。",
+  "de": "The probability of a difference at least this large if there were no real difference; smaller means less likely to be chance. Examples: Qwen-VL-Chat's AgMMU gain, p = 0.0012; GPT-5-Nano's insect/pest drop, p = 0.566, not significant.",
+  "src": "通用定義；§4.4；§4.6",
+  "srcEn": "standard definition; §4.4; §4.6",
+  "see": [
+   "z_test",
+   "mcnemar"
+  ]
+ },
+ "mcnemar": {
+  "kind": "metric",
+  "zh": "McNemar 檢定（McNemar test）",
+  "en": "McNemar test",
+  "dz": "同一批題目、兩種設定的配對檢定，只看「一個答對、一個答錯」的題目。論文對 CDDMBench 相鄰消融步驟另做 McNemar 檢定，四個比較中有三個和未配對檢定結論相同。",
+  "de": "A paired test for two settings on the same items, using only items where one is right and the other wrong. The paper ran it on adjacent CDDMBench ablation rungs; it agreed with the unpaired tests in three of four cases.",
+  "src": "通用定義；§4.8；附錄 E",
+  "srcEn": "standard definition; §4.8; Appendix E",
+  "see": [
+   "z_test",
+   "ablation"
+  ]
+ },
+ "pearson_r": {
+  "kind": "metric",
+  "zh": "Pearson 相關係數 r",
+  "en": "Pearson correlation r",
+  "dz": "兩組數值成直線關係的程度，介於 −1 到 1。LLM 評審和專家多數評分的 r = 0.91（p < 0.001），兩者平均分數差 0.18 分。",
+  "de": "How closely two sets of numbers follow a straight-line relation, from −1 to 1. LLM-judge and expert-majority scores had r = 0.91 (p < 0.001), with a mean gap of 0.18 points.",
+  "src": "通用定義；§4.5",
+  "srcEn": "standard definition; §4.5",
+  "val": "0.91",
+  "see": [
+   "human_val",
+   "cohen_kappa"
+  ]
+ },
+ "weighted_avg": {
+  "kind": "metric",
+  "zh": "加權平均（weighted average）",
+  "en": "Weighted average",
+  "dz": "每類的分數乘上該類題數，加總後除以總題數。AgMMU 的 Average 欄依 139、144、145、161、178 題加權、除以 767；論文說用四捨五入後的格子重算，差距在 0.4 個百分點內。",
+  "de": "Each category's score times its question count, summed and divided by the total. AgMMU's Average column weights by 139, 144, 145, 161 and 178 over 767; recomputing from rounded cells matches within 0.4 pp, per the paper.",
+  "src": "通用定義；§4.6",
+  "srcEn": "standard definition; §4.6",
+  "see": [
+   "fx_agmmu_wavg",
+   "agmmu"
+  ]
+ },
+ "iqr": {
+  "kind": "metric",
+  "zh": "四分位距（IQR）",
+  "en": "Interquartile range (IQR)",
+  "dz": "第 75 百分位數減第 25 百分位數，代表中間一半資料的分散程度。評審選中回答的分數 IQR 約 0.5（滿分 5），集中在高分端；知識問答的 IQR 為 1.0–2.25（滿分 10）。",
+  "de": "The 75th minus the 25th percentile: the spread of the middle half of the data. Judge-selected answer scores had an IQR of about 0.5 (out of 5), bunched near the top; knowledge QA had 1.0–2.25 (out of 10).",
+  "src": "通用定義；§4.2",
+  "srcEn": "standard definition; §4.2",
+  "see": [
+   "sym_sstar"
+  ]
+ },
+ "leaf_rust": {
+  "kind": "agri",
+  "zh": "葉銹病（leaf rust，Puccinia triticina）",
+  "en": "Leaf rust (Puccinia triticina)",
+  "dz": "小麥常見的真菌病害，病原為 Puccinia triticina，葉面散生橘褐色小孢子堆。論文圖 1 的回答 1 判為「小麥葉，有銹病」，描述寫橘褐色孢子堆 1–2 mm、約佔 15–20% 面積。",
+  "de": "A common fungal disease of wheat caused by Puccinia triticina, seen as scattered small orange-brown pustules. In the paper's Fig. 1, Answer 1 reads \"wheat leaf with rust\", and the caption notes 1–2 mm orange-brown pustules over about 15–20% of the area.",
+  "src": "通用定義；圖 1",
+  "srcEn": "standard definition; Fig. 1",
+  "see": [
+   "pustule",
+   "urediospore",
+   "biotrophic"
+  ]
+ },
+ "early_blight": {
+  "kind": "agri",
+  "zh": "早疫病（early blight，Alternaria solani）",
+  "en": "Early blight (Alternaria solani)",
+  "dz": "番茄和馬鈴薯的真菌病害，病原為 Alternaria solani，先出現在下位老葉，病斑有同心輪紋。§4.5 範例描述寫「同心輪紋壞死斑、中央深褐、外圍黃暈」，評審選了病害視角的回答。",
+  "de": "A fungal disease of tomato and potato caused by Alternaria solani; ringed lesions appear first on older lower leaves. The §4.5 example caption reads \"concentric ring-shaped necrotic lesions… dark brown centres surrounded by chlorotic halos\", and the judge picks the disease-focused answer.",
+  "src": "通用定義；§4.5",
+  "srcEn": "standard definition; §4.5",
+  "see": [
+   "target_spot",
+   "chlorotic_halo",
+   "fungicide_rotation",
+   "pinnate"
+  ]
+ },
+ "late_blight": {
+  "kind": "agri",
+  "zh": "晚疫病（late blight，Phytophthora infestans）",
+  "en": "Late blight (Phytophthora infestans)",
+  "dz": "馬鈴薯和番茄的病害，病原 Phytophthora infestans 屬卵菌，病斑呈水浸狀、擴展很快。論文把「典型的晚疫病病斑」當作標籤洩漏的例子，描述裡不能這樣寫。",
+  "de": "A disease of potato and tomato caused by the oomycete Phytophthora infestans, with fast-spreading water-soaked lesions. The paper uses \"lesion morphology typical of late blight\" as an example of label leakage that captions must avoid.",
+  "src": "通用定義；§3.2",
+  "srcEn": "standard definition; §3.2",
+  "see": [
+   "label_leakage"
+  ]
+ },
+ "bacterial_leaf_spot": {
+  "kind": "agri",
+  "zh": "細菌性葉斑病（bacterial leaf spot）",
+  "en": "Bacterial leaf spot",
+  "dz": "細菌引起的葉斑，病斑常受葉脈限制而呈角形，外圍有黃暈。表 4 的成功案例：描述寫「壞死斑、黃色暈圈」，知識問答得 9/10。論文說沿葉脈的角形病斑可區分細菌與真菌感染。",
+  "de": "Leaf spots caused by bacteria, often angular because veins limit them, with yellow halos. Table 4's success case: the caption \"necrotic lesions, yellow halos\" led to a correct diagnosis (9/10 QA). The paper says vein-bounded angular lesions separate bacterial from fungal infection.",
+  "src": "通用定義；§4.5；表 4",
+  "srcEn": "standard definition; §4.5; Table 4",
+  "val": "9/10",
+  "see": [
+   "necrotic_lesion",
+   "chlorotic_halo"
+  ]
+ },
+ "biotrophic": {
+  "kind": "agri",
+  "zh": "活體營養型病原（biotrophic pathogen）",
+  "en": "Biotrophic pathogen",
+  "dz": "必須從活的寄主細胞取得養分的病原，例如銹菌和白粉菌。論文把「分布符合活體營養型病原」列為會洩漏標籤的描述，因為它已指向某一類病原。",
+  "de": "A pathogen that feeds on living host cells, such as rust and powdery mildew fungi. The paper lists \"distribution consistent with a biotrophic pathogen\" as caption wording that leaks the label, since it already points to a pathogen class.",
+  "src": "通用定義；§3.2",
+  "srcEn": "standard definition; §3.2",
+  "see": [
+   "label_leakage",
+   "leaf_rust",
+   "powdery_mildew"
+  ]
+ },
+ "urediospore": {
+  "kind": "agri",
+  "zh": "夏孢子（urediospore）",
+  "en": "Urediospore",
+  "dz": "銹菌在孢子堆中大量產生的無性孢子，多為橘褐色，生長季內可反覆感染。論文以「葉背主脈附近的橘褐色夏孢子堆」為有鑑別力的描述，對照「可能是真菌損害」這類含糊說法。",
+  "de": "Asexual spores that rust fungi produce in large numbers in pustules, usually orange-brown, able to reinfect during the season. The paper contrasts \"orange-brown urediospore masses on the abaxial surface near major veins\" with vague text like \"possibly consistent with fungal damage\".",
+  "src": "通用定義；§4.2；§4.3",
+  "srcEn": "standard definition; §4.2; §4.3",
+  "see": [
+   "pustule",
+   "abaxial",
+   "leaf_rust"
+  ]
+ },
+ "pustule": {
+  "kind": "agri",
+  "zh": "孢子堆（pustule）",
+  "en": "Pustule",
+  "dz": "病原在寄主表皮下形成、突破表皮後露出的小突起，內含孢子，銹病最常見。圖 1 和圖 2 的描述都提到 1–2 mm 的橘褐色孢子堆。",
+  "de": "A small raised spot where a pathogen breaks through the host surface and exposes spores, typical of rusts. Captions in Figs. 1 and 2 mention orange-brown pustules of 1–2 mm.",
+  "src": "通用定義；圖 1；圖 2",
+  "srcEn": "standard definition; Fig. 1; Fig. 2",
+  "see": [
+   "urediospore",
+   "leaf_rust"
+  ]
+ },
+ "powdery_mildew": {
+  "kind": "agri",
+  "zh": "白粉病（powdery mildew）",
+  "en": "Powdery mildew",
+  "dz": "白粉菌引起的病害，葉面長出白色粉狀的菌絲和孢子。論文把白粉病的分布型態、銹病孢子堆顏色和病斑邊界形狀，列為描述中最有鑑別價值的內容。",
+  "de": "A fungal disease that covers leaves with white powdery growth. The paper lists powdery mildew distribution patterns, rust pustule colour and lesion boundary geometry as the most diagnostically useful caption content.",
+  "src": "通用定義；§4.3",
+  "srcEn": "standard definition; §4.3",
+  "see": [
+   "biotrophic",
+   "pustule"
+  ]
+ },
+ "chlorosis": {
+  "kind": "agri",
+  "zh": "黃化（chlorosis）",
+  "en": "Chlorosis",
+  "dz": "葉綠素減少使組織變黃。論文指出病害、缺素、蟲害和複合感染都可能出現黃化、壞死斑、萎凋，單看一張圖不一定分得開。",
+  "de": "Yellowing from loss of chlorophyll. The paper notes that diseases, nutrient deficiency, pest injury and co-infection can all show chlorosis, necrotic lesions or wilting, which a single image may not separate.",
+  "src": "通用定義；§4.8",
+  "srcEn": "standard definition; §4.8",
+  "see": [
+   "abiotic",
+   "chlorotic_halo"
+  ]
+ },
+ "chlorotic_halo": {
+  "kind": "agri",
+  "zh": "黃化暈圈（chlorotic halo）",
+  "en": "Chlorotic halo",
+  "dz": "病斑周圍一圈因葉綠素流失而變黃的組織。早疫病範例描述寫「中央深褐、外圍黃暈」；論文把暈圈形狀列為一般視覺編碼器不容易表達的病理用語。",
+  "de": "A ring of yellowed tissue around a lesion where chlorophyll is lost. The early-blight caption reads \"dark brown centres surrounded by chlorotic halos\". The paper lists halo geometry among pathology terms that general vision encoders do not readily express.",
+  "src": "通用定義；§3.2；§4.5",
+  "srcEn": "standard definition; §3.2; §4.5",
+  "see": [
+   "necrotic_lesion",
+   "chlorosis",
+   "early_blight"
+  ]
+ },
+ "necrotic_lesion": {
+  "kind": "agri",
+  "zh": "壞死斑（necrotic lesion）",
+  "en": "Necrotic lesion",
+  "dz": "細胞死亡後形成的褐色或黑色病斑。論文提到葉面大多已壞死時，描述能準確記下壞死範圍，但可區分病原的特徵已被破壞，無法判斷是哪種病原。",
+  "de": "A brown or black patch of dead tissue. The paper notes that when most of a leaf is necrotic, captions record the extent accurately, but the features that would separate pathogens are gone, so no pathogen can be attributed.",
+  "src": "通用定義；§4.3",
+  "srcEn": "standard definition; §4.3",
+  "see": [
+   "chlorotic_halo",
+   "target_spot"
+  ]
+ },
+ "target_spot": {
+  "kind": "agri",
+  "zh": "靶斑／同心輪紋（target spot, concentric rings）",
+  "en": "Target spot / concentric rings",
+  "dz": "病斑一圈圈向外擴大，形成像箭靶的同心環紋，是早疫病的典型外觀。論文範例描述寫「同心輪紋壞死斑（靶斑形態）」。",
+  "de": "A lesion that grows outward in rings, like a target; typical of early blight. The paper's example caption reads \"concentric ring-shaped necrotic lesions (target-spot morphology)\".",
+  "src": "通用定義；§4.5",
+  "srcEn": "standard definition; §4.5",
+  "see": [
+   "early_blight",
+   "necrotic_lesion"
+  ]
+ },
+ "parallel_venation": {
+  "kind": "agri",
+  "zh": "平行脈（parallel venation）",
+  "en": "Parallel venation",
+  "dz": "葉脈從基部到葉尖大致平行，是禾本科等單子葉植物的特徵。圖 1 描述寫「細長線形葉片、平行脈」；回答 2 據此判為小麥，並指出玉米葉較寬。",
+  "de": "Veins running roughly parallel from base to tip, typical of grasses and other monocots. Fig. 1's caption reads \"slender, linear blade with parallel venation\"; Answer 2 identifies wheat from it and notes that corn leaves are broader.",
+  "src": "通用定義；圖 1",
+  "srcEn": "standard definition; Fig. 1",
+  "see": [
+   "monocot",
+   "c4_grass"
+  ]
+ },
+ "monocot": {
+  "kind": "agri",
+  "zh": "單子葉植物／帶狀葉（monocot, strap-shaped leaf）",
+  "en": "Monocot / strap-shaped leaf",
+  "dz": "單子葉植物如小麥、水稻、玉米，葉片多為細長帶狀、平行脈。論文允許描述寫「帶狀葉、平行脈」這類結構特徵，但提示詞不要求寫出物種。",
+  "de": "Monocots such as wheat, rice and maize usually have long strap-shaped leaves with parallel veins. The paper allows captions like \"strap-shaped leaf with parallel venation\", but the prompt does not ask for species.",
+  "src": "通用定義；§3.2",
+  "srcEn": "standard definition; §3.2",
+  "see": [
+   "parallel_venation",
+   "broadleaf"
+  ]
+ },
+ "c4_grass": {
+  "kind": "agri",
+  "zh": "C4 型禾草（C4 grass）",
+  "en": "C4 grass",
+  "dz": "以 C4 途徑固定二氧化碳的禾本科植物，如玉米、高粱、甘蔗，適合高溫強光。論文把描述裡的「C4 grass」列為隱性暗示：它是推論出來的，不是直接觀察到的。",
+  "de": "A grass that fixes carbon by the C4 pathway, such as maize, sorghum or sugarcane, suited to heat and strong light. The paper lists \"C4 grass\" in a caption as an implicit cue: an inference rather than a direct observation.",
+  "src": "通用定義；§3.2",
+  "srcEn": "standard definition; §3.2",
+  "see": [
+   "implicit_cue",
+   "broadleaf"
+  ]
+ },
+ "broadleaf": {
+  "kind": "agri",
+  "zh": "闊葉作物（broadleaf crop）",
+  "en": "Broadleaf crop",
+  "dz": "葉片寬、多為網狀脈的作物，多屬雙子葉植物，如番茄、大豆、馬鈴薯。論文把「broadleaf crop」和「C4 grass」並列為第一版描述常見的粗略形態推論。",
+  "de": "A crop with broad, usually net-veined leaves, mostly dicots such as tomato, soybean or potato. The paper names \"broadleaf crop\" with \"C4 grass\" as coarse morphological inferences common in first-pass captions.",
+  "src": "通用定義；§3.2",
+  "srcEn": "standard definition; §3.2",
+  "see": [
+   "implicit_cue",
+   "c4_grass",
+   "monocot"
+  ]
+ },
+ "pinnate": {
+  "kind": "agri",
+  "zh": "羽狀複葉（compound pinnate leaf）",
+  "en": "Compound pinnate leaf",
+  "dz": "一片葉由多枚小葉沿葉軸兩側排列而成，像羽毛，番茄葉就是這種構造。早疫病範例描述開頭寫「羽狀複葉」，作物視角的回答據此描述番茄形態。",
+  "de": "A leaf made of several leaflets arranged along both sides of a central axis, like a feather; tomato leaves are built this way. The early-blight caption opens with \"compound pinnate leaf\", and the crop-focused answer describes tomato morphology.",
+  "src": "通用定義；§4.5",
+  "srcEn": "standard definition; §4.5",
+  "see": [
+   "early_blight"
+  ]
+ },
+ "abaxial": {
+  "kind": "agri",
+  "zh": "葉背（abaxial surface）",
+  "en": "Abaxial surface",
+  "dz": "葉片的下表面，即背向莖軸的一面，氣孔較多，許多病原在這裡產孢。論文的好描述範例是「橘褐色夏孢子堆集中在葉背主脈附近」。",
+  "de": "The lower surface of a leaf, facing away from the stem axis; it has more stomata and many pathogens sporulate there. The paper's model caption is \"orange-brown urediospore masses concentrated on the abaxial surface near major veins\".",
+  "src": "通用定義；§4.3",
+  "srcEn": "standard definition; §4.3",
+  "see": [
+   "urediospore"
+  ]
+ },
+ "coinfection": {
+  "kind": "agri",
+  "zh": "複合感染（co-infection）",
+  "en": "Co-infection",
+  "dz": "同一植株或葉片同時受兩種以上病原感染，症狀重疊。表 4 中約 12%；描述能寫出混合症狀，但回答階段只能給單一病原。專家和評審在這類題目的一致率為 82%。",
+  "de": "Two or more pathogens on the same plant or leaf, with overlapping symptoms. About 12% in Table 4. Captions describe the mixed symptoms, but the answer stage must name one pathogen. Expert–judge agreement on these cases was 82%.",
+  "src": "通用定義；§4.5；表 4",
+  "srcEn": "standard definition; §4.5; Table 4",
+  "val": "~12%",
+  "see": [
+   "error_analysis",
+   "early_stage"
+  ]
+ },
+ "early_stage": {
+  "kind": "agri",
+  "zh": "早期症狀（early-stage presentation）",
+  "en": "Early-stage presentation",
+  "dz": "感染剛開始、葉面大致完好，看得到的症狀很少。這是表 4 最大的錯誤類別（約 18%），專家和評審一致率 88%。論文建議此時輸出「證據不足」，不要硬給低信心標籤。",
+  "de": "Infection has just begun and the leaf is mostly intact, so few symptoms show. The largest error type in Table 4 (~18%); expert–judge agreement was 88%. The paper suggests an explicit uncertainty output here in place of a forced low-confidence label.",
+  "src": "§4.5；§4.8；表 4",
+  "srcEn": "§4.5; §4.8; Table 4",
+  "val": "~18%",
+  "see": [
+   "error_analysis",
+   "coinfection"
+  ]
+ },
+ "abiotic": {
+  "kind": "agri",
+  "zh": "非生物性障礙（abiotic disorder）",
+  "en": "Abiotic disorder",
+  "dz": "由病原以外的原因造成的傷害，例如缺素、日燒、除草劑藥害，外觀可能和病害很像。論文說描述只記錄看得到的外觀，分不開這些情況，評測集也很少收錄這類案例。",
+  "de": "Damage not caused by a pathogen, such as nutrient deficiency, sunscald or herbicide injury, which can look like disease. The paper says captions record only visible appearance and cannot separate these cases, and its benchmarks rarely include them.",
+  "src": "通用定義；§3.2；§4.8",
+  "srcEn": "standard definition; §3.2; §4.8",
+  "see": [
+   "chlorosis",
+   "coinfection"
+  ]
+ },
+ "ipm": {
+  "kind": "agri",
+  "zh": "綜合防治（integrated pest management, IPM）",
+  "en": "Integrated pest management (IPM)",
+  "dz": "結合抗病品種、栽培管理、生物防治和必要時用藥來控制病蟲害。知識題的第一個回答視角涵蓋「治療、預防與綜合防治，並寫明做法與時機」。",
+  "de": "Controlling pests and diseases by combining resistant varieties, cultural practices, biological control and pesticides when needed. For knowledge questions, the first answer viewpoint covers treatment, prevention and integrated control with methods and timing.",
+  "src": "通用定義；§3.3",
+  "srcEn": "standard definition; §3.3",
+  "see": [
+   "viewpoint",
+   "fungicide_rotation"
+  ]
+ },
+ "fungicide_rotation": {
+  "kind": "agri",
+  "zh": "殺菌劑輪用（fungicide rotation）",
+  "en": "Fungicide rotation",
+  "dz": "輪流使用不同作用機制的殺菌劑，延緩病原產生抗藥性。早疫病範例中，病害視角的回答判為 Alternaria solani，並提出殺菌劑輪用方案。",
+  "de": "Alternating fungicides with different modes of action to slow resistance in the pathogen. In the early-blight example, the disease-focused answer names Alternaria solani and proposes a fungicide rotation protocol.",
+  "src": "通用定義；§4.5",
+  "srcEn": "standard definition; §4.5",
+  "see": [
+   "early_blight",
+   "phi"
+  ]
+ },
+ "phi": {
+  "kind": "agri",
+  "zh": "安全採收期（pre-harvest interval）",
+  "en": "Pre-harvest interval",
+  "dz": "最後一次施藥到可以採收的最短天數，依藥劑和地區法規而定。論文提醒用藥建議沒有引用登記資料，施用量和安全採收期因地而異，使用前應對照當地法規。",
+  "de": "The minimum days between the last pesticide application and harvest, set per product and jurisdiction. The paper cautions that its treatment advice cites no registration source and that rates and intervals vary by region, so local rules should be checked first.",
+  "src": "通用定義；§4.8",
+  "srcEn": "standard definition; §4.8",
+  "see": [
+   "fungicide_rotation",
+   "reveal"
+  ]
+ },
+ "extension": {
+  "kind": "agri",
+  "zh": "農業推廣服務（cooperative extension service）",
+  "en": "Cooperative extension service",
+  "dz": "由大學和政府合作、提供農民技術諮詢的單位，美國由 USDA 授權。AgMMU 題目取自農民和推廣專家的對話；論文說只需 API 的設計讓推廣單位不必維護 GPU。",
+  "de": "University–government units that advise growers; in the US they are USDA-authorised. AgMMU questions come from grower–extension expert dialogues, and the paper says its API-only design spares extension services from running GPUs or model servers.",
+  "src": "通用定義；§1；§3.4；§4.1",
+  "srcEn": "standard definition; §1; §3.4; §4.1",
+  "see": [
+   "agmmu",
+   "training_free"
+  ]
+ },
+ "aetiology": {
+  "kind": "agri",
+  "zh": "病因學（aetiology）",
+  "en": "Aetiology",
+  "dz": "研究病害由什麼引起、怎麼發生。知識題的第二個回答視角涵蓋病因、病原生活史，以及影響傳播的環境條件。",
+  "de": "The study of what causes a disease and how it develops. For knowledge questions, the second answer viewpoint covers disease aetiology, the pathogen life cycle and the environmental conditions for spread.",
+  "src": "通用定義；§3.3",
+  "srcEn": "standard definition; §3.3",
+  "see": [
+   "viewpoint",
+   "ipm"
+  ]
+ },
+ "sym_I": {
+  "kind": "symbol",
+  "zh": "輸入圖像 I",
+  "en": "Input image I",
+  "tex": "I",
+  "dz": "一張作物葉片照片，是整個流程的輸入。描述模型和回答模型都看得到它，評審看不到。",
+  "de": "The input crop leaf photo. Both the caption model and the answering model see it; the judge does not.",
+  "src": "式 (1)(4)；演算法 1",
+  "srcEn": "Eq. (1)(4); Algorithm 1",
+  "see": [
+   "eq1",
+   "text_only"
+  ]
+ },
+ "sym_Q": {
+  "kind": "symbol",
+  "zh": "診斷問題 Q",
+  "en": "Diagnostic question Q",
+  "tex": "Q",
+  "dz": "使用者對這張圖提出的問題，例如「這是小麥葉還是玉米葉？」。描述階段不看 Q，Q 只出現在回答和評審階段。",
+  "de": "The user's question about the image, e.g. \"Is this a wheat leaf or a corn leaf?\". The caption stage never sees Q; it enters only at the answer and judge stages.",
+  "src": "式 (4)(7)；圖 1",
+  "srcEn": "Eq. (4)(7); Fig. 1",
+  "see": [
+   "eq4",
+   "eq7"
+  ]
+ },
+ "sym_C0": {
+  "kind": "symbol",
+  "zh": "第一版描述 C₀",
+  "en": "First caption C₀",
+  "tex": "C_0",
+  "dz": "VLM 看圖 I 和提示詞 P_few 後寫出的第一版描述，見式 (1)。它先由評審打分 s(C₀)，再決定要不要改寫。",
+  "de": "The first caption the VLM writes from image I and prompt P_few (Eq. 1). The judge scores it as s(C₀) to decide whether it is rewritten.",
+  "src": "§3.2，式 (1)",
+  "srcEn": "§3.2, Eq. (1)",
+  "see": [
+   "eq1",
+   "sym_sC"
+  ]
+ },
+ "sym_Cstar": {
+  "kind": "symbol",
+  "zh": "最終描述 C*",
+  "en": "Final caption C*",
+  "tex": "C^*",
+  "dz": "通過門檻的 C₀，或改寫一次後的版本，見式 (3)。兩個回答和評審都以 C* 為依據；同一張圖的 C* 可以重複使用。",
+  "de": "Either C₀ if it passed the gate, or the once-rewritten version (Eq. 3). Both answers and the judge work from C*, and the same C* can be reused for several questions on one image.",
+  "src": "§3.2，式 (3)",
+  "srcEn": "§3.2, Eq. (3)",
+  "see": [
+   "eq3",
+   "caption_reuse"
+  ]
+ },
+ "sym_sC": {
+  "kind": "symbol",
+  "zh": "描述品質分數 s(C)",
+  "en": "Caption quality score s(C)",
+  "tex": "s(C)",
+  "dz": "依式 (2) 由 k 個面向加權平均得到，滿分 10。圖 2 範例中第一版描述得 7 分，改寫版標示 9 分。",
+  "de": "The weighted mean over k dimensions from Eq. (2), out of 10. In Fig. 2 the first caption gets 7 and the rewritten one is shown with 9.",
+  "src": "§3.2，式 (2)；圖 2",
+  "srcEn": "§3.2, Eq. (2); Fig. 2",
+  "see": [
+   "eq2",
+   "sym_tau"
+  ]
+ },
+ "sym_k": {
+  "kind": "symbol",
+  "zh": "面向數 k",
+  "en": "Number of dimensions k",
+  "tex": "k",
+  "dz": "描述品質評分的面向數。論文列出準確、完整、具體、相關、清楚五項，所以 k = 5。",
+  "de": "The number of caption-quality dimensions. The paper lists accuracy, completeness, specificity, relevance and clarity, so k = 5.",
+  "src": "§3.2，式 (2)",
+  "srcEn": "§3.2, Eq. (2)",
+  "val": "5",
+  "see": [
+   "eq2",
+   "sym_di"
+  ]
+ },
+ "sym_wi": {
+  "kind": "symbol",
+  "zh": "權重 w_i",
+  "en": "Weight w_i",
+  "tex": "w_i",
+  "dz": "第 i 個面向的權重。論文正文沒有給數值；本頁的互動範例把每個 w_i 都設為 1。",
+  "de": "The weight of dimension i. The main text gives no values; this page's interactive example sets every w_i to 1.",
+  "src": "式 (2)；本頁假設",
+  "srcEn": "Eq. (2); assumed on this page",
+  "see": [
+   "eq2"
+  ]
+ },
+ "sym_di": {
+  "kind": "symbol",
+  "zh": "面向分數 d_i(C)",
+  "en": "Dimension score d_i(C)",
+  "tex": "d_i(C)",
+  "dz": "描述 C 在第 i 個面向的分數，例如準確度或完整度。五個 d_i 加權平均後就是 s(C)。",
+  "de": "The score of caption C on dimension i, such as accuracy or completeness. The weighted mean of the five d_i gives s(C).",
+  "src": "§3.2，式 (2)",
+  "srcEn": "§3.2, Eq. (2)",
+  "see": [
+   "eq2",
+   "sym_k"
+  ]
+ },
+ "sym_tau": {
+  "kind": "symbol",
+  "zh": "品質門檻 τ",
+  "en": "Quality threshold τ",
+  "tex": "\\tau",
+  "dz": "描述直接採用所需的最低分數，論文設為 8/10。提高到 8.5 會讓改寫比例和成本約加倍。",
+  "de": "The minimum score for accepting a caption as is, set to 8/10. Raising it to 8.5 roughly doubled the refinement rate and cost.",
+  "src": "§3.2，式 (3)；§4.1",
+  "srcEn": "§3.2, Eq. (3); §4.1",
+  "val": "8/10",
+  "see": [
+   "quality_gate",
+   "eq3"
+  ]
+ },
+ "sym_Rfb": {
+  "kind": "symbol",
+  "zh": "修改建議 𝓡(C₀)",
+  "en": "Feedback 𝓡(C₀)",
+  "tex": "\\mathcal R(C_0)",
+  "dz": "評審針對 C₀ 缺點寫的回饋，例如圖 2 的「補上量測尺寸、邊緣清楚或模糊、嚴重度指標」。VLM 依此改寫一次。",
+  "de": "The judge's feedback on what C₀ lacks, e.g. Fig. 2's \"add specific measurements, margin appearance (defined vs. diffuse), and severity indicators\". The VLM rewrites once from it.",
+  "src": "§3.2，式 (3)；圖 2；演算法 1",
+  "srcEn": "§3.2, Eq. (3); Fig. 2; Algorithm 1",
+  "see": [
+   "eq3",
+   "single_pass"
+  ]
+ },
+ "sym_Pfew": {
+  "kind": "symbol",
+  "zh": "描述提示詞 P_few",
+  "en": "Caption prompt P_few",
+  "tex": "P_{\\mathrm{few}}",
+  "dz": "寫描述用的少樣本提示詞。範例示範精確的形態觀察與嚴重度估計，從不出現作物名或病名，讓模型照著模仿。",
+  "de": "The few-shot prompt for captioning. Its examples show precise morphological observation and severity estimates and never name a crop or disease, so the model learns the style by imitation.",
+  "src": "§3.2，式 (1)",
+  "srcEn": "§3.2, Eq. (1)",
+  "see": [
+   "eq1",
+   "label_leakage"
+  ]
+ },
+ "sym_MVLM": {
+  "kind": "symbol",
+  "zh": "描述模型 𝓜_VLM",
+  "en": "Caption model 𝓜_VLM",
+  "tex": "\\mathcal M_{\\mathrm{VLM}}",
+  "dz": "寫描述和改寫描述的模型：GPT-5-mini 或 Qwen2.5-VL-72B-Instruct。",
+  "de": "The model that writes and rewrites captions: GPT-5-mini or Qwen2.5-VL-72B-Instruct.",
+  "src": "式 (1)(3)；§4.1",
+  "srcEn": "Eq. (1)(3); §4.1",
+  "see": [
+   "gpt5mini",
+   "qwen25vl72b"
+  ]
+ },
+ "sym_MVQA": {
+  "kind": "symbol",
+  "zh": "回答模型 𝓜_VQA",
+  "en": "Answering model 𝓜_VQA",
+  "tex": "\\mathcal M_{\\mathrm{VQA}}",
+  "dz": "產生兩個候選回答的模型：GPT-5-Nano 或 Qwen-VL-Chat。",
+  "de": "The model that produces the two candidate answers: GPT-5-Nano or Qwen-VL-Chat.",
+  "src": "式 (4)(5)；§4.1",
+  "srcEn": "Eq. (4)(5); §4.1",
+  "see": [
+   "gpt5nano",
+   "qwenvlchat"
+  ]
+ },
+ "sym_Vi": {
+  "kind": "symbol",
+  "zh": "視角 𝒱_i",
+  "en": "Viewpoint 𝒱_i",
+  "tex": "\\mathcal V_i",
+  "dz": "第 i 個回答視角。辨識題 𝒱₁ 是病害、𝒱₂ 是作物；知識題分別是防治方法和病因機制。",
+  "de": "Answer viewpoint i. For recognition questions 𝒱₁ is disease and 𝒱₂ is crop; for knowledge questions they are treatment and disease mechanism.",
+  "src": "§3.3，式 (4)",
+  "srcEn": "§3.3, Eq. (4)",
+  "see": [
+   "viewpoint",
+   "eq4"
+  ]
+ },
+ "sym_A1": {
+  "kind": "symbol",
+  "zh": "回答 A⁽¹⁾",
+  "en": "Answer A⁽¹⁾",
+  "tex": "A^{(1)}",
+  "dz": "第一個視角的回答：辨識題是病害視角，知識題是防治視角。評審提示中它固定排在第一位。",
+  "de": "The first-viewpoint answer: disease-focused for recognition, treatment-focused for knowledge questions. It is always listed first in the judge prompt.",
+  "src": "§3.3；演算法 1；§4.8",
+  "srcEn": "§3.3; Algorithm 1; §4.8",
+  "see": [
+   "sym_A2",
+   "position_bias"
+  ]
+ },
+ "sym_A2": {
+  "kind": "symbol",
+  "zh": "回答 A⁽²⁾",
+  "en": "Answer A⁽²⁾",
+  "tex": "A^{(2)}",
+  "dz": "第二個視角的回答：辨識題是作物視角，知識題是病因與病原生活史。評審提示中它固定排在第二位。",
+  "de": "The second-viewpoint answer: crop-focused for recognition, aetiology and pathogen life cycle for knowledge questions. It is always listed second in the judge prompt.",
+  "src": "§3.3；演算法 1；§4.8",
+  "srcEn": "§3.3; Algorithm 1; §4.8",
+  "see": [
+   "sym_A1",
+   "position_bias"
+  ]
+ },
+ "sym_Ai": {
+  "kind": "symbol",
+  "zh": "第 i 個回答 A⁽ⁱ⁾",
+  "en": "Answer A⁽ⁱ⁾",
+  "tex": "A^{(i)}",
+  "dz": "視角 i 的回答，i ∈ {1, 2}，由式 (4) 產生。",
+  "de": "The answer from viewpoint i, i ∈ {1, 2}, produced by Eq. (4).",
+  "src": "§3.3，式 (4)",
+  "srcEn": "§3.3, Eq. (4)",
+  "see": [
+   "eq4",
+   "sym_A1",
+   "sym_A2"
+  ]
+ },
+ "sym_Aset": {
+  "kind": "symbol",
+  "zh": "候選集合 𝓐",
+  "en": "Candidate set 𝓐",
+  "tex": "\\mathcal A",
+  "dz": "兩個候選回答的集合 {A⁽¹⁾, A⁽²⁾}，見式 (5)；式 (9) 從中選出分數最高的一個。",
+  "de": "The set of the two candidates {A⁽¹⁾, A⁽²⁾} (Eq. 5); Eq. (9) picks the higher-scoring one.",
+  "src": "式 (5)(9)",
+  "srcEn": "Eq. (5)(9)",
+  "see": [
+   "eq5",
+   "eq9"
+  ]
+ },
+ "sym_X": {
+  "kind": "symbol",
+  "zh": "輸入組合 X",
+  "en": "Input tuple X",
+  "tex": "X=(I,C^*,Q)",
+  "dz": "X = (I, C*, Q)，把圖像、最終描述和問題合成一個輸入，見式 (5)。",
+  "de": "X = (I, C*, Q): the image, final caption and question taken together (Eq. 5).",
+  "src": "§3.3，式 (5)",
+  "srcEn": "§3.3, Eq. (5)",
+  "see": [
+   "eq5"
+  ]
+ },
+ "sym_Ptask": {
+  "kind": "symbol",
+  "zh": "題型提示詞 P_task",
+  "en": "Task prompt P_task",
+  "tex": "P_{\\mathrm{task}}",
+  "dz": "回答階段用的提示詞，辨識題和知識題各一套，裡面放了少樣本範例 𝓔。",
+  "de": "The answer-stage prompt, one version for recognition and one for knowledge questions, holding the few-shot examples 𝓔.",
+  "src": "§3.3，式 (5)(6)",
+  "srcEn": "§3.3, Eq. (5)(6)",
+  "see": [
+   "eq5",
+   "sym_E"
+  ]
+ },
+ "sym_E": {
+  "kind": "symbol",
+  "zh": "範例集 𝓔",
+  "en": "Example set 𝓔",
+  "tex": "\\mathcal E=\\{(I_j,C_j,Q_j,A_j)\\}_{j=1}^{n}",
+  "dz": "放進 P_task 的 n 個示範例子，每個是 (I_j, C_j, Q_j, A_j)，取自固定的 5 例範例池。",
+  "de": "The n worked examples placed in P_task, each (I_j, C_j, Q_j, A_j), taken from the fixed pool of five.",
+  "src": "§3.3，式 (6)",
+  "srcEn": "§3.3, Eq. (6)",
+  "see": [
+   "exemplar_pool",
+   "eq6",
+   "sym_ex"
+  ]
+ },
+ "sym_n": {
+  "kind": "symbol",
+  "zh": "範例數 n",
+  "en": "Number of shots n",
+  "tex": "n",
+  "dz": "提示詞中的範例數。表 2、表 5 用 n = 3，實驗另有 0、1、5。本頁成本式中的 n 另指共用同一描述的題數；z 檢定中的 n 是測試圖數 3963。",
+  "de": "The number of examples in the prompt; Tables 2 and 5 use n = 3, with 0, 1 and 5 also tested. On this page n also means questions sharing one caption (cost formula) and test images, 3963 (z-test).",
+  "src": "§3.3，式 (6)；§4.4",
+  "srcEn": "§3.3, Eq. (6); §4.4",
+  "val": "3",
+  "see": [
+   "few_shot",
+   "fx_cost_query",
+   "fx_ztest"
+  ]
+ },
+ "sym_ex": {
+  "kind": "symbol",
+  "zh": "第 j 個範例 (I_j, C_j, Q_j, A_j)",
+  "en": "Example j (I_j, C_j, Q_j, A_j)",
+  "tex": "(I_j,C_j,Q_j,A_j)",
+  "dz": "第 j 個範例的圖像、描述、問題和回答。5 個範例都是人工挑選，避開作物名和病名。",
+  "de": "The image, caption, question and answer of example j. All five examples are hand-curated and avoid crop and disease names.",
+  "src": "§3.3，式 (6)",
+  "srcEn": "§3.3, Eq. (6)",
+  "see": [
+   "sym_E",
+   "exemplar_pool"
+  ]
+ },
+ "sym_Omega": {
+  "kind": "symbol",
+  "zh": "評分項目集合 Ω",
+  "en": "Criterion set Ω",
+  "tex": "\\Omega=\\{\\omega_1,\\dots,\\omega_m\\}",
+  "dz": "評審的評分項目 {ω₁, …, ω_m}。辨識題含病原、症狀、作物辨識的正確度；知識題再加處置具體性與可行性。長度不在其中。",
+  "de": "The judge's criteria {ω₁, …, ω_m}. Recognition questions weigh pathogen, symptom and crop identification accuracy; knowledge questions add treatment specificity and practical actionability. Length is not scored.",
+  "src": "§3.4，式 (7)",
+  "srcEn": "§3.4, Eq. (7)",
+  "see": [
+   "eq7",
+   "rubric"
+  ]
+ },
+ "sym_omega": {
+  "kind": "symbol",
+  "zh": "評分項目 ω",
+  "en": "Criterion ω",
+  "tex": "\\omega",
+  "dz": "Ω 中的一個評分項目，例如「病害正確」或「格式符合」。",
+  "de": "One criterion in Ω, such as disease accuracy or format adherence.",
+  "src": "§3.4，式 (7)",
+  "srcEn": "§3.4, Eq. (7)",
+  "see": [
+   "sym_Omega",
+   "sym_g"
+  ]
+ },
+ "sym_g": {
+  "kind": "symbol",
+  "zh": "項目得分 g_ω",
+  "en": "Criterion score g_ω",
+  "tex": "g_\\omega(A,C^*,Q)\\in[0,1]",
+  "dz": "回答在項目 ω 的得分，介於 0 到 1，只依據 C* 和 Q 計算，不看正確答案。",
+  "de": "An answer's score on criterion ω, between 0 and 1, computed from C* and Q only, without the ground-truth answer.",
+  "src": "§3.4，式 (7)",
+  "srcEn": "§3.4, Eq. (7)",
+  "see": [
+   "eq7",
+   "ref_free"
+  ]
+ },
+ "sym_score": {
+  "kind": "symbol",
+  "zh": "回答分數 Score(A)",
+  "en": "Answer score Score(A)",
+  "tex": "\\mathrm{Score}(A)",
+  "dz": "各項 g_ω 的平均，見式 (7)。論文以 0–5 呈現，例如早疫病範例的 4.8 和 4.2；CDDMBench 上選中回答平均 4.9、落選 3.6。",
+  "de": "The mean of the g_ω (Eq. 7). The paper reports it on 0–5, e.g. 4.8 and 4.2 in the early-blight example; on CDDMBench selected answers averaged 4.9 and rejected ones 3.6.",
+  "src": "§3.4，式 (7)；§4.2；§4.5",
+  "srcEn": "§3.4, Eq. (7); §4.2; §4.5",
+  "see": [
+   "eq7",
+   "sym_sstar",
+   "sym_sminus"
+  ]
+ },
+ "sym_Astar": {
+  "kind": "symbol",
+  "zh": "最終答案 A*",
+  "en": "Final answer A*",
+  "tex": "A^*",
+  "dz": "Score 較高的候選，見式 (9)。CDDMBench 病害分類中，評審選中的回答答對 73%，從兩個候選隨機挑一個則為 51%。",
+  "de": "The higher-scoring candidate (Eq. 9). On CDDMBench disease classification, judge-selected answers were correct 73% of the time, against 51% for a random pick from the same pair.",
+  "src": "§3.4，式 (9)；§4.5",
+  "srcEn": "§3.4, Eq. (9); §4.5",
+  "val": "73% vs 51%",
+  "see": [
+   "eq9",
+   "wilson_ci"
+  ]
+ },
+ "sym_sstar": {
+  "kind": "symbol",
+  "zh": "選中分數 s*",
+  "en": "Selected score s*",
+  "tex": "s^*",
+  "dz": "選中回答的分數。CDDMBench 上平均 4.9/5.0，IQR 約 0.5，集中在高分端。",
+  "de": "The score of the chosen answer. On CDDMBench it averaged 4.9/5.0 with an IQR of about 0.5, bunched near the top.",
+  "src": "§3.4，式 (8)；§4.2",
+  "srcEn": "§3.4, Eq. (8); §4.2",
+  "val": "4.9/5.0",
+  "see": [
+   "eq8",
+   "sym_sminus",
+   "iqr"
+  ]
+ },
+ "sym_sminus": {
+  "kind": "symbol",
+  "zh": "落選分數 s⁻",
+  "en": "Rejected score s⁻",
+  "tex": "s^-",
+  "dz": "落選回答的分數，CDDMBench 平均 3.6/5.0。論文說 1.3 分的差距只是評審選擇規則的重述，獨立證據要看答對率 73% 對 51% 和專家驗證。",
+  "de": "The score of the rejected answer, averaging 3.6/5.0 on CDDMBench. The paper says the 1.3-point gap only restates the judge's rule; independent evidence comes from 73% vs 51% correctness and the expert study.",
+  "src": "§3.4，式 (8)；§4.2",
+  "srcEn": "§3.4, Eq. (8); §4.2",
+  "val": "3.6/5.0",
+  "see": [
+   "eq8",
+   "sym_sstar",
+   "human_val"
+  ]
+ },
+ "sym_R": {
+  "kind": "symbol",
+  "zh": "選擇理由 R",
+  "en": "Rationale R",
+  "tex": "R",
+  "dz": "評審附上的簡短理由，說明為什麼選 A*。演算法 1 結束時回傳 A* 和 R。",
+  "de": "The judge's short reason for preferring A*. Algorithm 1 returns A* and R.",
+  "src": "§3.4，式 (8)；演算法 1",
+  "srcEn": "§3.4, Eq. (8); Algorithm 1",
+  "see": [
+   "rationale",
+   "eq8"
+  ]
+ },
+ "sym_kappa": {
+  "kind": "symbol",
+  "zh": "κ（kappa）",
+  "en": "κ (kappa)",
+  "tex": "\\kappa",
+  "dz": "Cohen's κ，扣掉碰巧一致後的一致程度。論文：評審與專家 0.90，交換順序前後 0.83。",
+  "de": "Cohen's κ, agreement after removing chance. In the paper: 0.90 between judge and experts, 0.83 between the two candidate orderings.",
+  "src": "§3.4，式 (10)；§4.5；§4.8",
+  "srcEn": "§3.4, Eq. (10); §4.5; §4.8",
+  "val": "0.90",
+  "see": [
+   "eq10",
+   "cohen_kappa"
+  ]
+ },
+ "sym_Po": {
+  "kind": "symbol",
+  "zh": "實際一致比例 P_o",
+  "en": "Observed agreement P_o",
+  "tex": "P_o",
+  "dz": "評審和專家實際選到同一個回答的比例。論文中專家多數意見與評審一致 96.0%，即 P_o = 0.96。",
+  "de": "The share of cases where judge and experts chose the same answer. The expert majority matched the judge in 96.0%, so P_o = 0.96.",
+  "src": "§3.4，式 (10)；§4.5",
+  "srcEn": "§3.4, Eq. (10); §4.5",
+  "val": "0.96",
+  "see": [
+   "eq10",
+   "sym_Pe"
+  ]
+ },
+ "sym_Pe": {
+  "kind": "symbol",
+  "zh": "碰巧一致比例 P_e",
+  "en": "Chance agreement P_e",
+  "tex": "P_e",
+  "dz": "兩者各自獨立選擇時，預期會碰巧一致的比例。論文沒有公布數值；本頁由 κ 和 P_o 反推約為 0.60。",
+  "de": "The agreement expected if both chose independently. The paper does not report it; this page back-calculates about 0.60 from κ and P_o.",
+  "src": "§3.4，式 (10)；本頁推導",
+  "srcEn": "§3.4, Eq. (10); derived on this page",
+  "val": "≈ 0.60",
+  "see": [
+   "fx_pe_back",
+   "fx_pe_def"
+  ]
+ },
+ "sym_Nmax": {
+  "kind": "symbol",
+  "zh": "改寫上限 N_max",
+  "en": "Refinement budget N_max",
+  "tex": "N_{\\max}",
+  "dz": "演算法 1 的改寫預算，論文設 N_max = 1：最多改寫一次，結果直接採用。",
+  "de": "The refinement budget in Algorithm 1, set to N_max = 1: at most one rewrite, accepted as is.",
+  "src": "演算法 1；§4.4",
+  "srcEn": "Algorithm 1; §4.4",
+  "val": "1",
+  "see": [
+   "refine_budget",
+   "single_pass"
+  ]
+ },
+ "sym_Ncall": {
+  "kind": "symbol",
+  "zh": "呼叫次數 N_call",
+  "en": "Call count N_call",
+  "tex": "N_{\\mathrm{call}}",
+  "dz": "本頁符號：一題需要的 API 呼叫次數，4 或 5，平均 4.8。",
+  "de": "This page's symbol for the API calls one question needs: 4 or 5, 4.8 on average.",
+  "src": "本頁推導；§3.4；表 1",
+  "srcEn": "derived on this page; §3.4; Table 1",
+  "val": "4.8",
+  "see": [
+   "fx_api_calls",
+   "api_call"
+  ]
+ },
+ "sym_ind": {
+  "kind": "symbol",
+  "zh": "指示函數 1[·]",
+  "en": "Indicator 1[·]",
+  "tex": "\\mathbf 1[\\cdot]",
+  "dz": "括號內條件成立時為 1，否則為 0。本頁用 1[s(C₀) < τ] 表示這題要不要多一次改寫呼叫。",
+  "de": "Equals 1 when the condition holds, else 0. This page uses 1[s(C₀) < τ] for whether a question needs the extra rewrite call.",
+  "src": "通用定義；本頁推導",
+  "srcEn": "standard definition; derived on this page",
+  "see": [
+   "fx_api_calls"
+  ]
+ },
+ "sym_Delta": {
+  "kind": "symbol",
+  "zh": "進步幅度 Δ",
+  "en": "Gain Δ",
+  "tex": "\\Delta",
+  "dz": "完整流程減零樣本基準的差。準確率以百分點計，知識問答以分數計。主打數字：病害分類 Δ = +22.7 個百分點、知識問答 +19.5 分。",
+  "de": "Full pipeline minus the zero-shot baseline, in percentage points for accuracy and points for QA. Headline values: +22.7 pp in disease classification and +19.5 QA points.",
+  "src": "本頁推導；表 2",
+  "srcEn": "derived on this page; Table 2",
+  "val": "+22.7 pp",
+  "see": [
+   "fx_delta",
+   "pp"
+  ]
+ },
+ "sym_acc_fb": {
+  "kind": "symbol",
+  "zh": "完整流程與基準準確率",
+  "en": "Acc_full and Acc_base",
+  "tex": "\\mathrm{Acc}_{\\mathrm{full}},\\ \\mathrm{Acc}_{\\mathrm{base}}",
+  "dz": "Acc_full 是加上描述、範例和評審的結果，Acc_base 是零樣本、無描述的結果，都取自表 2。",
+  "de": "Acc_full is the result with caption, examples and judge; Acc_base is zero-shot without a caption. Both come from Table 2.",
+  "src": "本頁推導；表 2",
+  "srcEn": "derived on this page; Table 2",
+  "see": [
+   "fx_delta"
+  ]
+ },
+ "sym_z": {
+  "kind": "symbol",
+  "zh": "檢定統計量 z",
+  "en": "Test statistic z",
+  "tex": "z",
+  "dz": "兩個比例相差幾個標準誤。|z| 越大越不像隨機誤差；論文的基準對完整流程比較，CDDMBench 都是 z ≥ 4.8。",
+  "de": "How many standard errors apart two proportions are; larger |z| means less likely to be chance. The paper's baseline-vs-full comparisons on CDDMBench all have z ≥ 4.8.",
+  "src": "通用定義；§4.4",
+  "srcEn": "standard definition; §4.4",
+  "see": [
+   "fx_ztest",
+   "z_test"
+  ]
+ },
+ "sym_p12": {
+  "kind": "symbol",
+  "zh": "比例 p₁、p₂",
+  "en": "Proportions p₁, p₂",
+  "tex": "p_1,\\ p_2",
+  "dz": "本頁有兩種用法：z 檢定中是前後兩個準確率；P_e 定義中是評審選回答 1、回答 2 的比例。",
+  "de": "Used two ways on this page: in the z-test, the accuracies before and after; in the P_e definition, the shares of pairs where the judge picks answer 1 or answer 2.",
+  "src": "通用定義；本頁推導",
+  "srcEn": "standard definition; derived on this page",
+  "see": [
+   "fx_ztest",
+   "fx_pe_def"
+  ]
+ },
+ "sym_q12": {
+  "kind": "symbol",
+  "zh": "比例 q₁、q₂",
+  "en": "Proportions q₁, q₂",
+  "tex": "q_1,\\ q_2",
+  "dz": "P_e 定義中，專家選回答 1、回答 2 的比例。論文沒有公布這些數字。",
+  "de": "In the P_e definition, the shares of pairs where the experts pick answer 1 or answer 2. The paper does not report them.",
+  "src": "通用定義；本頁推導",
+  "srcEn": "standard definition; derived on this page",
+  "see": [
+   "fx_pe_def"
+  ]
+ },
+ "sym_pbar": {
+  "kind": "symbol",
+  "zh": "合併比例 p̄",
+  "en": "Pooled proportion p̄",
+  "tex": "\\bar p",
+  "dz": "兩組樣本數相同時，p̄ = (p₁ + p₂)/2，用來估計 z 檢定的標準誤。",
+  "de": "With equal sample sizes, p̄ = (p₁ + p₂)/2, used to estimate the standard error in the z-test.",
+  "src": "通用定義",
+  "srcEn": "standard definition",
+  "see": [
+   "fx_ztest"
+  ]
+ },
+ "sym_nt": {
+  "kind": "symbol",
+  "zh": "第 t 類題數 n_t",
+  "en": "Questions in category t, n_t",
+  "tex": "n_t",
+  "dz": "AgMMU 各類題數：病害 139、蟲害 144、物種 145、管理 161、症狀 178，合計 767。",
+  "de": "AgMMU question counts: disease 139, insect/pest 144, species 145, management 161, symptoms 178; 767 in total.",
+  "src": "§4.6；表 5",
+  "srcEn": "§4.6; Table 5",
+  "see": [
+   "fx_agmmu_wavg",
+   "agmmu"
+  ]
+ },
+ "sym_acct": {
+  "kind": "symbol",
+  "zh": "第 t 類準確率 Acc_t",
+  "en": "Accuracy on category t, Acc_t",
+  "tex": "\\mathrm{Acc}_t",
+  "dz": "AgMMU 第 t 類題目的準確率，表 5 每格的數字。",
+  "de": "Accuracy on AgMMU category t: each cell of Table 5.",
+  "src": "§4.6；表 5",
+  "srcEn": "§4.6; Table 5",
+  "see": [
+   "fx_agmmu_wavg",
+   "fx_whole"
+  ]
+ },
+ "sym_ct": {
+  "kind": "symbol",
+  "zh": "答對題數 c_t",
+  "en": "Correct count c_t",
+  "tex": "c_t",
+  "dz": "第 t 類答對的題數，必須是整數。表 5 說明寫到可用「百分比 × 題數，四捨五入」還原。",
+  "de": "The number of correct answers in category t, necessarily a whole number. The Table 5 caption says it can be recovered as percentage × N, rounded.",
+  "src": "表 5；本頁推導",
+  "srcEn": "Table 5; derived on this page",
+  "see": [
+   "fx_whole"
+  ]
+ },
+ "sym_r": {
+  "kind": "symbol",
+  "zh": "改寫比例 r",
+  "en": "Rewrite rate r",
+  "tex": "r",
+  "dz": "第一版描述需要改寫的比例。論文在 CDDMBench 觀察到約 80%，所以表 1 的改寫列為 0.8 次。",
+  "de": "The share of first captions that get rewritten. The paper observed about 80% on CDDMBench, hence 0.8 calls in Table 1's refinement row.",
+  "src": "§4.1；表 1；本頁推導",
+  "srcEn": "§4.1; Table 1; derived on this page",
+  "val": "0.8",
+  "see": [
+   "fx_cost_query",
+   "single_pass"
+  ]
+ },
+ "sym_c": {
+  "kind": "symbol",
+  "zh": "單次價格 c_cap、c_ref、c_vqa、c_judge",
+  "en": "Per-call prices c_cap, c_ref, c_vqa, c_judge",
+  "tex": "c_{\\mathrm{cap}},\\ c_{\\mathrm{ref}},\\ c_{\\mathrm{vqa}},\\ c_{\\mathrm{judge}}",
+  "dz": "一次描述、改寫、回答、評審的價格。由表 1 換算（GPT 系列）：0.00053、0.00040（0.00032 ÷ 0.8）、0.000095（0.00019 ÷ 2）、0.00038 美元。",
+  "de": "Price of one caption, rewrite, answer and judgement. From Table 1 (GPT series): $0.00053, $0.00040 (0.00032 ÷ 0.8), $0.000095 (0.00019 ÷ 2) and $0.00038.",
+  "src": "表 1；本頁推導",
+  "srcEn": "Table 1; derived on this page",
+  "see": [
+   "fx_cost_query"
+  ]
+ },
+ "sym_t": {
+  "kind": "symbol",
+  "zh": "token 數 t_in、t_out",
+  "en": "Token counts t_in, t_out",
+  "tex": "t_{\\mathrm{in}},\\ t_{\\mathrm{out}}",
+  "dz": "一次呼叫的平均輸入、輸出 token 數，取自表 1，例如描述初稿 1150 和 120。",
+  "de": "Average input and output tokens per call, from Table 1; e.g. 1150 and 120 for the initial caption.",
+  "src": "表 1",
+  "srcEn": "Table 1",
+  "see": [
+   "token",
+   "fx_call_price"
+  ]
+ },
+ "sym_pi": {
+  "kind": "symbol",
+  "zh": "牌價 π_in、π_out",
+  "en": "List prices π_in, π_out",
+  "tex": "\\pi_{\\mathrm{in}},\\ \\pi_{\\mathrm{out}}",
+  "dz": "每百萬輸入、輸出 token 的美元價格，例如 GPT-5-mini 為 0.25 和 2.00。",
+  "de": "USD price per million input and output tokens; e.g. 0.25 and 2.00 for GPT-5-mini.",
+  "src": "§4.1",
+  "srcEn": "§4.1",
+  "see": [
+   "list_price",
+   "fx_call_price"
+  ]
+ },
+ "sym_fe": {
+  "kind": "symbol",
+  "zh": "錯誤比例 f_e",
+  "en": "Error share f_e",
+  "tex": "f_e",
+  "dz": "表 4 第 e 類錯誤的約略比例：早期症狀 18%、複合感染 12%、影像品質 8%、評審偏誤 5%。",
+  "de": "The approximate share of error type e in Table 4: early stage 18%, co-infection 12%, image quality 8%, judge bias 5%.",
+  "src": "表 4",
+  "srcEn": "Table 4",
+  "see": [
+   "fx_err_sum",
+   "error_analysis"
+  ]
+ },
+ "sym_wsum": {
+  "kind": "symbol",
+  "zh": "管理建議加權總分 W-Sum",
+  "en": "Management guidance W-Sum",
+  "tex": "\\text{W-Sum}",
+  "dz": "MIRAGE 的管理建議分數，介於 0 到 1。Agri-CPJ 最佳 0.79，開源描述組合 0.73，Qwen2.5-VL-72B 零樣本 0.69。",
+  "de": "MIRAGE's management-guidance score, between 0 and 1. Agri-CPJ's best is 0.79, the open-source caption setup 0.73, and Qwen2.5-VL-72B zero-shot 0.69.",
+  "src": "§4.7；表 6",
+  "srcEn": "§4.7; Table 6",
+  "val": "0.79",
+  "see": [
+   "fx_wsum",
+   "mirage"
+  ]
+ },
+ "eq1": {
+  "kind": "formula",
+  "zh": "式 (1)：第一版描述",
+  "en": "Eq. (1): first caption",
+  "tex": "C_0=\\mathcal M_{\\mathrm{VLM}}(I,P_{\\mathrm{few}})",
+  "dz": "描述模型看圖 I 和少樣本提示 P_few，寫出第一版描述 C₀。注意輸入裡沒有問題 Q：描述在看到問題之前就寫好。",
+  "de": "The caption model reads image I and few-shot prompt P_few and writes the first caption C₀. Note that the question Q is not an input: the caption is written before any question is seen.",
+  "src": "§3.2，式 (1)",
+  "srcEn": "§3.2, Eq. (1)",
+  "see": [
+   "sym_C0",
+   "sym_Pfew",
+   "caption"
+  ]
+ },
+ "eq2": {
+  "kind": "formula",
+  "zh": "式 (2)：描述品質分數",
+  "en": "Eq. (2): caption quality score",
+  "tex": "s(C)=\\frac{1}{k}\\sum_{i=1}^{k}w_i\\cdot d_i(C)",
+  "dz": "把 k 個面向的分數加權後平均，得到描述品質 s(C)。正文沒有給 w_i 的數值；若權重都是 1，就是五個面向的簡單平均。",
+  "de": "Weights the k dimension scores and averages them to get caption quality s(C). The main text gives no w_i values; with all weights 1 it is a plain mean of the five dimensions.",
+  "src": "§3.2，式 (2)",
+  "srcEn": "§3.2, Eq. (2)",
+  "see": [
+   "sym_sC",
+   "sym_wi",
+   "sym_di",
+   "sym_k"
+  ]
+ },
+ "eq3": {
+  "kind": "formula",
+  "zh": "式 (3)：採用或改寫",
+  "en": "Eq. (3): accept or rewrite",
+  "tex": "C^*=\\begin{cases}C_0,&\\text{if } s(C_0)\\ge\\tau\\\\ \\mathcal M_{\\mathrm{VLM}}(I,\\mathcal R(C_0)),&\\text{otherwise}\\end{cases}",
+  "dz": "分數達到 τ 就用 C₀，否則依回饋 𝓡(C₀) 改寫一次。注意改寫結果不再評分，即使仍低於 τ 也照樣採用。",
+  "de": "If the score reaches τ, C₀ is used; otherwise the VLM rewrites once from feedback 𝓡(C₀). Note that the rewrite is not scored again and is used even if it would still fall below τ.",
+  "src": "§3.2，式 (3)",
+  "srcEn": "§3.2, Eq. (3)",
+  "see": [
+   "sym_Cstar",
+   "sym_tau",
+   "sym_Rfb",
+   "single_pass"
+  ]
+ },
+ "eq4": {
+  "kind": "formula",
+  "zh": "式 (4)：每個視角一個回答",
+  "en": "Eq. (4): one answer per viewpoint",
+  "tex": "A^{(i)}=\\mathcal M_{\\mathrm{VQA}}(I,C^*,Q\\mid\\mathcal V_i),\\quad i\\in\\{1,2\\}",
+  "dz": "回答模型對同一題、從兩個視角各答一次。注意模型同時拿到原圖 I 和描述 C*。",
+  "de": "The answering model answers the same question once from each of two viewpoints. Note that it receives both the image I and the caption C*.",
+  "src": "§3.3，式 (4)",
+  "srcEn": "§3.3, Eq. (4)",
+  "see": [
+   "sym_Ai",
+   "sym_Vi",
+   "viewpoint"
+  ]
+ },
+ "eq5": {
+  "kind": "formula",
+  "zh": "式 (5)：候選集合",
+  "en": "Eq. (5): candidate set",
+  "tex": "\\mathcal A=\\{A^{(1)},A^{(2)}\\}=\\mathcal M_{\\mathrm{VQA}}(X,P_{\\mathrm{task}}),\\quad X=(I,C^*,Q)",
+  "dz": "把式 (4) 寫成集合：輸入 X 加上題型提示 P_task，得到兩個候選。注意候選固定只有兩個，對應預先定好的視角。",
+  "de": "Eq. (4) written as a set: input X plus task prompt P_task gives two candidates. Note that there are always exactly two, tied to predefined viewpoints instead of random sampling.",
+  "src": "§3.3，式 (5)",
+  "srcEn": "§3.3, Eq. (5)",
+  "see": [
+   "sym_Aset",
+   "sym_X",
+   "sym_Ptask"
+  ]
+ },
+ "eq6": {
+  "kind": "formula",
+  "zh": "式 (6)：少樣本提示",
+  "en": "Eq. (6): few-shot prompting",
+  "tex": "P(A\\mid I,C,Q,\\mathcal E)\\propto P(A\\mid I,C,Q)\\cdot\\prod_{j=1}^{n}P(A_j\\mid I_j,C_j,Q_j)",
+  "dz": "用機率寫出少樣本提示：回答的分布受 n 個範例影響，範例只放在提示詞裡。這 n 個範例取自固定的 5 例範例池，0、1、3、5 樣本是巢狀子集。",
+  "de": "Few-shot prompting in probability form: the answer distribution is shaped by n examples placed in the prompt. The n examples come from the fixed pool of five; the 0-, 1-, 3- and 5-shot sets are nested.",
+  "src": "§3.3，式 (6)",
+  "srcEn": "§3.3, Eq. (6)",
+  "see": [
+   "sym_E",
+   "sym_n",
+   "exemplar_pool"
+  ]
+ },
+ "eq7": {
+  "kind": "formula",
+  "zh": "式 (7)：回答的分數",
+  "en": "Eq. (7): answer score",
+  "tex": "\\mathrm{Score}(A)=\\frac{1}{|\\Omega|}\\sum_{\\omega\\in\\Omega}g_\\omega(A,C^*,Q)",
+  "dz": "回答分數是各評分項目得分的平均，每項 0–1。注意只依據描述 C* 和問題 Q，沒有正確答案，也沒有原圖。",
+  "de": "An answer's score is the mean of its criterion scores, each 0–1. Note that it depends only on caption C* and question Q: no ground-truth answer and no image.",
+  "src": "§3.4，式 (7)",
+  "srcEn": "§3.4, Eq. (7)",
+  "see": [
+   "sym_score",
+   "sym_Omega",
+   "sym_g",
+   "ref_free"
+  ]
+ },
+ "eq8": {
+  "kind": "formula",
+  "zh": "式 (8)：評審的輸出",
+  "en": "Eq. (8): the judge's output",
+  "tex": "\\mathrm{Judgement}(A^{(1)},A^{(2)})=\\langle A^*,s^*,s^-,R\\rangle",
+  "dz": "評審輸出四樣東西：選中的回答、兩者的分數和理由。注意落選回答的分數 s⁻ 也會保留，使用者看得到差距多大。",
+  "de": "The judge returns four things: the chosen answer, both scores and a rationale. Note that the rejected answer's score s⁻ is kept too, so the user can see the size of the gap.",
+  "src": "§3.4，式 (8)",
+  "srcEn": "§3.4, Eq. (8)",
+  "see": [
+   "sym_Astar",
+   "sym_sstar",
+   "sym_sminus",
+   "sym_R"
+  ]
+ },
+ "eq9": {
+  "kind": "formula",
+  "zh": "式 (9)：選最高分",
+  "en": "Eq. (9): pick the best",
+  "tex": "A^*=\\arg\\max_{A\\in\\mathcal A}\\mathrm{Score}(A)",
+  "dz": "取分數最高的候選作為最終答案。演算法 1 第 22 行就是這一步，第 24 行再產生理由 R。",
+  "de": "Takes the highest-scoring candidate as the final answer. This is line 22 of Algorithm 1; line 24 then generates the rationale R.",
+  "src": "§3.4，式 (9)；演算法 1",
+  "srcEn": "§3.4, Eq. (9); Algorithm 1",
+  "see": [
+   "sym_Astar",
+   "sym_Aset"
+  ]
+ },
+ "eq10": {
+  "kind": "formula",
+  "zh": "式 (10)：Cohen's κ",
+  "en": "Eq. (10): Cohen's kappa",
+  "tex": "\\kappa=\\frac{P_o-P_e}{1-P_e}",
+  "dz": "實際一致扣掉碰巧一致，再除以碰巧之外最多還能多一致的部分。論文 P_o = 0.96、κ = 0.90，作者說明這個數字只適用於這 396 組 CDDMBench 樣本。",
+  "de": "Observed agreement minus chance agreement, divided by the most agreement possible beyond chance. The paper has P_o = 0.96 and κ = 0.90, and states this figure is specific to that CDDMBench sample of 396.",
+  "src": "§3.4，式 (10)；§4.5",
+  "srcEn": "§3.4, Eq. (10); §4.5",
+  "val": "0.90",
+  "see": [
+   "sym_kappa",
+   "sym_Po",
+   "sym_Pe",
+   "cohen_kappa"
+  ]
+ },
+ "fx_vlm_direct": {
+  "kind": "formula",
+  "zh": "一般 VLM：一步到位",
+  "en": "Ordinary VLM: one step",
+  "tex": "A=\\mathcal M_{\\mathrm{VQA}}(I,Q)",
+  "dz": "一般做法：圖像和問題直接進模型，答案直接出來。圖 1 上半就是這樣把小麥葉答成玉米葉，中間沒有可以檢查的文字。",
+  "de": "The usual approach: image and question go in, an answer comes out. The top of Fig. 1 shows this calling a wheat leaf corn, with no text in between to check.",
+  "src": "本頁推導；圖 1",
+  "srcEn": "derived on this page; Fig. 1",
+  "see": [
+   "fx_cpj_chain",
+   "vlm"
+  ]
+ },
+ "fx_cpj_chain": {
+  "kind": "formula",
+  "zh": "Agri-CPJ：三個讀得懂的步驟",
+  "en": "Agri-CPJ: three readable steps",
+  "tex": "I\\to C^*\\to\\{A^{(1)},A^{(2)}\\}\\to(A^*,R)",
+  "dz": "圖像 → 描述 → 兩個回答 → 選中答案與理由。每個箭頭都留下一段文字，使用者可以逐段檢查。",
+  "de": "Image → caption → two answers → chosen answer and reason. Every arrow leaves a piece of text that the user can check.",
+  "src": "本頁推導；圖 1；圖 2",
+  "srcEn": "derived on this page; Fig. 1; Fig. 2",
+  "see": [
+   "fx_vlm_direct",
+   "inspectability",
+   "agricpj"
+  ]
+ },
+ "fx_algo1": {
+  "kind": "formula",
+  "zh": "整個流程（演算法 1）",
+  "en": "Whole pipeline (Algorithm 1)",
+  "tex": "\\begin{aligned}C_0&=\\mathcal M_{\\mathrm{VLM}}(I,P_{\\mathrm{few}})\\\\ C^*&=\\begin{cases}C_0&s(C_0)\\ge\\tau\\\\ \\mathcal M_{\\mathrm{VLM}}(I,\\mathcal R(C_0))&s(C_0)<\\tau\\end{cases}\\\\ A^{(1)}&=\\mathcal M_{\\mathrm{VQA}}(I,C^*,Q\\mid\\mathcal V_{\\mathrm{disease}})\\\\ A^{(2)}&=\\mathcal M_{\\mathrm{VQA}}(I,C^*,Q\\mid\\mathcal V_{\\mathrm{crop}})\\\\ A^*&=\\arg\\max_{A\\in\\{A^{(1)},A^{(2)}\\}}\\mathrm{Score}(A)\\\\ R&=\\mathrm{GenerateRationale}(A^{(1)},A^{(2)},A^*)\\end{aligned}",
+  "dz": "把演算法 1 寫成一串式子：寫描述、必要時改寫、兩個視角各答一次、取高分並產生理由。整個過程只有 API 呼叫，不更新權重。",
+  "de": "Algorithm 1 written as equations: write a caption, rewrite it if needed, answer from two viewpoints, keep the higher score and generate a reason. Everything is API calls; no weights change.",
+  "src": "§3.4；演算法 1；本頁推導",
+  "srcEn": "§3.4; Algorithm 1; derived on this page",
+  "see": [
+   "eq1",
+   "eq3",
+   "eq4",
+   "eq9",
+   "training_free"
+  ]
+ },
+ "fx_api_calls": {
+  "kind": "formula",
+  "zh": "每題 API 呼叫次數",
+  "en": "API calls per question",
+  "tex": "N_{\\mathrm{call}}=\\underbrace{1}_{C_0}+\\underbrace{\\mathbf 1[s(C_0)<\\tau]}_{\\text{rewrite}}+\\underbrace{2}_{A^{(1)},A^{(2)}}+\\underbrace{1}_{\\text{judge}}",
+  "dz": "描述 1 次、需要時改寫 1 次、兩個回答 2 次、評審 1 次，所以是 4 或 5 次。80% 需要改寫，平均 1 + 0.8 + 2 + 1 = 4.8。描述評分沒有另計呼叫，和論文的計數方式相同。",
+  "de": "One caption, one rewrite when needed, two answers and one judgement: 4 or 5 calls. With 80% rewritten the average is 1 + 0.8 + 2 + 1 = 4.8. Caption scoring is not counted as a separate call, following the paper's count.",
+  "src": "本頁推導；§3.4；表 1",
+  "srcEn": "derived on this page; §3.4; Table 1",
+  "val": "4 或 5；平均 4.8",
+  "see": [
+   "sym_Ncall",
+   "sym_ind",
+   "api_call"
+  ]
+ },
+ "fx_cost_query": {
+  "kind": "formula",
+  "zh": "每題成本",
+  "en": "Cost per question",
+  "tex": "\\mathrm{cost}=\\frac{c_{\\mathrm{cap}}+r\\cdot c_{\\mathrm{ref}}}{n}+2c_{\\mathrm{vqa}}+c_{\\mathrm{judge}}",
+  "dz": "本頁依表 1 拆出的每題成本：描述和改寫的費用由共用同一描述的 n 題分攤，再加兩次回答和一次評審。r = 0.8、n = 1 時，GPT 系列為 0.00142 美元，和表 1 相同。",
+  "de": "This page's breakdown of Table 1: caption and rewrite costs are shared by the n questions using one caption, plus two answers and one judgement. With r = 0.8 and n = 1 the GPT series gives $0.00142, matching Table 1.",
+  "src": "本頁推導；表 1；§3.1",
+  "srcEn": "derived on this page; Table 1; §3.1",
+  "val": "$0.00142",
+  "see": [
+   "sym_c",
+   "sym_r",
+   "sym_n",
+   "caption_reuse",
+   "cost_query"
+  ]
+ },
+ "fx_call_price": {
+  "kind": "formula",
+  "zh": "單次呼叫價格",
+  "en": "Price of one call",
+  "tex": "c=\\frac{t_{\\mathrm{in}}\\,\\pi_{\\mathrm{in}}+t_{\\mathrm{out}}\\,\\pi_{\\mathrm{out}}}{10^6}",
+  "dz": "單次價格等於 token 數乘每百萬 token 牌價。以 GPT-5-mini 寫描述為例：(1150 × 0.25 + 120 × 2.00) ÷ 10⁶ ≈ 0.00053 美元，和表 1 一致。",
+  "de": "One call's price is tokens times the per-million list price. For a GPT-5-mini caption: (1150 × 0.25 + 120 × 2.00) / 10⁶ ≈ $0.00053, matching Table 1.",
+  "src": "本頁推導；表 1；§4.1",
+  "srcEn": "derived on this page; Table 1; §4.1",
+  "val": "≈ $0.00053",
+  "see": [
+   "sym_t",
+   "sym_pi",
+   "token",
+   "list_price"
+  ]
+ },
+ "fx_pe_def": {
+  "kind": "formula",
+  "zh": "P_e 的標準定義",
+  "en": "Standard definition of P_e",
+  "tex": "P_e=p_1q_1+p_2q_2",
+  "dz": "兩個評分者各自獨立選擇時，剛好選到同一個回答的機率。p 是評審選回答 1、2 的比例，q 是專家的比例；論文沒有公布這些比例。",
+  "de": "The chance that two raters choosing independently pick the same answer. p are the judge's shares for answers 1 and 2, q the experts'; the paper does not report these shares.",
+  "src": "通用定義",
+  "srcEn": "standard definition",
+  "see": [
+   "sym_Pe",
+   "sym_p12",
+   "sym_q12",
+   "eq10"
+  ]
+ },
+ "fx_pe_back": {
+  "kind": "formula",
+  "zh": "由論文數字反推 P_e",
+  "en": "P_e back-calculated from the paper",
+  "tex": "P_e=\\frac{P_o-\\kappa}{1-\\kappa}=\\frac{0.96-0.90}{1-0.90}=0.60",
+  "dz": "把式 (10) 移項，用論文的 P_o = 0.96 和 κ = 0.90 反推碰巧一致的比例。兩個輸入都已四捨五入，所以 P_e 約落在 0.57–0.62。",
+  "de": "Rearranges Eq. (10) and plugs in the paper's P_o = 0.96 and κ = 0.90 to get chance agreement. Both inputs are rounded, so P_e lies roughly between 0.57 and 0.62.",
+  "src": "本頁推導；式 (10)；§4.5",
+  "srcEn": "derived on this page; Eq. (10); §4.5",
+  "val": "≈ 0.60",
+  "see": [
+   "eq10",
+   "sym_Pe",
+   "sym_Po"
+  ]
+ },
+ "fx_delta": {
+  "kind": "formula",
+  "zh": "總進步幅度",
+  "en": "Total gain",
+  "tex": "\\Delta=\\mathrm{Acc}_{\\mathrm{full}}-\\mathrm{Acc}_{\\mathrm{base}}",
+  "dz": "完整流程減掉零樣本、無描述的基準。論文主打的 +22.7 個百分點，是 GPT-5-Nano 搭配 GPT-5-mini 描述的病害分類：33.70% − 11.00%。",
+  "de": "Full pipeline minus the zero-shot, no-caption baseline. The headline +22.7 pp is GPT-5-Nano with GPT-5-mini captions on disease classification: 33.70% − 11.00%.",
+  "src": "本頁推導；表 2",
+  "srcEn": "derived on this page; Table 2",
+  "val": "+22.7 pp",
+  "see": [
+   "sym_Delta",
+   "sym_acc_fb",
+   "pp"
+  ]
+ },
+ "fx_ztest": {
+  "kind": "formula",
+  "zh": "雙比例 z 檢定",
+  "en": "Two-proportion z-test",
+  "tex": "z=\\frac{p_2-p_1}{\\sqrt{\\bar p(1-\\bar p)\\left(\\frac{1}{n}+\\frac{1}{n}\\right)}},\\quad \\bar p=\\frac{p_1+p_2}{2}",
+  "dz": "標準雙比例 z 檢定，本頁以表 2 數字代入，n = 3963。例如病害 11.00% → 33.70%，z 約 24。只適用於準確率，不適用於 GPT-4 評分的問答分數。",
+  "de": "The standard two-proportion z-test, filled in on this page with Table 2 numbers and n = 3963. Disease 11.00% → 33.70% gives z ≈ 24. It applies to accuracies, not to the GPT-4-graded QA score.",
+  "src": "通用定義；本頁推導；表 2",
+  "srcEn": "standard definition; derived on this page; Table 2",
+  "see": [
+   "z_test",
+   "sym_z",
+   "sym_pbar",
+   "sym_p12"
+  ]
+ },
+ "fx_agmmu_wavg": {
+  "kind": "formula",
+  "zh": "AgMMU 加權平均",
+  "en": "AgMMU weighted average",
+  "tex": "\\mathrm{Avg}=\\frac{\\sum_{t=1}^{5}n_t\\cdot\\mathrm{Acc}_t}{767}",
+  "dz": "五類準確率依題數 139、144、145、161、178 加權後除以 767。論文說 Average 欄依此計算，用四捨五入後的格子重算，差距在 0.4 個百分點內。",
+  "de": "The five category accuracies weighted by 139, 144, 145, 161 and 178 questions, divided by 767. The paper says the Average column is computed this way and that recomputing from rounded cells matches within 0.4 pp.",
+  "src": "本頁推導；§4.6；表 5",
+  "srcEn": "derived on this page; §4.6; Table 5",
+  "see": [
+   "weighted_avg",
+   "sym_nt",
+   "sym_acct"
+  ]
+ },
+ "fx_whole": {
+  "kind": "formula",
+  "zh": "整數檢查",
+  "en": "Whole-number check",
+  "tex": "c_t=n_t\\cdot\\mathrm{Acc}_t\\in\\mathbb Z",
+  "dz": "答對題數一定是整數，所以準確率乘題數應接近整數。表 5 的說明寫到可以這樣還原每格答對題數；本頁用它對照物種辨識（145 題）和管理建議（161 題）兩欄。",
+  "de": "Correct counts are whole numbers, so accuracy times N should be close to an integer. The Table 5 caption says counts can be recovered this way; this page applies it to the species (145) and management (161) columns.",
+  "src": "本頁推導；表 5",
+  "srcEn": "derived on this page; Table 5",
+  "see": [
+   "sym_ct",
+   "sym_nt",
+   "fx_agmmu_wavg"
+  ]
+ },
+ "fx_wsum": {
+  "kind": "formula",
+  "zh": "MIRAGE 管理建議分數",
+  "en": "MIRAGE management score",
+  "tex": "\\text{W-Sum}=\\frac{2\\cdot\\mathrm{Acc}+\\mathrm{Rel}+\\mathrm{Comp}+\\mathrm{Pars}}{20}\\in[0,1]",
+  "dz": "準確度權重加倍，再加相關、完整、精簡，除以 20，落在 0 到 1。Agri-CPJ 最佳 0.79，GPT-4.1 零樣本 0.82。",
+  "de": "Accuracy counted twice, plus relevance, completeness and parsimony, divided by 20 to give a value from 0 to 1. Agri-CPJ's best is 0.79; GPT-4.1 zero-shot is 0.82.",
+  "src": "§4.7；表 6",
+  "srcEn": "§4.7; Table 6",
+  "val": "0.79",
+  "see": [
+   "sym_wsum",
+   "mirage",
+   "gpt41"
+  ]
+ },
+ "fx_err_sum": {
+  "kind": "formula",
+  "zh": "四類錯誤合計",
+  "en": "Error types added up",
+  "tex": "\\sum_{e=1}^{4}f_e=18\\%+12\\%+8\\%+5\\%=43\\%",
+  "dz": "本頁把表 4 四類錯誤的約略比例相加，得到 43%。表 4 的比例以 150 筆抽樣預測為基礎，成功案例另外列出。",
+  "de": "This page adds the approximate shares of Table 4's four error types, giving 43%. Table 4's shares are based on 150 sampled predictions, with a success case listed separately.",
+  "src": "本頁推導；表 4",
+  "srcEn": "derived on this page; Table 4",
+  "val": "43%",
+  "see": [
+   "sym_fe",
+   "error_analysis"
+  ]
+ }
+}
