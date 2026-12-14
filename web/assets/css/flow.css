@@ -46,7 +46,7 @@ h1{font-size:72px;line-height:1.12;background:none;-webkit-background-clip:borde
 .sees .y{color:var(--green-ink);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
 .arr{color:var(--green)}
 .box,.card{background:var(--paper);border:1px solid var(--rule);border-radius:3px}
-.box.out,.card.pick{border-color:var(--green);box-shadow:inset 0 3px 0 var(--green)}
+.box.out,.card.pick{border-color:var(--green)}
 .box img{border-radius:0}
 .bk{color:var(--green-ink)}
 .warn{color:var(--ochre)}

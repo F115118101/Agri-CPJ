@@ -383,3 +383,47 @@ footer{border-top:1px solid var(--rule);padding-block:28px 48px;font-size:12.5px
 .cover::after,.endpage::after{display:none}
 .title-slide .pts{font-size:21px;margin:12px 0}
 .title-slide .big{font-size:29px}
+
+/* cover text over photos: keep small lines readable on the brightest photo */
+.cov-top{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.cov-top .tag{background:rgba(14,28,10,.45)}
+.cov-cap{color:rgba(255,255,255,.88);font-size:12.5px}
+.cov-auth{font-size:15px;color:rgba(255,255,255,.85)}
+.end-credit{font-size:11.5px}
+
+/* phones: content slides become normal page flow instead of a scaled 1024x768 picture
+   (cover and back cover stay scaled: they are designed as one picture) */
+@media(max-width:700px){
+  .slide:not(.cover):not(.endpage){aspect-ratio:auto;overflow:visible}
+  .slide:not(.cover):not(.endpage) .sin{position:relative;width:auto;height:auto;transform:none;padding:22px 16px 40px;font-size:16px}
+  .slide:not(.cover):not(.endpage) .sin .figure{zoom:1}
+  .s-head{gap:12px;margin-bottom:12px;padding-bottom:10px}
+  .s-head .sec-num{font-size:30px}
+  .slide h2{font-size:24px;line-height:1.3}
+  .take{font-size:16px}
+  .title-slide .sin{padding:26px 16px 40px}
+  .title-slide h1{font-size:46px}
+  .title-slide .big,.big{font-size:20px}
+  .pts,.title-slide .pts{font-size:16.5px;margin:12px 0}
+  .pts li{padding-left:22px}
+  .cfg{grid-template-columns:1fr 1fr}
+  .cfg a:nth-child(3){padding-left:0;border-left:0}
+  .cfg .v{font-size:28px}
+  .cards3,.cards2,.kpis{grid-template-columns:1fr}
+  .card,.kpi{padding:10px 0;font-size:16.5px}
+  .card+.card,.kpi+.kpi{border-left:0;border-top:1px solid var(--rule)}
+  .cards3 .card{min-height:0}
+  .kpi-v{font-size:44px}
+  .kpi-k{font-size:15px}
+  .why-top{grid-template-columns:1fr}
+  .why-top img{height:170px}
+  .sin .demo-side{grid-template-columns:1fr}
+  .sin .demo{grid-template-columns:1fr!important}
+  .sin .demo-side[style]{display:flex!important}
+  .bars.wide .barrow{grid-template-columns:104px 1fr 86px;font-size:11.5px}
+  .ctrl-lab{min-width:5.5em}
+  table{font-size:13px}
+  .hint{font-size:13.5px}
+  .ref{font-size:12.5px}
+  .slide::after{bottom:10px}
+}

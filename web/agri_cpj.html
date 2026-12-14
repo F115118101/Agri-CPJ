@@ -13,7 +13,7 @@
      data-link="k" links a widget part to formula terms \htmlData{link=k}{...}; data-fx="sec:i" activates formula i. -->
 <link rel="stylesheet" href="vendor/katex/katex.min.css?v=71eb1cd3">
 <link rel="stylesheet" href="assets/css/tokens.css?v=a0e0ba5e">
-<link rel="stylesheet" href="assets/css/report.css?v=4b59b4ba">
+<link rel="stylesheet" href="assets/css/report.css?v=6965f177">
 <link rel="preload" href="assets/fonts/cwtex-fangsong-subset.woff2" as="font" type="font/woff2" crossorigin>
 <script defer src="vendor/katex/katex.min.js?v=f5a2b1a7" onload="window.__katexReady&&window.__katexReady()"></script>
 </head>
@@ -108,7 +108,7 @@
 <section class="slide" id="why-b" data-sec="why" data-fxd="why:1"><div class="sin">
   <div class="s-head"><span class="sec-num">00</span><div><h2><span lang="en">Three failure modes, three fixes</span><span lang="zh">三個毛病，三個對策</span></h2><p class="take"><span lang="en">The caption + VQA + judge template already existed; the paper changes each stage to aim at a common error in crop diagnosis</span><span lang="zh">「描述＋問答＋評審」的三段式以前就有，這篇改的是每一段的細節，讓它對準作物診斷常犯的錯</span></p></div></div>
   <div class="cards3">
-    <div class="card"><p class="card-h con"><span lang="en">Saw it, never said it</span><span lang="zh">看到了，卻沒寫下來</span></p><p><span lang="en">The model does pick up lesions and veins, but gives an answer without writing them down first</span><span lang="zh">模型其實看到了病斑和葉脈，卻沒寫下來就直接給答案</span></p><p class="pro">→ <span lang="en">Write a caption first, with no crop or disease names</span><span lang="zh">先寫描述，不准寫作物名和病名</span></p></div>
+    <div class="card"><p class="card-h con"><span lang="en">Saw it, never said it</span><span lang="zh">看到了，卻沒寫下來</span></p><p><span lang="en">The model does pick up lesions and veins, but gives an answer without writing them down first</span><span lang="zh">模型其實看到了病斑和葉脈，卻沒寫下來就直接給答案</span></p><p class="pro">→ <span lang="en">Write a caption first, with no crop or disease names</span><span lang="zh">先寫描述，而且不寫作物名和病名</span></p></div>
     <div class="card"><p class="card-h con"><span lang="en">One answer, one angle</span><span lang="zh">一個回答只顧一面</span></p><p><span lang="en">A single answer covers the disease or the crop, rarely both</span><span lang="zh">只答一次，通常講了病害就漏了作物，或反過來</span></p><p class="pro">→ <span lang="en">Two answers from fixed viewpoints</span><span lang="zh">固定從兩個視角各答一次</span></p></div>
     <div class="card"><p class="card-h con"><span lang="en">Wrong, with nothing to point at</span><span lang="zh">錯了也找不到錯在哪</span></p><p><span lang="en">With only a label or a heat map, the user cannot say which part is wrong</span><span lang="zh">只有一個標籤或一張熱圖，使用者說不出是哪裡錯</span></p><p class="pro">→ <span lang="en">The judge scores with an agricultural rubric and writes down why</span><span lang="zh">評審照農業評分表打分，並寫下理由</span></p></div>
   </div>
@@ -119,7 +119,7 @@
 <section class="slide" id="pipe" data-sec="pipe" data-fxd="pipe:0"><div class="sin">
   <div class="s-head"><span class="sec-num">01</span><div><h2><span lang="en">Caption → two answers → judge</span><span lang="zh">描述 → 兩個回答 → 評審</span></h2><p class="take"><span lang="en">All API calls: no weights updated, no GPU needed</span><span lang="zh">全部都是 API 呼叫：不更新權重，也不需要 GPU</span></p></div></div>
   <div class="figure" style="--fz:1.3">
-    <div class="fig-head"><p class="fig-title"><span lang="en">Algorithm 1, step by step</span><span lang="zh">演算法 1，逐步走</span></p><span class="badge real">PAPER</span></div>
+    <div class="fig-head"><p class="fig-title"><span lang="en">Algorithm 1, step by step</span><span lang="zh">演算法 1，一步一步看</span></p><span class="badge real">PAPER</span></div>
     <div class="demo wide"><div class="demo-vis"><svg class="stage" id="pipe-svg" viewBox="0 0 640 262"></svg></div>
       <div class="demo-side">
         <div class="ctrls" style="grid-column:auto"><div class="ctrl-row"><span class="ctrl-lab"><span lang="en">first caption</span><span lang="zh">第一版描述</span></span><div class="seg" id="pipe-br"><button type="button" data-v="refine" data-fx="pipe:1">s &lt; τ</button><button type="button" data-v="pass" data-fx="pipe:1">s ≥ τ</button></div></div>
@@ -172,7 +172,7 @@
 <div class="fx-slot" data-sec="judge"></div>
 <section class="slide" id="judge" data-sec="judge" data-fxd="judge:0"><div class="sin">
   <div class="s-head"><span class="sec-num">04</span><div><h2><span lang="en">The judge scores both and keeps the higher</span><span lang="zh">評審替兩個回答打分，留下高的</span></h2><p class="take"><span lang="en">Length is not scored: picks driven by length fell from about 12% to 5%</span><span lang="zh">長度不計分：因為回答較長而選錯的比例，從約 12% 降到 5%</span></p></div></div>
-  <div class="figure" style="--fz:1.3">
+  <div class="figure" style="--fz:1.24">
     <div class="fig-head"><p class="fig-title"><span lang="en">Tomato leaf, early blight</span><span lang="zh">番茄葉，早疫病</span></p><span class="badge">TOY</span><p class="fig-note"><span lang="en">Totals 4.8 and 4.2 are the paper's; the per-criterion split and length scores are made up</span><span lang="zh">總分 4.8 與 4.2 是論文數字；各項分數與長度分數為虛構</span></p></div>
     <div class="demo wide"><div class="demo-vis"><div class="tablewrap"><table id="j-table"></table></div></div>
       <div class="demo-side"><div class="ctrls" style="grid-column:auto"><div class="ctrl-row" data-fx="judge:0"><span class="ctrl-lab"><span lang="en">score length?</span><span lang="zh">長度也計分？</span></span><div class="seg" id="j-len"><button type="button" data-v="0"><span lang="en">No (final)</span><span lang="zh">否（定案）</span></button><button type="button" data-v="1"><span lang="en">Yes (early)</span><span lang="zh">是（早期）</span></button></div></div></div><p class="note" id="j-note" style="grid-column:auto;margin:0"></p></div></div>
@@ -273,7 +273,7 @@
 </div></section>
 
 <section class="slide" id="mirage" data-sec="agmmu" data-fxd="agmmu:2"><div class="sin">
-  <div class="s-head"><span class="sec-num">07</span><div><h2><span lang="en">MIRAGE: a harder, broader test</span><span lang="zh">MIRAGE：更難、更廣的測試</span></h2><p class="take"><span lang="en">8,184 cases, 7,600+ biological entities, same pipeline</span><span lang="zh">8,184 筆、7,600 多種生物實體，流程完全不改</span></p></div></div>
+  <div class="s-head"><span class="sec-num">07</span><div><h2><span lang="en">MIRAGE: a harder, broader test</span><span lang="zh">MIRAGE：換一個更難、物種更多的評測</span></h2><p class="take"><span lang="en">8,184 cases, 7,600+ biological entities, same pipeline</span><span lang="zh">8,184 筆、7,600 多種生物實體，流程完全不改</span></p></div></div>
   <div class="figure" data-fx="agmmu:2">
     <div class="fig-head"><p class="fig-title"><span lang="en">Identification accuracy (Table 6)</span><span lang="zh">辨識準確率（表 6）</span></p><span class="badge real">PAPER</span></div>
     <div style="padding:14px"><div class="bars wide" id="mi-bars"></div><p class="note" style="margin:12px 0 0"><span lang="en">Green = Agri-CPJ, written as caption model + answering model. Blue = zero-shot baselines.</span><span lang="zh">綠色＝Agri-CPJ（描述模型＋回答模型）；藍色＝零樣本基準。</span></p></div>
@@ -313,7 +313,7 @@
     <li><span lang="en">Pesticide advice cites no source and may not be legal locally</span><span lang="zh">用藥建議沒有附來源，也不一定符合當地法規</span></li>
     <li><span lang="en">A readable rationale is not proof of how the judge decided</span><span lang="zh">理由讀得懂，不代表評審真的是這樣決定的</span></li>
     <li><span lang="en">Nutrient deficiency, pests and herbicide injury can look like disease</span><span lang="zh">缺素、蟲害、藥害可能看起來像病害</span></li>
-    <li><span lang="en">No controlled test on unseen crops, regions or cameras</span><span lang="zh">沒有在全新作物、地區、相機上做控制實驗</span></li>
+    <li><span lang="en">No controlled test on unseen crops, regions or cameras</span><span lang="zh">沒有在全新作物、地區、相機上做對照實驗</span></li>
     <li><span lang="en">Hosted models can change, so exact numbers may not reproduce</span><span lang="zh">線上模型會更新，數字不一定能重現</span></li>
   </ul>
   <p class="ref">W. Zhang et al., <i>Computers and Electronics in Agriculture</i> 254 (2026) 112404, <a href="https://doi.org/10.1016/j.compag.2026.112404">doi:10.1016/j.compag.2026.112404</a>. <span lang="en">Independent walkthrough; figures redrawn. Authors' code:</span><span lang="zh">本頁為獨立導讀，圖為重畫。作者程式碼：</span> <a href="https://github.com/CPJ-Agricultural/CPJ-Agricultural-Diagnosis">CPJ-Agricultural-Diagnosis</a></p>
@@ -373,7 +373,8 @@ const H = (k, x) => `\\htmlData{link=${k}}{${x}}`;
 const V = x => `\\htmlClass{lv}{${x}}`;
 const Tx = (en, zh) => `\\text{${T(en, zh)}}`;
 function renderTex(el, src, display = true){
-  if (window.katex) { try { katex.render(window.glTagTex ? window.glTagTex(src) : src, el, Object.assign({displayMode: display}, KOPT)); el.classList.remove('tex-fallback'); return; } catch (e) {} }
+  if (window.katex) { try { katex.render(window.glTagTex ? window.glTagTex(src) : src, el, Object.assign({displayMode: display}, KOPT)); el.classList.remove('tex-fallback');
+      el.querySelectorAll('[data-g]').forEach(e => { e.tabIndex = 0; e.setAttribute('role', 'button'); }); return; } catch (e) {} }
   el.textContent = src; el.classList.add('tex-fallback');
 }
 /* one colour per link key, in order of first appearance */
@@ -795,7 +796,7 @@ window.__katexReady = () => { $$('.tex, .sym-details').forEach(t => { delete t.d
 (function boot(){ let l = 'zh'; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('agricpj-lang') || 'zh'; } catch (e) {}
   buildPane(); setLang(l === 'en' ? 'en' : 'zh'); BOOTED = true; renderAll(); spy(true); if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } })();
 </script>
-<script src="assets/data/gloss.js?v=af8b4e88"></script>
+<script src="assets/data/gloss.js?v=074ddec8"></script>
 <script src="assets/data/alias.js?v=fb9469cd"></script>
 <script src="assets/js/ui.js?v=f26f3d9f"></script>
 </body>
