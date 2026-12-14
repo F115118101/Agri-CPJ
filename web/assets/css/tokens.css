@@ -1,41 +1,93 @@
-/* Agri-CPJ report: the only place that defines colour, type and spacing.
-   Palette: John Deere site (white, near-black ink, #367C2B green, #FFDE00 yellow, #F1F0F0 grey).
-   Background wash: the MLU-Explain body gradient (217deg corner + bottom band), in green instead of coral.
-   Display type: the Distill "Why Momentum Really Works" heading stack (Hoefler Text, Cochin, Georgia, weight 400),
-   with cwTeX Q Fangsong (subset, GPL-2.0, see fonts/LICENSE-cwTeX.txt) for Chinese. */
-@font-face{font-family:"cwTeX Q Fangsong";src:url(../fonts/cwtex-fangsong-subset.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Agri-CPJ: the only place that defines colour, type and spacing.
+   Layout: Apple product pages (apple.com/tw/iphone, /ipad-pro): full-width bands that alternate two
+   background shades, 28px rounded cards, a frosted sticky bar.
+   Accent colours: John Deere green #367C2B and yellow #FFDE00.
+   Display type: the Distill "Why Momentum Really Works" heading stack (Hoefler Text, Cochin, Georgia)
+   with Source Han Serif TC / Noto Serif TC SemiBold for Chinese (subset, SIL OFL 1.1, see fonts/OFL-NotoSerifTC.txt). */
+@font-face{font-family:"Agri Serif TC";src:url(../fonts/serif-tc-subset.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Plex Mono";src:url(../fonts/IBMPlexMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Plex Mono";src:url(../fonts/IBMPlexMono-SemiBold.woff2) format("woff2");font-weight:600 700;font-display:swap}
-:root{
-  --ground:#F2F2EF;            /* page, neutral grey (no yellow cast) */
-  --paper:#FFFFFF;             /* slides, cards */
-  --surface:#F1F0EE;           /* Deere light grey: controls, table heads */
-  --surface-2:#E8E7E3;
-  --ink:#1B1C1B;               /* Deere text */
-  --ink-2:#464744;
-  --muted:#6B6C68;             /* 5.3:1 on white */
-  --rule:#D9D8D3;
-  --rule-2:#ECEBE7;
-  --green:#367C2B;             /* Deere green, 5.0:1 on white */
+
+:root,:root[data-theme="light"]{
+  color-scheme:light;
+  --band-a:#FFFFFF;            /* Apple light bands */
+  --band-b:#F5F5F7;
+  --card-on-a:#F5F5F7;         /* a card sits on the other shade */
+  --card-on-b:#FFFFFF;
+  --paper:#FFFFFF;
+  --surface:#F5F5F7;
+  --surface-2:#E8E8ED;
+  --ink:#1D1D1F;               /* Apple text */
+  --ink-2:#424245;
+  --muted:#6E6E73;             /* 5.0:1 on white */
+  --rule:#D2D2D7;
+  --rule-2:#E8E8ED;
+  --green:#367C2B;             /* Deere green */
   --green-deep:#1F4A18;
-  --green-ink:#2D6A23;         /* green text on white, 6.3:1 */
-  --green-wash:#E7F0E3;
-  --green-mist:rgba(54,124,43,.07);
+  --green-ink:#2D6A23;
+  --green-wash:#E6F2E1;
   --yellow:#FFDE00;            /* Deere yellow: "now" and live values only */
   --yellow-wash:#FFF5B3;
-  --rust:#A3401B;              /* errors, wrong answers (text, 6.2:1) */
+  --lv-ink:#1D1D1F;
+  --rust:#A3401B;
   --rust-wash:#F8E7DF;
-  --blue:#2B5D8C;              /* baselines, other systems */
+  --blue:#2B5D8C;
   --blue-wash:#E3ECF5;
-  --ochre:#7A5A00;             /* TOY / assumed values */
-  --display:"Hoefler Text","HoeflerText-Regular",Cochin,Georgia,"cwTeX Q Fangsong","FangSong","STFangsong",serif;
-  --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
-  --mono:"Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
-  --r:3px; --pill:999px;
-  --bar-h:104px;
-  --wash:linear-gradient(217deg,rgba(84,150,58,.30),rgba(242,242,239,0) 36%),linear-gradient(0deg,rgba(84,150,58,.17),rgba(242,242,239,0) 12%);
-  --t-fast:140ms; --t-mid:220ms;
+  --ochre:#7A5A00;
+  --brown:#8A4B12;
+  --bar-base:#A9A8A2;
+  --st0:#BEBDB7; --st1:#93BC83; --st2:#4E8F40; --st3:#1F4A18;
+  --bar-bg:rgba(251,251,253,.8);
+  --pop-bg:#FFFFFF;
+  --shadow-card:0 2px 8px rgba(0,0,0,.04);
+  --shadow-float:0 20px 50px -20px rgba(0,0,0,.35);
+  --scrim:rgba(0,0,0,.18);
 }
-@media (prefers-reduced-motion:reduce){:root{--t-fast:0ms;--t-mid:0ms}}
-/* names used by the slide scripts */
-:root{--accent:var(--green);--good:var(--green-ink);--bad:var(--rust);--warm:var(--ochre);--accent-2:var(--blue)}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --band-a:#000000;            /* Apple dark bands */
+  --band-b:#161617;
+  --card-on-a:#1D1D1F;
+  --card-on-b:#000000;
+  --paper:#1D1D1F;
+  --surface:#2A2A2D;
+  --surface-2:#3A3A3E;
+  --ink:#F5F5F7;
+  --ink-2:#D2D2D7;
+  --muted:#A1A1A6;
+  --rule:#424245;
+  --rule-2:#2E2E31;
+  --green:#7CC26A;
+  --green-deep:#B6E3A6;
+  --green-ink:#8FD07C;
+  --green-wash:#1B2E17;
+  --yellow:#FFDE00;
+  --yellow-wash:#3A3410;
+  --lv-ink:#1D1D1F;
+  --rust:#F08A63;
+  --rust-wash:#3A2118;
+  --blue:#7FB2E5;
+  --blue-wash:#16263A;
+  --ochre:#E2B64A;
+  --brown:#E0A070;
+  --bar-base:#6E6E73;
+  --st0:#5A5A5F; --st1:#4E7F43; --st2:#7CC26A; --st3:#C7F0B5;
+  --bar-bg:rgba(22,22,23,.8);
+  --pop-bg:#1D1D1F;
+  --shadow-card:none;
+  --shadow-float:0 24px 60px -20px rgba(0,0,0,.8);
+  --scrim:rgba(0,0,0,.5);
+}
+:root{
+  --display:"Hoefler Text","HoeflerText-Regular",Cochin,Georgia,"Agri Serif TC","Noto Serif TC","Source Han Serif TC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro TC","SF Pro Text","Segoe UI","Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --mono:"Plex Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --r-card:28px; --r-tile:18px; --r-sm:10px; --pill:999px;
+  --bar-h:52px;
+  --t-fast:160ms; --t-mid:260ms; --t-reveal:800ms;
+  --ease:cubic-bezier(.25,.1,.25,1);
+  /* names used by the slide scripts */
+  --accent:var(--green);--good:var(--green-ink);--bad:var(--rust);--warm:var(--ochre);--accent-2:var(--blue);
+}
+:root[data-motion="reduce"]{--t-fast:0ms;--t-mid:0ms;--t-reveal:0ms}
+@media (prefers-reduced-motion:reduce){:root{--t-fast:0ms;--t-mid:0ms;--t-reveal:0ms}}

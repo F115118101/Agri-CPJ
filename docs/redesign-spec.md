@@ -52,3 +52,16 @@
 
 - 本 repo：`web/agri_cpj.html`（GitHub Pages）、`web/agri_cpj_flow.html` 同步換新視覺、README 橫幅。
 - 另一個 repo `Agri-CPJ-talk`：講稿 HTML、教授提問預測與回答 HTML（手機可讀）、EarCue 兩人分軌。
+
+## 3.0.0 改版（同日稍晚）
+
+使用者要求改成 Apple 產品頁風格，以下取代上面的視覺系統表：
+
+| 項目 | 決定 |
+|---|---|
+| 版面 | 長頁面，不再是 4:3 投影片；單元間以 `--band-a`／`--band-b` 兩種底色交替，不畫線 |
+| 卡片 | 28px 圓角，底色取另一種 band 色 |
+| 主題 | 淺色 `#FFFFFF`／`#F5F5F7`、深色 `#000000`／`#161617`；Deere 綠與黃保留為強調色 |
+| 中文標題 | 思源宋體（Noto Serif TC SemiBold 子集），Latin 仍為 Hoefler Text／Georgia |
+| 動態 | 進場淡入滑入、封面照片輪播、封底背景緩慢漂移；「減少動態」或系統設定時全部關閉 |
+| 設定 | 參考 figures-report-v2 的設定面板，放在頂欄一顆小按鈕 |

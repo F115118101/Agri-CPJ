@@ -2,10 +2,10 @@
 
 1. web/assets/data/gloss.json  ->  web/assets/data/gloss.js  (window.GL_DATA = ...), so the definition
    cards also work when the page is opened from disk (file:// blocks fetch, not <script src>).
-2. Subset the cwTeX Q Fangsong display face to the Chinese characters the pages can show
-   (both HTML pages, ui.js, alias.js and the glossary) -> web/assets/fonts/cwtex-fangsong-subset.woff2.
-   The full font (GPL-2.0, github.com/l10n-tw/cwtex-q-fonts-TTFs) is not kept in the repo;
-   pass its path with --font or set CWTEX_FONT.
+2. Subset the Source Han Serif / Noto Serif TC SemiBold display face (SIL OFL 1.1) to the Chinese characters
+   the pages can show (both HTML pages, ui.js, alias.js and the glossary) -> web/assets/fonts/serif-tc-subset.woff2.
+   The full font is not kept in the repo; pass its path with --font or set SERIF_TC_FONT
+   (on Windows it is usually %LOCALAPPDATA%/Microsoft/Windows/Fonts/NotoSerifTC-SemiBold.ttf).
 """
 import argparse, json, os, pathlib, re, sys
 
@@ -46,7 +46,7 @@ def build_font(font_path):
     sub = subset.Subsetter(opts)
     sub.populate(text=''.join(sorted(chars)))
     sub.subset(font)
-    out = WEB / 'assets' / 'fonts' / 'cwtex-fangsong-subset.woff2'
+    out = WEB / 'assets' / 'fonts' / 'serif-tc-subset.woff2'
     subset.save_font(font, str(out), opts)
     print(f'font: {len(chars)} characters -> {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)')
 
@@ -64,7 +64,7 @@ def stamp():
                 return m.group(0)
             h = hashlib.sha1(path.read_bytes()).hexdigest()[:8]
             return f'{m.group(1)}{m.group(2)}?v={h}"'
-        new = re.sub(r'((?:href|src)=")((?:assets|vendor)/[^"?]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"', sub, html)
+        new = re.sub(r'((?:href|src)=")((?:assets|vendor)/[^"?]+\.(?:css|js|woff2))(?:\?v=[0-9a-f]+)?"', sub, html)
         if new != html:
             page.write_text(new, encoding='utf8')
             print(f'stamped {page.name}')
@@ -72,7 +72,7 @@ def stamp():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--font', default=os.environ.get('CWTEX_FONT'))
+    ap.add_argument('--font', default=os.environ.get('SERIF_TC_FONT'))
     a = ap.parse_args()
     build_gloss()
     if a.font:

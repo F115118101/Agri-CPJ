@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#367C2B">
 <title>Agri-CPJ · 流程詳解</title>
 <!-- Slide version of 流程詳解.md: what goes in and out of every step.
      Prompts are verbatim from the authors' MIT-licensed repo (commit f9abd8f). -->
+<script>
+/* same saved theme as the main page */
+(function(){ var r = document.documentElement, p = {}; try { p = JSON.parse(localStorage.getItem('agricpj-prefs') || '{}'); } catch (e) {}
+  var t = new URLSearchParams(location.search).get('theme') || p.theme || 'system';
+  r.dataset.theme = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; })();
+</script>
 <style>
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#2F3A50 transparent}
 html{scroll-padding-top:var(--bar-h)}
@@ -140,14 +146,14 @@ pre{margin:0;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:a
   .pr>summary small{float:none;display:block}
 }
 </style>
-<link rel="stylesheet" href="assets/css/tokens.css?v=a0e0ba5e">
-<link rel="stylesheet" href="assets/css/flow.css?v=eb6f0766">
-<link rel="preload" href="assets/fonts/cwtex-fangsong-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css?v=5a30ae4a">
+<link rel="stylesheet" href="assets/css/flow.css?v=c489bcac">
+<link rel="preload" href="assets/fonts/serif-tc-subset.woff2?v=b47d3889" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <header class="bar" id="bar">
-<div class="bar-in"><a class="brand" href="agri_cpj.html#cover" title="回到論文導讀封面"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27C5 15 12 6 27 5c1 14-7 22-19 22" fill="#E7F0E3" stroke="#1B1C1B" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 27C11 20 16 15 23 10M12 20l-1-5M16 16l5 1M15 17l-1-6" fill="none" stroke="#1B1C1B" stroke-width="1.1" stroke-linecap="round"/><circle cx="19.5" cy="20" r="3.6" fill="#FFDE00"/><circle cx="19.5" cy="20" r="1.9" fill="#A3401B"/></svg><span class="brand-name">Agri-CPJ</span><span class="brand-sub">流程詳解</span></a><a class="btn" href="agri_cpj.html">回論文導讀</a></div>
-<nav class="toc" id="toc" aria-label="目錄"><a href="#top"><span>·</span>總覽</a><a href="#all"><span>0</span>全貌</a><a href="#vlm"><span>0</span>一般 VLM</a><a href="#s1"><span>1</span>描述</a><a href="#s2"><span>2</span>兩個回答</a><a href="#s3"><span>3</span>評審</a><a href="#json"><span>3</span>輸出格式</a><a href="#eval"><span>4</span>算對錯</a><a href="#diff"><span>5</span>和程式碼的不同</a><a href="#ver"><span>6</span>三個版本</a><a href="#sup"><span>7</span>補充資料</a><a href="#src"><span>·</span>出處</a></nav>
+<div class="bar-in"><a class="brand" href="agri_cpj.html#cover" title="回到論文導讀封面"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27C5 15 12 6 27 5c1 14-7 22-19 22" fill="#E7F0E3" stroke="#1B1C1B" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 27C11 20 16 15 23 10M12 20l-1-5M16 16l5 1M15 17l-1-6" fill="none" stroke="#1B1C1B" stroke-width="1.1" stroke-linecap="round"/><circle cx="19.5" cy="20" r="3.6" fill="#FFDE00"/><circle cx="19.5" cy="20" r="1.9" fill="#A3401B"/></svg><span class="brand-name">Agri-CPJ</span></a>
+<nav class="toc" id="toc" aria-label="目錄"><a href="#top"><span>·</span>總覽</a><a href="#all"><span>0</span>全貌</a><a href="#vlm"><span>0</span>一般 VLM</a><a href="#s1"><span>1</span>描述</a><a href="#s2"><span>2</span>兩個回答</a><a href="#s3"><span>3</span>評審</a><a href="#json"><span>3</span>輸出格式</a><a href="#eval"><span>4</span>算對錯</a><a href="#diff"><span>5</span>和程式碼的不同</a><a href="#ver"><span>6</span>三個版本</a><a href="#sup"><span>7</span>補充資料</a><a href="#src"><span>·</span>出處</a></nav><a class="btn" href="agri_cpj.html">回論文導讀</a></div>
 </header>
 <main class="deck" id="deck">
 <section class="slide title-slide" id="top" data-sec="top"><div class="sin">
@@ -606,6 +612,8 @@ SOFTWARE.</pre></div></details>
 </div></section>
 </main>
 <script>
+/* bands alternate by step */
+{ let last = null, band = 'b'; document.querySelectorAll('.slide').forEach(el => { if (el.dataset.sec !== last) { band = band === 'a' ? 'b' : 'a'; last = el.dataset.sec; } el.dataset.band = band; }); }
 const $$ = s => [...document.querySelectorAll(s)], bar = document.querySelector('#bar'), toc = document.querySelector('#toc'), deck = document.querySelector('#deck');
 const SLIDES = $$('.slide');
 SLIDES.forEach((s, i) => { s.dataset.n = `${i + 1} / ${SLIDES.length}`; });

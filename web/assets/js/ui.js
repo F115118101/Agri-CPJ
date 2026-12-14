@@ -5,8 +5,8 @@
 'use strict';
 const GL = window.GL_DATA || {};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const L = (en, zh) => (document.documentElement.dataset.lang === 'en' ? en : zh);
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L = (en, zh) => (document.documentElement.dataset.lang === 'zh' ? zh : en);
+const reduced = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ======================= symbols inside formulas ======================= */
 /* every symbol entry with a "tex" field, plus a few extra spellings used by the slide formulas */
@@ -61,7 +61,7 @@ const stack = [];               // open cards, index = depth
 function renderInline(el){ el.querySelectorAll('.pk-tex').forEach(t => { try { katex.render(t.dataset.tex, t, Object.assign({displayMode: t.classList.contains('d')}, KOPT)); } catch (e) { t.textContent = t.dataset.tex; } }); }
 function cardHTML(key){
   const g = GL[key]; if (!g) return '';
-  const en = document.documentElement.dataset.lang === 'en';
+  const en = document.documentElement.dataset.lang !== 'zh';
   const kind = KIND[g.kind] || KIND.term;
   const title = en ? (g.en || g.zh) : (g.zh || g.en), alt = en ? '' : (g.en && g.en !== g.zh ? g.en : '');
   const tex = g.tex && window.katex ? `<div class="pop-tex"><span class="pk-tex d" data-tex="${esc(g.tex)}"></span></div>` : '';
@@ -202,24 +202,90 @@ $('#pg-num').addEventListener('click', e => { e.stopPropagation(); toggleList();
 list.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); toggleList(false); goSlide(+a.dataset.i); });
 document.addEventListener('click', e => { if (!list.hidden && !e.target.closest('.pg-list, .pager')) toggleList(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { toggleList(false); $('#pg-num').focus(); } });
-document.addEventListener('agri:slide', e => { curIdx = e.detail; drawPager(curIdx); });
+document.addEventListener('agri:slide', e => { curIdx = e.detail; drawPager(curIdx); document.documentElement.dataset.at = SLIDES[curIdx] ? SLIDES[curIdx].dataset.sec : ''; });
 
-/* ======================= formula pane sync ======================= */
-const MODES = ['off', 'sec', 'slide'], MODE_T = {off: ['free', '不同步'], sec: ['by unit', '跟單元'], slide: ['by slide', '跟投影片']};
-const syncBtn = $('#sync-btn');
-function setSync(m, save){
-  if (!MODES.includes(m)) m = 'sec';
-  document.documentElement.dataset.sync = m;
-  if (syncBtn) { syncBtn.dataset.mode = m; $('#sync-zh').textContent = MODE_T[m][1]; $('#sync-en').textContent = MODE_T[m][0];
-    syncBtn.title = L('Formula column: free / by unit / by slide (key S)', '公式欄：不同步／跟單元／跟投影片（按 S 切換）'); }
-  if (save) { try { localStorage.setItem('agricpj-sync', m); } catch (e) {} }
-  if (m !== 'off' && window.reSpy) reSpy();
+/* ======================= settings (one small button, like figures-report-v2) ======================= */
+const root = document.documentElement;
+const PREFS = {
+  lang:   {keys: ['en', 'zh', 'both'], def: 'en', key: 'L', t: ['Language', '語言'], labels: [['English', 'English'], ['中文', '中文'], ['EN + 中', 'EN + 中']]},
+  theme:  {keys: ['system', 'light', 'dark'], def: 'system', key: 'T', t: ['Theme', '主題'], labels: [['System', '跟系統'], ['Light', '淺色'], ['Dark', '深色']]},
+  sync:   {keys: ['off', 'sec', 'slide'], def: 'sec', key: 'S', t: ['Formula column follows the page', '公式欄跟著頁面'], labels: [['Off', '不同步'], ['By unit', '跟單元'], ['By section', '跟段落']],
+           help: {off: ['The formula column never scrolls by itself.', '公式欄不會自己捲動。'], sec: ['The column jumps to the formulas of the unit you are reading.', '讀到哪個單元，公式欄就跳到那個單元的公式。'], slide: ['Also selects the formula that belongs to the section on screen.', '另外會選中目前這一段對應的那條公式。']}},
+  fx:     {keys: ['sym', 'val'], def: 'val', key: 'V', t: ['Formulas show', '公式顯示'], labels: [['Symbols', '符號'], ['Live values', '即時數值']],
+           help: {sym: ['Only the symbols; numbers are left out.', '只顯示符號，不代入數字。'], val: ['Numbers from the controls on the page are substituted into the formulas.', '頁面上的滑桿與選項會把數字代入公式。']}},
+  sym:    {keys: ['shut', 'open'], def: 'open', t: ['Symbol tables under formulas', '公式下方的符號表'], labels: [['Collapsed', '預設收合'], ['All open', '全部展開']],
+           help: {shut: ['Each table can still be opened on its own.', '每個符號表仍可單獨打開。'], open: ['Each table can still be closed on its own.', '每個符號表仍可單獨收起。']}},
+  side:   {keys: ['left', 'right'], def: 'left', t: ['Formula column on the', '公式欄放在'], labels: [['Left', '左邊'], ['Right', '右邊']]},
+  size:   {keys: ['read', 'present'], def: 'read', key: 'P', t: ['Text size', '字級'], labels: [['Reading', '閱讀'], ['Projector', '投影']]},
+  motion: {keys: ['full', 'reduce'], def: 'full', key: 'M', t: ['Motion', '動態效果'], labels: [['On', '開啟'], ['Reduced', '減少']]}
+};
+const store = (() => { try { return JSON.parse(localStorage.getItem('agricpj-prefs') || '{}'); } catch (e) { return {}; } })();
+const prefs = {};
+const sysDark = matchMedia('(prefers-color-scheme: dark)'), sysReduce = matchMedia('(prefers-reduced-motion: reduce)');
+function applyPref(name, v, save){
+  const P0 = PREFS[name]; if (!P0.keys.includes(v)) v = P0.def;
+  prefs[name] = v;
+  if (name === 'lang') { if (window.setLang) setLang(v); }
+  else if (name === 'theme') { const t = v === 'system' ? (sysDark.matches ? 'dark' : 'light') : v; if (root.dataset.theme !== t) { root.dataset.theme = t; root.style.colorScheme = t; window.redrawAll && redrawAll(); } }
+  else if (name === 'sync') { root.dataset.sync = v; if (v !== 'off' && window.reSpy) reSpy(); }
+  else if (name === 'fx') { if (root.dataset.fx !== v) { root.dataset.fx = v; window.redrawAll && redrawAll(); } }
+  else if (name === 'sym') { root.dataset.sym = v; $$('.sym-details').forEach(d => { d.open = v === 'open'; }); }
+  else if (name === 'side') { root.dataset.side = v; dispatchEvent(new Event('resize')); }
+  else if (name === 'size') root.dataset.size = v;
+  else if (name === 'motion') { root.dataset.motion = v === 'reduce' || sysReduce.matches ? 'reduce' : 'full'; if (root.dataset.motion === 'reduce') $$('.rv').forEach(e => e.classList.add('in')); }
+  if (save) { store[name] = v; try { localStorage.setItem('agricpj-prefs', JSON.stringify(store)); } catch (e) {} }
+  drawSettings();
 }
-syncBtn && syncBtn.addEventListener('click', () => setSync(MODES[(MODES.indexOf(document.documentElement.dataset.sync) + 1) % 3], true));
-document.addEventListener('keydown', e => {
-  if (e.altKey || e.ctrlKey || e.metaKey || /^(input|textarea|select)$/i.test(e.target.tagName)) return;
-  if (e.key === 's' || e.key === 'S') setSync(MODES[(MODES.indexOf(document.documentElement.dataset.sync) + 1) % 3], true);
+const cyclePref = name => { const k = PREFS[name].keys; applyPref(name, k[(k.indexOf(prefs[name]) + 1) % k.length], true); };
+const panel = document.createElement('div');
+panel.className = 'settings'; panel.id = 'settings'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Settings');
+document.body.append(panel);
+function drawSettings(){
+  if (panel.hidden || Object.keys(prefs).length < Object.keys(PREFS).length) return;
+  panel.innerHTML = Object.entries(PREFS).map(([name, P0]) => {
+    const help = P0.help ? `<p class="set-help">${L(...P0.help[prefs[name]])}</p>` : '';
+    const extra = name === 'side' ? `<p class="set-links"><button type="button" data-reset-split>${L('Reset the width', '寬度還原')}</button></p>` : '';
+    return `<div class="set-row"><p class="set-head"><span>${L(...P0.t)}</span>${P0.key ? `<kbd>${P0.key}</kbd>` : ''}</p>`
+      + `<div class="seg" role="radiogroup">${P0.keys.map((k, i) => `<button type="button" role="radio" data-pref="${name}" data-v="${k}" aria-pressed="${prefs[name] === k}" aria-checked="${prefs[name] === k}">${L(...P0.labels[i])}</button>`).join('')}</div>${help}${extra}</div>`; }).join('')
+    + `<p class="set-help">${L('Keys: ← → change section · Home / End go to the covers · Esc closes cards · ` toggles language', '按鍵：← → 換段落 · Home／End 到封面或封底 · Esc 關說明框 · ` 切換語言')}</p>`
+    + `<p class="set-links"><button type="button" data-reset-all>${L('Back to defaults', '恢復預設')}</button></p>`;
+}
+const setBtn = $('#set-btn');
+const openPanel = o => { panel.hidden = !o; if (o) panel.style.animation = 'none', void panel.offsetWidth, panel.style.animation = ''; setBtn && setBtn.setAttribute('aria-expanded', String(o)); if (o) { drawSettings(); const b = panel.querySelector('[aria-pressed="true"]'); b && b.focus({preventScroll: true}); } };
+setBtn && setBtn.addEventListener('click', e => { e.stopPropagation(); openPanel(panel.hidden); });
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-open-settings]')) { e.preventDefault(); e.stopPropagation(); openPanel(true); return; }
+  if (!panel.hidden && !e.target.closest('.settings, #set-btn')) openPanel(false);
 });
+panel.addEventListener('click', e => {
+  const b = e.target.closest('[data-pref]'); if (b) { applyPref(b.dataset.pref, b.dataset.v, true); panel.querySelector(`[data-pref="${b.dataset.pref}"][data-v="${b.dataset.v}"]`)?.focus(); return; }
+  if (e.target.closest('[data-reset-split]')) { window.resetSplit && resetSplit(); return; }
+  if (e.target.closest('[data-reset-all]')) { for (const k in store) delete store[k]; try { localStorage.removeItem('agricpj-prefs'); } catch (x) {} Object.keys(PREFS).forEach(n => applyPref(n, PREFS[n].def, false)); window.resetSplit && resetSplit(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !panel.hidden) { openPanel(false); setBtn && setBtn.focus(); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey || /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.key === '`') { applyPref('lang', prefs.lang === 'zh' ? 'en' : 'zh', true); return; }
+  const hit = Object.entries(PREFS).find(([, P0]) => P0.key && P0.key.toLowerCase() === e.key.toLowerCase());
+  if (hit) { e.preventDefault(); cyclePref(hit[0]); }
+});
+sysDark.addEventListener('change', () => prefs.theme === 'system' && applyPref('theme', 'system', false));
+sysReduce.addEventListener('change', () => applyPref('motion', prefs.motion, false));
+
+/* ======================= reveal on scroll ======================= */
+function setupReveal(){
+  const items = [];
+  $$('.deck .slide .sin, .endpage .sin').forEach(sin => {
+    sin.querySelectorAll(':scope > .s-head, :scope > .figure, :scope > .note, :scope > .hint, :scope > .ref, :scope > .big, :scope > h1, :scope > .eyebrow, :scope > .cfg > a, :scope > .cards3 > .card, :scope > .cards2 > .card, :scope > .kpis > .kpi, :scope > .pts > li, :scope > .end-t, :scope .end-team, :scope .end-qr, :scope .end-refs')
+      .forEach(el => items.push(el));
+  });
+  items.forEach(el => { el.classList.add('rv'); const sib = el.parentElement.matches('.cfg, .cards3, .cards2, .kpis, .pts') ? [...el.parentElement.children].indexOf(el) : 0; if (sib) el.classList.add('d' + Math.min(3, sib)); });
+  if (root.dataset.motion === 'reduce' || !('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), {rootMargin: '0px 0px -8% 0px', threshold: .08});
+  items.forEach(el => io.observe(el));
+  /* anything already above the fold or jumped past shows at once */
+  addEventListener('hashchange', () => items.forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }));
+}
 
 /* ======================= cover photo loop ======================= */
 const ph = $('#cov-ph'), cap = $('#cov-cap'), dots = $('#cov-dots');
@@ -229,7 +295,7 @@ if (ph) {
   const show = j => { k = (j + imgs.length) % imgs.length;
     imgs.forEach((im, i) => { if (i === k) { im.classList.remove('on'); void im.offsetWidth; im.classList.add('on'); } else im.classList.remove('on'); });
     [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k));
-    cap.innerHTML = L('Photo: ', '照片：') + (document.documentElement.dataset.lang === 'en' ? imgs[k].dataset.en : imgs[k].dataset.zh); };
+    cap.innerHTML = L('Photo: ', '照片：') + (document.documentElement.dataset.lang === 'zh' ? imgs[k].dataset.zh : imgs[k].dataset.en); };
   const tick = () => { clearTimeout(timer); if (visible && !reduced() && !document.hidden) timer = setTimeout(() => { show(k + 1); tick(); }, 6500); };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; tick(); }, {threshold: .25}).observe(ph);
   document.addEventListener('visibilitychange', tick);
@@ -238,9 +304,10 @@ if (ph) {
 }
 
 /* ======================= boot ======================= */
-let sm = 'sec'; try { sm = new URLSearchParams(location.search).get('sync') || localStorage.getItem('agricpj-sync') || 'sec'; } catch (e) {}
-setSync(sm, false);
+const urlp = new URLSearchParams(location.search);
+Object.keys(PREFS).forEach(n => applyPref(n, urlp.get(n) || store[n] || (n === 'lang' ? (store.lang || root.dataset.lang) : PREFS[n].def), false));
 markSlides();
-document.addEventListener('agri:lang', () => { drawPager(curIdx); if (!list.hidden) drawList(); setSync(document.documentElement.dataset.sync, false); });
-curIdx = Math.max(0, typeof curSlide === 'number' ? curSlide : 0); drawPager(curIdx);
+setupReveal();
+document.addEventListener('agri:lang', () => { drawPager(curIdx); if (!list.hidden) drawList(); drawSettings(); });
+curIdx = Math.max(0, typeof curSlide === 'number' ? curSlide : 0); drawPager(curIdx); root.dataset.at = SLIDES[curIdx] ? SLIDES[curIdx].dataset.sec : '';
 })();
