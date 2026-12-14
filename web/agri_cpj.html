@@ -161,7 +161,7 @@
 </div></section>
 
 <section class="slide" id="vqa-b" data-sec="vqa" data-fxd="vqa:2"><div class="sin">
-  <div class="s-head"><span class="sec-num">03</span><div><h2><span lang="en">Examples: a big gain for Qwen-VL-Chat, a small drop for GPT-5-Nano</span><span lang="zh">加範例：Qwen-VL-Chat 大幅進步，GPT-5-Nano 反而略退</span></h2><p class="take"><span lang="en">Three examples from a fixed pool of five</span><span lang="zh">從固定的 5 個範例中取 3 個</span></p></div></div>
+  <div class="s-head"><span class="sec-num">03</span><div><h2><span lang="en">Examples: a big gain for Qwen-VL-Chat, worse results for GPT-5-Nano</span><span lang="zh">加範例：Qwen-VL-Chat 大幅進步，GPT-5-Nano 反而退步</span></h2><p class="take"><span lang="en">Three examples from a fixed pool of five</span><span lang="zh">從固定的 5 個範例中取 3 個</span></p></div></div>
   <div class="figure" style="--fz:1.35">
     <div class="fig-head"><p class="fig-title"><span lang="en">Change after adding 3 examples (from Table 2)</span><span lang="zh">加入 3 個範例後的變化（由表 2 計算）</span></p><span class="badge real">PAPER</span></div>
     <div style="padding:12px 14px"><div class="tablewrap"><table id="few-table"></table></div></div>
@@ -200,7 +200,7 @@
 <section class="slide" id="trust" data-sec="trust" data-fxd="trust:0"><div class="sin">
   <div class="s-head"><span class="sec-num">05</span><div><h2><span lang="en">Judge vs experts: κ = 0.90</span><span lang="zh">評審和專家的一致性：κ = 0.90</span></h2><p class="take"><span lang="en">κ removes the agreement you would get by luck</span><span lang="zh">κ 會扣掉「碰巧一致」的部分</span></p></div></div>
   <div class="figure">
-    <div class="fig-head"><p class="fig-title"><span lang="en">5 PhD plant pathologists, 396 answer pairs</span><span lang="zh">5 位植物病理學博士，396 組回答</span></p><span class="badge">TOY</span><p class="fig-note"><span lang="en">Start values: P<sub>o</sub> = 0.96 is the paper's; P<sub>e</sub> = 0.60 is back-calculated from κ = 0.90</span><span lang="zh">起始值：P<sub>o</sub> = 0.96 是論文數字；P<sub>e</sub> = 0.60 由 κ = 0.90 反推</span></p></div>
+    <div class="fig-head"><p class="fig-title"><span lang="en">5 PhD plant pathologists, 396 answer pairs</span><span lang="zh">5 位植物病理學博士，396 組回答</span></p><span class="badge check">CHECK</span><p class="fig-note"><span lang="en">Start values: P<sub>o</sub> = 0.96 is the paper's; P<sub>e</sub> = 0.60 is back-calculated from κ = 0.90</span><span lang="zh">起始值：P<sub>o</sub> = 0.96 是論文數字；P<sub>e</sub> = 0.60 由 κ = 0.90 反推</span></p></div>
     <div class="demo wide"><div class="demo-vis"><svg class="stage" id="k-svg" viewBox="0 0 600 110"></svg></div>
       <div class="demo-side"><div class="ctrls">
         <div class="ctrl-row" data-fx="trust:0" data-link="po"><label class="ctrl-lab" for="k-po"><span lang="en">observed P<sub>o</sub></span><span lang="zh">實際一致 P<sub>o</sub></span></label><input type="range" id="k-po" min="0.5" max="1" step="0.01"><span class="kval" id="k-pov"></span></div>
@@ -284,7 +284,7 @@
 <section class="slide" id="cost" data-sec="cost" data-fxd="cost:0"><div class="sin">
   <div class="s-head"><span class="sec-num">08</span><div><h2><span lang="en">About $0.0014 per question (GPT setup)</span><span lang="zh">每題約 0.0014 美元（GPT 組合）</span></h2><p class="take"><span lang="en">One caption can serve many questions about the same photo</span><span lang="zh">同一張照片的描述可以重複用在多個問題</span></p></div></div>
   <div class="figure" style="--fz:1.2">
-    <div class="fig-head"><p class="fig-title"><span lang="en">Cost per question by stage</span><span lang="zh">每題成本，依階段</span></p><span class="badge">TOY</span><p class="fig-note"><span lang="en">At 80% and 1 question this equals Table 1 (Qwen shows $0.00054 from rounded rows; Table 1 says $0.00053). Other settings are extrapolated</span><span lang="zh">80%、1 題時等於表 1（Qwen 組合由四捨五入後的各列相加，顯示 0.00054，表 1 為 0.00053）；其他設定是推算</span></p></div>
+    <div class="fig-head"><p class="fig-title"><span lang="en">Cost per question by stage</span><span lang="zh">每題成本，依階段</span></p><span class="badge check">CHECK</span><p class="fig-note"><span lang="en">At 80% and 1 question this equals Table 1 (Qwen shows $0.00054 from rounded rows; Table 1 says $0.00053). Other settings are extrapolated</span><span lang="zh">80%、1 題時等於表 1（Qwen 組合由四捨五入後的各列相加，顯示 0.00054，表 1 為 0.00053）；其他設定是推算</span></p></div>
     <div class="demo wide"><div class="demo-vis"><div class="bars wide" id="co-bars"></div></div>
       <div class="demo-side"><div class="ctrls" data-fx="cost:0">
         <div class="ctrl-row"><span class="ctrl-lab"><span lang="en">models</span><span lang="zh">模型組合</span></span><div class="seg" id="co-m"><button type="button" data-v="gpt">GPT</button><button type="button" data-v="qwen">Qwen</button></div></div>
@@ -522,7 +522,7 @@ A^{(1)}&=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_{\mathrm{
 A^{(2)}&=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_{\mathrm{crop}})\\
 ${H('as', 'A^*')}&=\arg\max_{A\in\{A^{(1)},A^{(2)}\}}\mathrm{Score}(A)\\
 R&=\mathrm{GenerateRationale}(A^{(1)},A^{(2)},${H('as', 'A^*')})\end{aligned}`, role: ['s and Score are defined in units 02 and 04.', 's 與 Score 的定義在 02 和 04。']},
-  {g: 'fx_api_calls', name: ['API calls', 'API 呼叫次數'], tex: String.raw`N_{\mathrm{call}}=\underbrace{1}_{C_0}+\underbrace{\mathbf 1[s(C_0)<\tau]}_{\text{${T('rewrite', '改寫')}}}+\underbrace{2}_{A^{(1)},A^{(2)}}+\underbrace{1}_{\text{${T('judge', '評審')}}}=${V(ST.br === 'refine' ? 5 : 4)}`, role: ["With 80% rewritten, the average is 1 + 0.8 + 2 + 1 = 4.8. This is the paper's count. Algorithm 1 line 7 also asks an LLM judge for rewrite feedback; the 4.8 does not list that call separately.", '80% 需要改寫，平均 1 + 0.8 + 2 + 1 = 4.8 次，這是論文的算式。演算法 1 第 7 行另有 LLM 評審產生改寫建議，4.8 次沒有把它分開列。']}];
+  {g: 'fx_api_calls', name: ['API calls', 'API 呼叫次數'], tex: String.raw`N_{\mathrm{call}}=\underbrace{1}_{C_0}+\underbrace{\mathbf 1[s(C_0)<\tau]}_{\text{${T('rewrite', '改寫')}}}+\underbrace{2}_{A^{(1)},A^{(2)}}+\underbrace{1}_{\text{${T('judge', '評審')}}}=${V(ST.br === 'refine' ? 5 : 4)}`, role: ["With 80% rewritten, the average is 1 + 0.8 + 2 + 1 = 4.8, as counted in the paper.", '80% 需要改寫，平均 1 + 0.8 + 2 + 1 = 4.8 次，這是論文的算式。']}];
 function pipeView(){
   const ref = ST.br === 'refine', k = ST.step, G = '#367C2B';
   const order = ref ? ['c0', 'gate', 'ref', 'a', 'j', 'out'] : ['c0', 'gate', 'a', 'j', 'out'];
@@ -543,7 +543,7 @@ function pipeView(){
   s += tx(8, 249, T('API calls so far', '目前 API 呼叫'), {fs: 12, c: '#464744', sans: true}); for (let i = 0; i < (ref ? 5 : 4); i++) s += `<circle cx="${130 + i * 22}" cy="245" r="7" fill="${i < cnt ? '#FFDE00' : '#FFFFFF'}" stroke="#1B1C1B"/>`;
   $('#pipe-svg').innerHTML = s;
   const N = {c0: ['The caption model describes the leaf without naming crop or disease.', '描述模型寫下葉片外觀，不提作物名和病名。'], gate: ref ? ['Below 8. About 80% of first captions end up here.', '低於 8 分。約 80% 的第一版描述都走這條路。'] : ['8 or above: accept it directly.', '8 分以上：直接採用。'],
-    ref: ['Rewritten once with feedback and used as is; it is not checked against τ again.', '依建議改寫一次，直接採用，不再拿 τ 檢查。'], a: ['The small model sees image, caption and question, and answers twice.', '小模型同時看圖、描述和問題，回答兩次。'], j: ['A separate judge model (GPT-5-mini; Qwen2.5-VL-72B in the Qwen setup) scores both from text only: no image, no correct answer.', '另一個模型當評審（GPT-5-mini；Qwen 組合用 Qwen2.5-VL-72B），只讀文字，看不到原圖和正確答案。'], out: ['The higher score wins, with a written reason.', '分數高的勝出，並附上理由。']}[at];
+    ref: ['Rewritten once with feedback and used as is; it is not checked against τ again.', '依建議改寫一次，直接採用，不再拿 τ 檢查。'], a: ['The small model sees image, caption and question, and answers twice.', '小模型同時看圖、描述和問題，回答兩次。'], j: ['A separate judge model scores both from text only: no image, no correct answer. Table 1 lists it as GPT-5-mini / Qwen2.5-VL-72B; §4.1 names GPT-5-mini.', '另一個模型當評審，只讀文字，看不到原圖和正確答案。表 1 寫 GPT-5-mini／Qwen2.5-VL-72B，§4.1 寫 GPT-5-mini。'], out: ['The higher score wins, with a written reason.', '分數高的勝出，並附上理由。']}[at];
   $('#pipe-note').innerHTML = N ? T(N[0], N[1]) : T('Press “Next step”.', '按「下一步」開始。'); drawFx('pipe'); paintLinks($('#pipe'));
 }
 segBind('pipe-br', 'br', () => { ST.step = 0; pipeView(); });
@@ -646,7 +646,7 @@ FX.cddm = () => { const t = T2[ST.cm][ST.cc], i = ST.ct, qa = i === 2, a = t[0][
 function cddmView(){ const t = T2[ST.cm][ST.cc], i = ST.ct, d = i === 2 ? 1 : 2, sub = t => `<small class="bar-step">${t}</small>`,
     L = [T('Image only', '只看圖') + sub(T('no caption (zero-shot)', '沒有描述（零樣本）')), T('+ caption', '＋描述') + sub(T('text describing the symptoms', '症狀的文字說明')), T('+ 3 examples', '＋3 個範例') + sub(T('put in the prompt', '放進提示詞')), T('+ two answers, judge', '＋兩個回答與評審') + sub(T('the judge picks one', '由評審選一個'))];
   $('#cd-bars').innerHTML = t.map((r, j) => { const x = j ? r[i] - t[j - 1][i] : 0; return bar(L[j], r[i], r[i].toFixed(d) + (i === 2 ? '' : '%') + (j ? `<small class="${x < 0 ? 'con' : 'pro'}"> ${sgn(x, d)}</small>` : ''), j ? 'var(--green)' : '#A9A8A2', j === 0 ? 'base' : j === 3 ? 'full' : ''); }).join(''); 
-  $('#cd-note').textContent = i === 2 ? T('Scored by GPT-4, out of 100. Each bar keeps everything from the bar above.', '由 GPT-4 打分，滿分 100；每條都包含上一條的東西。') : T('Correct if the answer contains the right name. Each bar keeps everything from the bar above.', '回答有出現正確名稱就算對；每條都包含上一條的東西。');
+  $('#cd-note').textContent = (ST.cm === 'qwen' && ST.cc === 'mini' ? T('Table 2 has no zero-shot row for this block; the first bar uses the zero-shot row of the Qwen2.5-VL-72B block. ', '表 2 這一組沒有零樣本列，第一條沿用 Qwen2.5-VL-72B 那一組的零樣本結果。') : '') + (i === 2 ? T('Scored by GPT-4, out of 100. Each bar keeps everything from the bar above.', '由 GPT-4 打分，滿分 100；每條都包含上一條的東西。') : T('Correct if the answer contains the right name. Each bar keeps everything from the bar above.', '回答有出現正確名稱就算對；每條都包含上一條的東西。'));
   drawFx('cddm'); paintLinks($('#cddm')); }
 segBind('cd-m', 'cm', cddmView); segBind('cd-c', 'cc', cddmView); segBind('cd-t', 'ct', cddmView, true);
 const T3 = {gpt: [[47, 11, 65], [48.9, 30.2, 72.5], [51.2, 31.4, 75.5]], qwen: [[28.55, 5.8, 41.5], [28.6, 12, 45.5], [29.3, 12.1, 46.5]]};
@@ -705,7 +705,7 @@ function costView(){ const p = coParts(), tot = p.reduce((a, b) => a + b, 0), L 
 segBind('co-m', 'com', costView); $('#co-r').addEventListener('input', e => { ST.r = +e.target.value; costView(); }); $('#co-n').addEventListener('input', e => { ST.n = +e.target.value; costView(); });
 
 /* ============================ 09 limits ============================ */
-FX.limits = () => [{g: 'fx_err_sum', name: ['Error types add up to', '四類錯誤合計'], tex: String.raw`\sum_{e=1}^{4}f_e=18\%+12\%+8\%+5\%=43\%`, role: ['Shares of 150 sampled predictions per Table 4. Section 4.8 calls them shares of “sampled failures”, so the base is ambiguous.', '表 4 寫的是 150 筆抽樣預測中的比例；§4.8 卻說是「抽樣失敗案例」的比例，分母並不明確。']}];
+FX.limits = () => [{g: 'fx_err_sum', name: ['Error types add up to', '四類錯誤合計'], tex: String.raw`\sum_{e=1}^{4}f_e=18\%+12\%+8\%+5\%=43\%`, role: ['Table 4 gives them as shares of 150 sampled predictions; §4.8 describes them as shares of sampled failures.', '表 4 寫的是 150 筆抽樣預測中的比例；§4.8 的說法是抽樣失敗案例中的比例。']}];
 const limView = () => { $('#li-bars').innerHTML = [[['Early stage, unclear', '早期症狀不明'], 18], [['Co-infection', '複合感染'], 12], [['Poor image quality', '影像品質差'], 8], [['Judge likes long answers', '評審偏好長回答'], 5]].map(r => bar(T(...r[0]), r[1] * 5, r[1] + '%', 'var(--bad)')).join(''); drawFx('limits'); };
 
 /* ============================ language, toc, boot ============================ */
@@ -796,7 +796,7 @@ window.__katexReady = () => { $$('.tex, .sym-details').forEach(t => { delete t.d
 (function boot(){ let l = 'zh'; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('agricpj-lang') || 'zh'; } catch (e) {}
   buildPane(); setLang(l === 'en' ? 'en' : 'zh'); BOOTED = true; renderAll(); spy(true); if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } })();
 </script>
-<script src="assets/data/gloss.js?v=074ddec8"></script>
+<script src="assets/data/gloss.js?v=53826b99"></script>
 <script src="assets/data/alias.js?v=fb9469cd"></script>
 <script src="assets/js/ui.js?v=f26f3d9f"></script>
 </body>
