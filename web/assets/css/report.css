@@ -267,10 +267,11 @@ td.num{font-family:var(--mono);white-space:nowrap}
 .cov-en{font-family:var(--display);font-style:italic;font-size:17px;line-height:1.5;color:#424245;margin:18px 0 0;max-width:600px}
 .cov-auth{font-size:14px;color:#6E6E73;margin:8px 0 0}
 .cov-foot{position:absolute;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:clamp(22px,4vh,40px);display:flex;align-items:flex-end;gap:28px}
-.cov-team{flex:1}
-.cov-team .grp{font-family:var(--display);font-weight:600;font-size:24px;line-height:1.1;margin:0 0 8px;color:#1D1D1F}
-.cov-team .mem{display:flex;flex-wrap:wrap;gap:8px 30px;font-size:17px;margin:0;color:#1D1D1F}
-.cov-team .mem span b{font:400 14px var(--mono);letter-spacing:.03em;color:#6E6E73;margin-right:10px}
+.cov-team{flex:1;margin-bottom:clamp(28px,6vh,64px)}
+.cov-team .grp{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1;margin:0 0 10px;color:#1D1D1F}
+.cov-team .mem{display:flex;flex-wrap:wrap;gap:8px 32px;font-size:19.5px;margin:0;color:#1D1D1F}
+.cov-team .mem span{white-space:nowrap}
+.cov-team .mem span b{font:400 15.5px var(--mono);letter-spacing:.03em;color:#6E6E73;margin-right:10px}
 .cov-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:340px;text-align:right}
 .cov-cap{font-size:11.5px;color:#424245;margin:0;min-height:1.4em;background:rgba(236,241,244,.75);padding:3px 10px;border-radius:var(--pill)}
 .cov-dots{display:flex;gap:6px}
