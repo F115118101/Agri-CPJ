@@ -42,9 +42,8 @@
   --shadow-card:0 2px 8px rgba(0,0,0,.04);
   --shadow-float:0 20px 50px -20px rgba(0,0,0,.35);
   --scrim:rgba(0,0,0,.18);
-  /* MLU-Explain style washes in green: band A glows from the top-right corner, band B from the left and the bottom */
-  --wash-a:radial-gradient(55% 70% at 100% 0%,rgba(84,150,58,.13),rgba(84,150,58,0) 70%),radial-gradient(40% 55% at 0% 100%,rgba(201,194,58,.09),rgba(201,194,58,0) 70%);
-  --wash-b:linear-gradient(217deg,rgba(84,150,58,.16),rgba(84,150,58,0) 38%),linear-gradient(0deg,rgba(84,150,58,.10),rgba(84,150,58,0) 26%);
+  /* MLU-Explain body gradient (217deg corner + bottom band), in green, fixed to the viewport so it runs on unbroken across sections */
+  --wash:linear-gradient(217deg,rgba(84,150,58,.30),rgba(84,150,58,0) 35.71%),linear-gradient(0deg,rgba(84,150,58,.20),rgba(84,150,58,0) 10.71%);
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -80,8 +79,7 @@
   --shadow-card:none;
   --shadow-float:0 24px 60px -20px rgba(0,0,0,.8);
   --scrim:rgba(0,0,0,.5);
-  --wash-a:radial-gradient(55% 70% at 100% 0%,rgba(76,160,58,.24),rgba(76,160,58,0) 70%),radial-gradient(40% 55% at 0% 100%,rgba(170,180,40,.13),rgba(170,180,40,0) 70%);
-  --wash-b:linear-gradient(217deg,rgba(90,175,70,.22),rgba(90,175,70,0) 40%),linear-gradient(0deg,rgba(60,140,50,.16),rgba(60,140,50,0) 28%);
+  --wash:linear-gradient(217deg,rgba(76,160,58,.34),rgba(76,160,58,0) 35.71%),linear-gradient(0deg,rgba(76,160,58,.24),rgba(76,160,58,0) 10.71%);
 }
 :root{
   --display:"Hoefler Text","HoeflerText-Regular",Cochin,Georgia,"Agri Serif TC","Noto Serif TC","Source Han Serif TC",serif;

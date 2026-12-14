@@ -284,7 +284,10 @@ function setupReveal(){
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), {rootMargin: '0px 0px -8% 0px', threshold: .08});
   items.forEach(el => io.observe(el));
   /* anything already above the fold or jumped past shows at once */
-  addEventListener('hashchange', () => items.forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }));
+  /* backup for fast jumps (keys, page list, anchors): whatever is on or above the screen when scrolling settles is shown */
+  let t = 0; const sweep = () => { const lim = innerHeight * .95; items.forEach(el => { if (!el.classList.contains('in') && el.getBoundingClientRect().top < lim) { el.classList.add('in'); io.unobserve(el); } }); };
+  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(sweep, 140); }, {passive: true});
+  addEventListener('hashchange', sweep); setTimeout(sweep, 400);
 }
 
 /* ======================= cover photo loop ======================= */

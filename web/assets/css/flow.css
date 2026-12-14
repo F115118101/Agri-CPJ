@@ -1,13 +1,13 @@
 /* 流程詳解: same look as the main walkthrough (Apple-style long page, light and dark).
    Loaded after the page's own <style>, so it only overrides. Bands alternate by step (data-band, set by a small script). */
 :root{--sunk:var(--surface);--accent-soft:var(--green-wash);--warm-soft:var(--yellow-wash);--bar-h:52px}
-html{background:var(--band-a)}
-body{background:var(--band-a);color:var(--ink);font-family:var(--sans);font-size:17px}
+html{background:var(--band-a);overflow-x:clip}
+body{background:transparent;color:var(--ink);font-family:var(--sans);font-size:17px}
 a{color:var(--green-ink)}
 code{background:var(--surface);border-radius:6px}
 mark{background:var(--yellow);color:#1D1D1F;border-radius:4px}
 .bar{background:var(--bar-bg);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--rule) 60%,transparent)}
-.bar-in{height:var(--bar-h);padding-top:0;padding-bottom:0;display:flex;align-items:center;gap:14px;max-width:1400px}
+.bar-in{height:52px;padding-top:0;padding-bottom:0;display:flex;align-items:center;gap:14px;max-width:1400px}
 .bar-in .toc{flex:1;min-width:0;margin:0;padding:0;max-width:none}
 .brand{display:flex;align-items:center;gap:9px;flex:none;text-decoration:none;color:var(--ink)}
 .brand-mark{width:26px;height:26px;flex:none}
@@ -26,8 +26,9 @@ mark{background:var(--yellow);color:#1D1D1F;border-radius:4px}
 .deck{width:auto!important;min-width:0!important;max-width:none;margin:0;padding:0}
 .slide{--band:var(--band-a);--card:var(--card-on-a);background:var(--band);border:0!important;margin:0!important}
 .slide[data-band="b"]{--band:var(--band-b);--card:var(--card-on-b)}
-.slide{background:var(--wash-a),var(--band)}
-.slide[data-band="b"]{background:var(--wash-b),var(--band)}
+.slide{background:none!important}
+.slide::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--band);pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:-1;background:var(--wash);pointer-events:none}
 .slide::after{display:none}
 .sin,.title-slide .sin{zoom:1!important;width:auto;min-height:0;max-width:1040px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(18px,3vw,40px);gap:18px}
 .slide[data-band="a"]+.slide[data-band="a"] .sin,.slide[data-band="b"]+.slide[data-band="b"] .sin{padding-top:0}

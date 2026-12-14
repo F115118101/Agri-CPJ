@@ -15,15 +15,15 @@ GRAD = [(107, 52, 16), (138, 75, 18), (156, 122, 20), (143, 168, 30), (78, 143, 
 
 
 def base():
-    im = Image.new('RGB', (W, H), (255, 255, 255))
+    im = Image.new('RGB', (W, H), (228, 233, 238))
     ph = Image.open(ROOT / 'web/assets/img/cover/wheat-stem-rust-1600.jpg').convert('RGB')
     ph = ph.resize((W, round(ph.height * W / ph.width)), Image.LANCZOS)
     top = (ph.height - H) // 2
     im.paste(ph.crop((0, top, W, top + H)), (0, 0))
-    # white, cyan and green veil over the photo, strongest on the left (as on the light cover)
+    # silver-white into cyan veil over the photo, strongest on the left (as on the light cover)
     veil = Image.new('RGBA', (W, H))
     vd = ImageDraw.Draw(veil)
-    stops = [(0, (255, 255, 255, 250)), (.42, (244, 252, 249, 242)), (.58, (214, 242, 231, 205)), (.76, (186, 228, 203, 120)), (1, (170, 220, 190, 25))]
+    stops = [(0, (228, 233, 238, 246)), (.42, (222, 231, 236, 238)), (.58, (200, 228, 234, 214)), (.76, (162, 220, 228, 148)), (1, (140, 210, 222, 40))]
     for x in range(W):
         t = x / (W - 1)
         for (a, ca), (b, cb) in zip(stops, stops[1:]):
