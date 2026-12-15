@@ -532,8 +532,7 @@ const SYMS = {
     [[H('s', 's(C)'), 'quality score of caption C', '描述 C 的品質分數'], ['k', 'number of dimensions (5 here)', '面向數（這裡是 5）'], ['w_i', 'weight of dimension i (the main text gives no values; 1 here)', '第 i 個面向的權重（正文未給數值；這裡設 1）'], ['d_i(C)', 'score on dimension i: accuracy, completeness, specificity, relevance, clarity', '第 i 個面向的分數：準確、完整、具體、相關、清楚']],
     [S_CS, S_C0, S_SC, S_TAU, S_FB, S_VLM, S_I]],
   vqa: [[[H('v1', 'A^{(i)}'), 'answer from viewpoint i', '第 i 個視角的回答'], S_VQA, S_I, S_CS, S_Q, ['\\mathcal V_i', 'viewpoint i', '第 i 個視角']],
-    [['\\mathcal A', 'set of candidates', '候選回答的集合'], ['X', 'image, caption and question together', '圖像、描述、問題合在一起'], ['P_{\\mathrm{task}}', 'prompt for this task type', '該題型的提示詞']],
-    [['\\mathcal E', 'the n worked examples', 'n 個示範例子'], ['(I_j,C_j,Q_j,A_j)', 'image, caption, question, answer of example j', '第 j 個範例的圖像、描述、問題、回答'], ['\\propto', 'proportional to', '成正比'], ['n', 'number of examples (3 in Tables 2, 5, 6)', '範例數（表 2、5、6 用 3）']]],
+    [['\\mathcal A', 'set of candidates', '候選回答的集合'], ['X', 'image, caption and question together', '圖像、描述、問題合在一起'], ['P_{\\mathrm{task}}', 'prompt for this task type, with 3 worked examples in Tables 2, 5, 6', '該題型的提示詞，表 2、5、6 含 3 個範例']]],
   judge: [[['\\mathrm{Score}(A)', 'mean score of answer A', '回答 A 的平均分數'], ['\\Omega', 'set of criteria', '評分項目的集合'], ['g_\\omega', 'score on criterion ω, in [0, 1]', '項目 ω 的分數，介於 0 到 1'], S_CS, S_Q],
     [S_AS, ['\\mathcal A', 'the two candidates', '兩個候選回答'], ['\\arg\\max', 'the answer with the highest score', '取分數最高的回答']],
     [S_AS, ['s^*', 'score of the chosen answer', '選中回答的分數'], ['s^-', 'score of the rejected answer', '落選回答的分數'], ['R', 'short rationale', '簡短理由']]],
@@ -661,8 +660,7 @@ $('#leak-all').addEventListener('click', () => { if (ST.leak.size === LEAK.lengt
 /* ============================ 03 two answers ============================ */
 FX.vqa = () => [
   {g: 'eq4', eq: 4, name: ['One answer per viewpoint', '每個視角一個回答'], tex: String.raw`${H('v1', 'A^{(i)}')}=\mathcal M_{\mathrm{VQA}}(I,${H('cs', 'C^*')},Q\mid\mathcal V_i),\quad i\in\{1,2\}`, role: ['The model still sees the image, not only the caption.', '模型仍然看得到圖，不是只看描述。']},
-  {g: 'eq5', eq: 5, name: ['Candidate set', '候選集合'], tex: String.raw`\mathcal A=\{A^{(1)},A^{(2)}\}=\mathcal M_{\mathrm{VQA}}(X,P_{\mathrm{task}}),\quad X=(I,${H('cs', 'C^*')},Q)`, role: ['The same thing, written with the task prompt.', '同一件事，改用題型提示詞來寫。']},
-  {g: 'eq6', eq: 6, name: ['Few-shot prompting', '少樣本提示'], tex: String.raw`\begin{aligned}&P(A\mid I,C,Q,\mathcal E)\\ &\quad\propto P(A\mid I,C,Q)\cdot\prod_{j=1}^{n}P(A_j\mid I_j,C_j,Q_j),\\ &\mathcal E=\{(I_j,C_j,Q_j,A_j)\}_{j=1}^{n}\end{aligned}`, role: ['Examples shift the answer through the prompt alone; no weight changes.', '範例只透過提示詞影響回答，不改任何權重。']}];
+  {g: 'eq5', eq: 5, name: ['Candidate set', '候選集合'], tex: String.raw`\mathcal A=\{A^{(1)},A^{(2)}\}=\mathcal M_{\mathrm{VQA}}(X,P_{\mathrm{task}}),\quad X=(I,${H('cs', 'C^*')},Q)`, role: ['The same thing, written with the task prompt. The worked examples (few-shot) go in that prompt; no weights change.', '同一件事，改用題型提示詞來寫。示範例子（少樣本）也放在這個提示詞裡，不改任何權重。']}];
 function vqaView(){
   const rec = ST.task === 'rec', box = (y, t, ls, c, link) => `<rect x="240" y="${y}" width="350" height="98" rx="3" fill="${P.paper}" stroke="${c}" stroke-width="1.5"${lk(link)}/>` + tx(254, y + 24, t, {fs: 13, w: 700, c, sans: true}) + ls.map((l, i) => tx(254, y + 45 + i * 19, '· ' + l, {fs: 12, sans: true, c: P.ink2})).join('');
   const a = rec ? [T('Disease or pest', '病害或蟲害'), T(['lesion shape', 'severity', 'distribution pattern'], ['病斑形態', '嚴重程度', '分布方式'])] : [T('Treatment', '防治方法'), T(['treatment and prevention', 'integrated control', 'methods and timing'], ['治療與預防', '綜合防治', '做法與時機'])];
