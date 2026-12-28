@@ -1,6 +1,7 @@
 # Agri-CPJ 架構比較：結果
 
 `agri_cpj_bench.ipynb` 在 2026-12-27 跑完的結果，數字取自 notebook 的輸出。
+和原論文的對照見 [`PAPER_COMPARISON.md`](PAPER_COMPARISON.md)。
 
 ## 設定
 
