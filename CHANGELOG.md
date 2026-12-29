@@ -7,7 +7,12 @@
 ### Added
 - `experiments/PAPER_COMPARISON.md`：把 2026-12-27 的 100 題結果和論文表 1–3、補充資料表 14–16 並排，比較每一步的效果方向、評審、成本，以及論文沒做的對照組。
 
+- notebook 每次執行在 `OUT_DIR` 寫出抽樣清單 `sample_manifest.csv`（另存一份到 `manifests/<指紋>.csv`），列出抽樣順序、`qid`、圖片路徑與 SHA-256、作物、病害和問題。
+- notebook 寫出執行資訊 `run_meta.json`，並在 `runs.jsonl` 每次附加一行，內容包括資料集版本、parquet 的 SHA-256、模型設定和抽樣指紋 `sample_sha256`。指紋和上一次不同時會提示。
+- notebook 把失敗或沒跑到的題目附加到 `failures.csv`，涵蓋主要架構、範例數量、回答模型大小三段，包括 strong 額度用完、連續失敗而停下的情況。
+
 ### Changed
+- 資料集固定在 Hugging Face `Project-AgML/CDDM` 的 commit `4c7e60e`（2026-10-21 起的 main，和 2026-12-27、28 的實驗同一版），parquet 和圖片 zip 都從這個版本讀取。之前沒有指定版本，資料集一旦更新，同樣的 `SEED` 會抽到不同的題目。
 - `PAPER_COMPARISON.md` 納入 2026-12-28「回答模型大小」的結果：弱模型加上寫名稱的描述時，病害準確率的進步和論文的 Qwen-VL-Chat 相近；更新總結與下一步。
 
 ## [3.0.1] - 2026-12-15
