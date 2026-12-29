@@ -1,2 +1,7 @@
 # 論文版權屬 Elsevier，不公開
 *.pdf
+
+# API key，不進 git（範本見 .env.example）
+.env
+.env.*
+!.env.example
