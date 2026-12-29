@@ -2,6 +2,7 @@
 *.pdf
 
 # API key，不進 git（範本見 .env.example）
+.iai_key
 .env
 .env.*
 !.env.example

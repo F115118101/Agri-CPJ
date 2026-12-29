@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### Added
-- `.env.example`：本機執行時的 API key 範本（`GEMINI_API_KEY`、`OPENAI_API_KEY`、`OPENROUTER_API_KEY`）；`.gitignore` 排除 `.env`。
+- `.env.example`：本機執行時的 API key 範本（`GEMINI_API_KEY`、`OPENAI_API_KEY`、`IAI_API_KEY`、`OPENROUTER_API_KEY`）；`.gitignore` 排除 `.env`。
 - notebook 在本機執行時，第一格用 `python-dotenv` 讀專案根目錄的 `.env`（只找目前資料夾和上一層，已經設定的環境變數優先）。Colab 照舊讀 Secrets。
 - `experiments/PAPER_COMPARISON.md`：把 2026-12-27 的 100 題結果和論文表 1–3、補充資料表 14–16 並排，比較每一步的效果方向、評審、成本，以及論文沒做的對照組。
 
