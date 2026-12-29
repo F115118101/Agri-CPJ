@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#367C2B">
+<title>Agri-CPJ · 實作與結果</title>
+<!-- 實作與結果: numbers from experiments/RESULTS.md (CDDMBench, 100 questions, seed 42).
+     Frame (styles, bar, keyboard script) copied from agri_cpj_flow.html. -->
+<script>
+/* same saved theme as the main page */
+(function(){ var r = document.documentElement, p = {}; try { p = JSON.parse(localStorage.getItem('agricpj-prefs') || '{}'); } catch (e) {}
+  var t = new URLSearchParams(location.search).get('theme') || p.theme || 'system';
+  r.dataset.theme = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; })();
+</script>
+<style>
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#2F3A50 transparent}
+html{scroll-padding-top:var(--bar-h)}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+mark{background:var(--warm-soft);color:var(--warm);border-radius:3px;padding:0 2px}
+/* bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--ground);border-bottom:1px solid var(--rule)}
+.bar-in,.toc{max-width:1400px;margin:0 auto;padding:9px clamp(14px,2vw,36px)}
+.bar-in{display:flex;align-items:center;gap:12px}
+.mark{font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px;margin-right:auto}
+.btn{font:600 12px/1.5 var(--sans);padding:5px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--ink)}
+.toc{display:flex;gap:6px;overflow-x:auto;padding-top:0;scrollbar-width:none}
+.toc a{flex:none;display:flex;gap:7px;align-items:center;white-space:nowrap;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink-2);text-decoration:none;border:1px solid transparent}
+.toc a>span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.toc a:hover{background:var(--surface-2);color:var(--ink)}
+.toc a.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.toc a.on>span{color:var(--accent)}
+/* a slide is drawn 1024 wide and at least 768 high (4:3), then zoomed to the column; opening a fold makes it taller */
+.deck{width:min(1240px,100vw - 48px,(100vh - var(--bar-h) - 12px)*4/3);min-width:min(680px,100vw - 48px);margin:0 auto;padding-bottom:20vh}
+.slide{position:relative}
+.slide+.slide{border-top:1px solid var(--rule);margin-top:14px}
+.sin{zoom:var(--s,1);width:1024px;min-height:768px;padding:30px 52px 40px;display:flex;flex-direction:column;gap:14px;font-size:18px}
+.slide::after{content:attr(data-n);position:absolute;right:14px;bottom:8px;font:600 11px var(--mono);color:var(--muted)}
+.s-head{display:flex;gap:18px;align-items:flex-start}
+.sec-num{font:700 44px/1 var(--mono);color:var(--accent);opacity:.55;min-width:1.3em}
+h2{font-weight:650;font-size:36px;line-height:1.2;margin:0}
+.take{color:var(--warm);font-size:21px;margin-top:6px;font-weight:500}
+.title-slide .sin{justify-content:center;padding-inline:80px;gap:20px}
+.eyebrow{font-size:16px;font-weight:600;color:var(--accent)}
+h1{font-weight:800;font-size:68px;line-height:1.2;margin:0;padding-bottom:.08em;color:var(--ink)}
+.big{font-size:26px;color:var(--ink-2)}
+.big b,.note b{color:var(--ink)}
+.legend{display:grid;gap:8px;font-size:18px;color:var(--ink-2)}
+.note{font-size:16px;color:var(--ink-2)}
+.hint{font-size:16px;color:var(--muted)}
+/* source tags */
+.tag{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:600;line-height:1.6;border:1px solid;border-radius:4px;padding:0 7px;margin:0 8px 0 0}
+.sin>.tag{margin-bottom:-4px}
+.tag.p{color:var(--good)}
+.tag.c{color:var(--accent-2)}
+.tag.s{color:#C2B4FF}
+.tag.i{color:var(--warm)}
+.tag.t{color:#FF9E7B}
+/* step tracker and what the step can see */
+.track{display:flex;gap:6px;list-style:none;margin:0;padding:0;font-size:15px}
+.track li{flex:1;padding:5px 12px;border:1px solid var(--rule);border-radius:7px;color:var(--muted);white-space:nowrap}
+.track b{font-family:var(--mono);margin-right:8px}
+.track .on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.track .on b{color:var(--accent)}
+.sees{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
+.sees i{font-style:normal;padding:1px 10px;border-radius:999px;border:1px solid var(--rule)}
+.sees .y{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+/* input -> output */
+.io{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:10px;align-items:stretch}
+.arr{align-self:center;text-align:center;font-size:26px;color:var(--accent)}
+.box,.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px 20px;min-width:0}
+.box.out,.card.pick{border-color:color-mix(in srgb,var(--accent) 55%,var(--rule))}
+.box img{display:block;width:100%;height:220px;object-fit:cover;border-radius:8px}
+.cred{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.bk{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.bk2{font-size:14px;font-weight:600;color:var(--muted);margin-top:4px}
+.en{font-size:17px;line-height:1.5;color:var(--ink)}
+.en i{color:var(--muted);font-style:normal}
+.zh{font-size:16px;line-height:1.6;color:var(--ink-2);margin-bottom:8px}
+.warn{color:var(--warm);margin-top:10px}
+hr{border:0;border-top:1px solid var(--rule);margin:14px 0}
+.score{font-size:20px;margin-bottom:8px}
+.score b{font-size:28px;color:var(--warm)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chips span{background:var(--surface-2);border-radius:6px;padding:3px 12px;font-size:17px}
+.con{color:var(--bad)}
+.pro{color:var(--good)}
+/* cards, lists, tables */
+.cards2,.cards3{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{font-size:19px;line-height:1.55}
+.card-h{font-weight:700;font-size:22px;margin-bottom:8px}
+.card ul{margin:0;padding-left:22px}
+.four .card{min-height:170px}
+.card>.tag{margin-top:12px}
+.pts{font-size:21px;line-height:1.65;padding-left:26px;margin:0}
+.pts li{margin:4px 0}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 16px;font-size:18px;line-height:1.5}
+.flow li::before{content:counter(f);display:block;font:700 18px var(--mono);color:var(--accent)}
+.tcap{font-size:17px;font-weight:600;margin-top:4px}
+.tcap .tag{margin-left:10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--surface);flex:none}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.55}
+table.lg{font-size:18px}
+th,td{text-align:left;padding:8px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;font-weight:600;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+td small{color:var(--muted)}
+td .zh{margin:0}
+table.num td:not(:first-child){font-family:var(--mono)}
+/* folds */
+.pr{background:var(--sunk);border:1px solid var(--rule);border-radius:10px}
+.pr>summary{cursor:pointer;padding:8px 16px;font-size:16.5px;color:var(--ink-2)}
+.pr>summary b{color:var(--accent-2)}
+.pr>summary small{float:right;font:13px/2.1 var(--mono);color:var(--muted)}
+.pr>summary:hover{color:var(--ink)}
+.pr[open]>summary{border-bottom:1px solid var(--rule)}
+.pr-body{padding:12px 16px 16px;font-size:16px}
+.pr-body ul{margin:6px 0;padding-left:22px}
+.pk{font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.pk:first-child{margin-top:0}
+pre{margin:0;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14.5px/1.6 var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:10px 14px}
+.fields{font-size:15px;color:var(--ink-2)}
+.ex{margin:10px 0}
+.ex>summary{cursor:pointer;font-size:15px;color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* phones: normal page flow instead of scaled slides */
+@media(max-width:760px){
+  .deck{width:auto;min-width:0}
+  .sin,.title-slide .sin{zoom:1;width:auto;min-height:0;padding:24px 16px 40px}
+  .io,.cards2,.cards3,.flow{grid-template-columns:minmax(0,1fr)}
+  .arr{transform:rotate(90deg)}
+  .four .card{min-height:0}
+  .track{flex-wrap:wrap}
+  h1{font-size:40px}
+  h2{font-size:27px}
+  .sec-num{font-size:30px}
+  td:first-child{white-space:normal}
+  .pr>summary small{float:none;display:block}
+}
+</style>
+<link rel="stylesheet" href="assets/css/tokens.css?v=3779d231">
+<link rel="stylesheet" href="assets/css/flow.css?v=4c4e0302">
+<link rel="preload" href="assets/fonts/serif-tc-subset.woff2?v=b47d3889" as="font" type="font/woff2" crossorigin>
+<style>
+/* charts: validated categorical slots 1-3 (blue, orange, aqua) of the dataviz default palette */
+:root{--c1:#257de0;--c2:#f47230;--c3:#00b894}
+:root[data-theme="dark"]{--c1:#338ced;--c2:#e76624;--c3:#00a888}
+.chart{width:100%;height:auto;display:block;font-family:var(--sans)}
+.chart .ax{stroke:var(--rule);stroke-width:1}
+.chart .grid{stroke:var(--rule-2);stroke-width:1}
+.chart text{fill:var(--ink-2);font-size:14px}
+.chart .lab{fill:var(--ink);font-size:15px;font-weight:600}
+.chart .tick{fill:var(--muted);font-size:13px;font-family:var(--mono)}
+.chart .m1{fill:var(--c1)} .chart .m2{fill:var(--c2)} .chart .m3{fill:var(--c3)}
+.chart .mk{stroke:var(--surface);stroke-width:2}
+.chart .hit{fill:transparent}
+.chart g.pt:hover .mk{stroke:var(--ink)}
+.chart .link{stroke:var(--rule);stroke-width:2}
+.keys{display:flex;flex-wrap:wrap;gap:18px;font-size:15px;color:var(--ink-2)}
+.keys span{display:flex;align-items:center;gap:7px}
+.keys svg{width:14px;height:14px}
+.big-n{font:700 40px/1.1 var(--mono);color:var(--ink)}
+.big-n small{font-size:16px;color:var(--muted);font-weight:500;margin-left:6px}
+td.hi,b.hi{color:var(--green-ink)}
+td.lo{color:var(--rust)}
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+<div class="bar-in"><a class="brand" href="agri_cpj.html#cover" title="回到論文導讀封面"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27C5 15 12 6 27 5c1 14-7 22-19 22" fill="#E7F0E3" stroke="#1B1C1B" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 27C11 20 16 15 23 10M12 20l-1-5M16 16l5 1M15 17l-1-6" fill="none" stroke="#1B1C1B" stroke-width="1.1" stroke-linecap="round"/><circle cx="19.5" cy="20" r="3.6" fill="#FFDE00"/><circle cx="19.5" cy="20" r="1.9" fill="#A3401B"/></svg><span class="brand-name">Agri-CPJ</span></a>
+<nav class="toc" id="toc" aria-label="目錄"><a href="#top"><span>·</span>總覽</a><a href="#goal"><span>0</span>目標</a><a href="#setup"><span>1</span>設定</a><a href="#arch"><span>2</span>架構</a><a href="#main"><span>3</span>準確率與成本</a><a href="#stat"><span>4</span>顯著差異</a><a href="#rewrite"><span>5</span>重寫描述</a><a href="#judge"><span>6</span>評審</a><a href="#cost"><span>7</span>成本</a><a href="#shots"><span>8</span>範例數</a><a href="#size"><span>9</span>模型大小</a><a href="#repro"><span>10</span>能否重現</a><a href="#end"><span>·</span>結論</a><a href="#src"><span>·</span>程式與資料</a></nav><a class="btn" href="agri_cpj.html">回論文導讀</a><a class="btn" href="agri_cpj_flow.html">流程詳解</a></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide title-slide" id="top" data-sec="top"><div class="sin">
+<p class="eyebrow">Agri-CPJ 實作與結果</p><h1>不花錢重現 Agri-CPJ，<br>再和其他架構比一比</h1>
+<p class="big">CDDMBench 抽 <b>100 題</b>，每個架構都算<b>準確率</b>和<b>每題成本</b>，全部在免費的 Colab 和 Gemini API 上跑完。</p>
+<div class="legend"><p><span class="tag t">實測</span>我們自己跑出來的數字</p><p><span class="tag p">論文</span>期刊論文的內容</p><p><span class="tag i">推論</span>從結果推測，沒有直接驗證</p></div>
+<p class="hint">往下捲，或按 ← → 換頁。</p>
+</div></section>
+<section class="slide" id="goal" data-sec="goal"><div class="sin">
+<div class="s-head"><span class="sec-num">0</span><div><h2>目標和限制</h2><p class="take">要有準確率和成本，但不能真的付錢</p></div></div>
+
+<div class="cards3"><div class="card"><p class="card-h">要比什麼</p><ul><li>論文的 CPJ 流程</li><li>一個模型一次做完</li><li>換更小、更弱的模型</li></ul></div>
+<div class="card"><p class="card-h">怎麼不花錢</p><ul><li>Colab 免費 T4 跑小模型</li><li>Gemini 免費 API 當強模型</li><li>每次呼叫都存進 Drive，斷線可續跑</li></ul></div>
+<div class="card"><p class="card-h">成本怎麼算</p><ul><li>記下每次呼叫的 token 數</li><li>乘上 OpenRouter 公開單價</li><li>叫做<b>影子成本</b>：照價付費會花多少</li></ul></div></div>
+<p class="note">另外算一種<b>論文價</b>：同樣的 token 數，換成論文用的 GPT-5-mini、GPT-5-Nano 單價，方便和論文表 1 比較。</p>
+</div></section>
+<section class="slide" id="setup" data-sec="setup"><div class="sin">
+<div class="s-head"><span class="sec-num">1</span><div><h2>模型和資料</h2><p class="take">角色和論文一樣，模型換成免費的</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg"><thead><tr><th>角色</th><th>論文</th><th>我們</th></tr></thead><tbody><tr><td>寫描述、打分、重寫、評審</td><td>GPT-5-mini</td><td>Gemini 3.5 Flash-Lite（免費 API）</td></tr><tr><td>回答問題</td><td>GPT-5-Nano</td><td>Qwen3-VL 8B（Colab T4）</td></tr><tr><td>更弱的回答模型</td><td>—</td><td>Gemma3 4B、Qwen3-VL 2B、LLaVA 1.5 7B</td></tr><tr><td>候選名單</td><td>—</td><td>BioCLIP（植物影像模型）</td></tr></tbody></table></div>
+<div class="cards2"><div class="card"><p class="card-h">資料</p><p>CDDMBench 辨識題 3,963 題，固定亂數種子抽 100 題。其中 27 題只問作物，不算病害準確率，所以病害是 73 題。</p></div>
+<div class="card"><p class="card-h">算對錯</p><p>論文沒有公開判分程式，所以自己寫：回答提到正確的作物名或病名就算對。LLaVA 直接回答的病害準確率 6.8%，CDDM 論文報告 5.9%，算法應該相差不大。</p></div></div>
+</div></section>
+<section class="slide" id="arch" data-sec="arch"><div class="sin">
+<div class="s-head"><span class="sec-num">2</span><div><h2>比較的架構</h2><p class="take">同樣的 100 題，13 種做法</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg"><thead><tr><th>名稱</th><th>做法</th><th>呼叫次數</th></tr></thead><tbody><tr><td>B0</td><td>小模型看圖直接回答</td><td>1</td></tr><tr><td>P2strong</td><td>強模型一次呼叫，自己描述、回答、挑答案</td><td>1</td></tr><tr><td>P2small</td><td>同上，但換小模型</td><td>1</td></tr><tr><td>P5vote</td><td>小模型回答 3 次投票</td><td>3</td></tr><tr><td>P7clip</td><td>BioCLIP 給前 3 名候選，小模型再選</td><td>1</td></tr><tr><td>P1</td><td>CPJ，照作者程式碼：重寫描述不看圖、要寫名稱</td><td>4.8</td></tr><tr><td>P1paper</td><td>CPJ，照論文正文：重寫描述看圖、不寫名稱</td><td>4.8</td></tr><tr><td>P1img、P1noname</td><td>重寫方式的另外兩種組合</td><td>4.8</td></tr><tr><td>P1fix</td><td>P1paper 再修正打分和評審</td><td>5.1</td></tr></tbody></table></div><p class="note">另有 CLIP_only、P3tiny（全部換成 Gemma3 4B）、P4（拿掉評審）、P6cascade（投票不一致才用 CPJ），詳見 RESULTS。</p>
+</div></section>
+<section class="slide" id="main" data-sec="main"><div class="sin">
+<div class="s-head"><span class="sec-num">3</span><div><h2>準確率對成本</h2><p class="take">CPJ 多花約 12 倍，作物準確率卻沒有比較高</p></div></div>
+<span class="tag t">實測</span><div class="keys"><span><svg viewBox="0 0 14 14" aria-hidden="true" class="chart"><circle class="m1" cx="7.0" cy="7.0" r="5"/></svg>一次呼叫（或不呼叫）</span><span><svg viewBox="0 0 14 14" aria-hidden="true" class="chart"><rect class="m2" x="3.0" y="3.0" width="8" height="8" rx="2"/></svg>CPJ 多步驟</span></div><svg class="chart" viewBox="0 0 920 350" role="img" aria-label="各架構的作物準確率對每題影子成本"><line class="grid" x1="64" x2="896" y1="302.0" y2="302.0"/><text class="tick" x="54" y="306.0" text-anchor="end">40</text><line class="grid" x1="64" x2="896" y1="244.0" y2="244.0"/><text class="tick" x="54" y="248.0" text-anchor="end">50</text><line class="grid" x1="64" x2="896" y1="186.0" y2="186.0"/><text class="tick" x="54" y="190.0" text-anchor="end">60</text><line class="grid" x1="64" x2="896" y1="128.0" y2="128.0"/><text class="tick" x="54" y="132.0" text-anchor="end">70</text><line class="grid" x1="64" x2="896" y1="70.0" y2="70.0"/><text class="tick" x="54" y="74.0" text-anchor="end">80</text><line class="grid" x1="64" x2="896" y1="12.0" y2="12.0"/><text class="tick" x="54" y="16.0" text-anchor="end">90</text><text class="tick" x="64.0" y="322" text-anchor="middle">0.000</text><text class="tick" x="272.0" y="322" text-anchor="middle">0.001</text><text class="tick" x="480.0" y="322" text-anchor="middle">0.002</text><text class="tick" x="688.0" y="322" text-anchor="middle">0.003</text><text class="tick" x="896.0" y="322" text-anchor="middle">0.004</text><line class="ax" x1="64" x2="896" y1="302" y2="302"/><text x="480" y="342" text-anchor="middle">影子成本（每題美元）</text><text x="14" y="157" text-anchor="middle" transform="rotate(-90 14 157)">作物準確率（%）</text><g class="pt"><title>CLIP_only：作物 53%、病害 21.9%、每題 0.00000 美元</title><circle class="hit" cx="64.0" cy="226.6" r="15"/><circle class="mk m1" cx="64.0" cy="226.6" r="7"/><text class="lab" x="77.0" y="231.6" text-anchor="start">CLIP_only</text></g><g class="pt"><title>P7clip：作物 84%、病害 35.6%、每題 0.00031 美元</title><circle class="hit" cx="128.5" cy="46.8" r="15"/><circle class="mk m1" cx="128.5" cy="46.8" r="7"/><text class="lab" x="141.5" y="51.8" text-anchor="start">P7clip</text></g><g class="pt"><title>B0：作物 67%、病害 34.2%、每題 0.00031 美元</title><circle class="hit" cx="128.5" cy="145.4" r="15"/><circle class="mk m1" cx="128.5" cy="145.4" r="7"/><text class="lab" x="141.5" y="150.4" text-anchor="start">B0</text></g><g class="pt"><title>P2small：作物 68%、病害 31.5%、每題 0.00050 美元</title><circle class="hit" cx="168.0" cy="139.6" r="15"/><circle class="mk m1" cx="168.0" cy="139.6" r="7"/></g><g class="pt"><title>P5vote：作物 64%、病害 34.2%、每題 0.00093 美元</title><circle class="hit" cx="257.4" cy="162.8" r="15"/><circle class="mk m1" cx="257.4" cy="162.8" r="7"/></g><g class="pt"><title>P2strong：作物 81%、病害 49.3%、每題 0.00107 美元</title><circle class="hit" cx="286.6" cy="64.2" r="15"/><circle class="mk m1" cx="286.6" cy="64.2" r="7"/><text class="lab" x="299.6" y="69.2" text-anchor="start">P2strong</text></g><g class="pt"><title>P4caption_only：作物 52%、病害 34.2%、每題 0.00239 美元</title><circle class="hit" cx="561.1" cy="232.4" r="15"/><rect class="mk m2" x="555.1" y="226.4" width="12" height="12" rx="2"/></g><g class="pt"><title>P1：作物 55%、病害 37.0%、每題 0.00339 美元</title><circle class="hit" cx="769.1" cy="215.0" r="15"/><rect class="mk m2" x="763.1" y="209.0" width="12" height="12" rx="2"/><text class="lab" x="756.1" y="220.0" text-anchor="end">P1</text></g><g class="pt"><title>P1noname：作物 65%、病害 27.4%、每題 0.00338 美元</title><circle class="hit" cx="767.0" cy="157.0" r="15"/><rect class="mk m2" x="761.0" y="151.0" width="12" height="12" rx="2"/></g><g class="pt"><title>P1img：作物 78%、病害 39.7%、每題 0.00365 美元</title><circle class="hit" cx="823.2" cy="81.6" r="15"/><rect class="mk m2" x="817.2" y="75.6" width="12" height="12" rx="2"/><text class="lab" x="810.2" y="86.6" text-anchor="end">P1img</text></g><g class="pt"><title>P1paper：作物 66%、病害 28.8%、每題 0.00366 美元</title><circle class="hit" cx="825.3" cy="151.2" r="15"/><rect class="mk m2" x="819.3" y="145.2" width="12" height="12" rx="2"/><text class="lab" x="838.3" y="156.2" text-anchor="start">P1paper</text></g><g class="pt"><title>P1fix：作物 66%、病害 30.1%、每題 0.00361 美元</title><circle class="hit" cx="814.9" cy="151.2" r="15"/><rect class="mk m2" x="808.9" y="145.2" width="12" height="12" rx="2"/></g><g class="pt"><title>P6cascade：作物 57%、病害 38.4%、每題 0.00391 美元</title><circle class="hit" cx="877.3" cy="203.4" r="15"/><rect class="mk m2" x="871.3" y="197.4" width="12" height="12" rx="2"/></g></svg><p class="note">滑鼠移到點上可看病害準確率。左上角最好：便宜又準。</p>
+</div></section>
+<section class="slide" data-sec="main"><div class="sin">
+<div class="s-head"><span class="sec-num">3</span><div><h2>完整數字</h2><p class="take">最準的是強模型一次做完，最省的是 BioCLIP 候選</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg num"><thead><tr><th>架構</th><th>作物 %</th><th>病害 %</th><th>每題影子成本</th><th>論文價</th></tr></thead><tbody><tr><td>P7clip</td><td class="hi">84.0</td><td>35.6</td><td>0.00031</td><td>0.00007</td></tr><tr><td>P2strong</td><td>81.0</td><td class="hi">49.3</td><td>0.00107</td><td>0.00087</td></tr><tr><td>B0</td><td>67.0</td><td>34.2</td><td>0.00031</td><td>0.00007</td></tr><tr><td>P2small</td><td>68.0</td><td>31.5</td><td>0.00050</td><td>0.00016</td></tr><tr><td>P5vote</td><td>64.0</td><td>34.2</td><td>0.00093</td><td>0.00022</td></tr><tr><td>P1（作者程式碼）</td><td class="lo">55.0</td><td>37.0</td><td>0.00339</td><td>0.00235</td></tr><tr><td>P1img</td><td>78.0</td><td>39.7</td><td>0.00365</td><td>0.00257</td></tr><tr><td>P1paper（論文正文）</td><td>66.0</td><td class="lo">28.8</td><td>0.00366</td><td>0.00258</td></tr><tr><td>P1fix</td><td>66.0</td><td>30.1</td><td>0.00361</td><td>0.00254</td></tr></tbody></table></div><p class="note"><span class="tag p">論文</span>論文表 1 的 GPT 組合每題 0.00142 美元；P1 的論文價是它的 1.7 倍，因為這裡多算了打分那次呼叫和圖片 token。</p>
+</div></section>
+<section class="slide" id="stat" data-sec="stat"><div class="sin">
+<div class="s-head"><span class="sec-num">4</span><div><h2>哪些差距是真的</h2><p class="take">配對檢定後，只有三組作物差距顯著</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg num"><thead><tr><th>比較</th><th>作物 %</th><th>只有前者對</th><th>只有後者對</th><th>校正後 p</th></tr></thead><tbody><tr><td>P2strong vs P1</td><td>81 vs 55</td><td>31</td><td>5</td><td>0.0003</td></tr><tr><td>P1img vs P1</td><td>78 vs 55</td><td>27</td><td>4</td><td>0.0008</td></tr><tr><td>P7clip vs B0</td><td>84 vs 67</td><td>21</td><td>4</td><td>0.022</td></tr></tbody></table></div>
+<ul class="pts"><li>同一題兩邊都對或都錯不算，只看<b>答案不同</b>的題目（McNemar 檢定），再對 26 組比較做 Holm 校正。</li>
+<li>病害只有 73 題，<b>沒有任何比較達到顯著</b>。</li><li>照論文正文的 P1paper 和直接回答的 B0：作物 66 vs 67，看不出差別。</li></ul>
+</div></section>
+<section class="slide" id="rewrite" data-sec="rewrite"><div class="sin">
+<div class="s-head"><span class="sec-num">5</span><div><h2>重寫描述的方式</h2><p class="take">作者程式碼要求寫名稱卻不給看圖</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg"><thead><tr><th>作物 / 病害 %</th><th>寫名稱</th><th>不寫名稱</th></tr></thead><tbody><tr><td>不看圖</td><td class="lo">55.0 / 37.0<br><small>P1，作者程式碼</small></td><td>65.0 / 27.4<br><small>P1noname</small></td></tr><tr><td>看圖</td><td class="hi">78.0 / 39.7<br><small>P1img</small></td><td>66.0 / 28.8<br><small>P1paper，論文正文</small></td></tr></tbody></table></div>
+<div class="cards2"><div class="card"><p class="card-h">不看圖卻要寫名稱</p><p>強模型只能從文字描述猜作物，常猜錯，小模型照抄，作物準確率最低。</p></div>
+<div class="card"><p class="card-h">看圖又寫名稱</p><p>最準，但其實是強模型看圖直接診斷、小模型照抄，和 P2strong 一樣。</p><span class="tag i">推論</span></div></div>
+</div></section>
+<section class="slide" id="judge" data-sec="judge"><div class="sin">
+<div class="s-head"><span class="sec-num">6</span><div><h2>評審有沒有用</h2><p class="take">評審選的答案，和隨便挑一個差不多</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg num"><thead><tr><th>病害準確率 %</th><th>P1</th><th>P1img</th><th>P1paper</th><th>P1fix</th></tr></thead><tbody><tr><td>只用回答 1</td><td>34.2</td><td>38.4</td><td>26.0</td><td>28.8</td></tr><tr><td>只用回答 2</td><td>34.2</td><td>39.7</td><td>28.8</td><td>27.4</td></tr><tr><td>隨便挑一個</td><td>34.2</td><td>39.0</td><td>27.4</td><td>28.1</td></tr><tr><td><b>評審選的</b></td><td><b>37.0</b></td><td><b>39.7</b></td><td><b>28.8</b></td><td><b>30.1</b></td></tr><tr><td>兩個有一個對就算</td><td>37.0</td><td>42.5</td><td>28.8</td><td>30.1</td></tr></tbody></table></div>
+<ul class="pts"><li>拿掉評審（P4 對 P1）：差距不顯著。</li><li>評審大多選回答 1（P1 只有 25% 選回答 2），有位置偏誤。</li>
+<li>把兩個回答對調再評一次，只有 <b>70%</b> 結論不變；論文報告 91.5%。</li></ul>
+</div></section>
+<section class="slide" id="cost" data-sec="cost"><div class="sin">
+<div class="s-head"><span class="sec-num">7</span><div><h2>錢花在哪裡</h2><p class="take">打分和評審就占將近一半</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg num"><thead><tr><th>每題（百萬分之一美元）</th><th>寫描述</th><th>打分</th><th>重寫</th><th>兩個回答</th><th>評審</th><th>合計</th></tr></thead><tbody><tr><td>P1</td><td>789</td><td>516</td><td>353</td><td>731</td><td>1001</td><td>3390</td></tr><tr><td>P1paper</td><td>789</td><td>516</td><td>605</td><td>729</td><td>1017</td><td>3656</td></tr><tr><td>B0（一次呼叫）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>310</td></tr><tr><td>P2strong（一次呼叫）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>1070</td></tr></tbody></table></div>
+<div class="cards3"><div class="card"><p class="big-n">12×<small>成本</small></p><p>P1paper 對 B0</p></div>
+<div class="card"><p class="big-n">79%<small>要重寫</small></p><p>論文約 80%，和論文接近</p></div>
+<div class="card"><p class="big-n">0.0017<small>美元</small></p><p>描述分攤給同張圖的多題後，仍比 P2strong 貴</p></div></div>
+</div></section>
+<section class="slide" id="shots" data-sec="shots"><div class="sin">
+<div class="s-head"><span class="sec-num">8</span><div><h2>範例數量</h2><p class="take">給回答模型越多範例，沒有越準</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg num"><thead><tr><th>回答模型</th><th>範例數</th><th>作物 %</th><th>病害 %</th><th>輸入 token</th></tr></thead><tbody><tr><td>Gemma3 4B</td><td>0</td><td>47.0</td><td>34.2</td><td>687</td></tr><tr><td></td><td>1</td><td>49.0</td><td>35.6</td><td>870</td></tr><tr><td></td><td>3</td><td>45.0</td><td>35.6</td><td>1257</td></tr><tr><td></td><td>5</td><td>43.0</td><td>35.6</td><td>1695</td></tr><tr><td>Qwen3-VL 8B</td><td>0</td><td class="hi">62.0</td><td>37.0</td><td>1451</td></tr><tr><td></td><td>1</td><td>52.0</td><td>32.9</td><td>1638</td></tr><tr><td></td><td>3</td><td>51.0</td><td>34.2</td><td>2026</td></tr><tr><td></td><td>5</td><td>52.0</td><td>34.2</td><td>2468</td></tr></tbody></table></div><p class="note"><span class="tag i">推論</span>作者的範例描述都直接寫出名稱，可能是在教模型照抄描述；描述寫錯時就跟著錯。</p>
+</div></section>
+<section class="slide" id="size" data-sec="size"><div class="sin">
+<div class="s-head"><span class="sec-num">9</span><div><h2>換更弱的回答模型</h2><p class="take">寫名稱的描述幫了弱模型，但看起來是照抄</p></div></div>
+<span class="tag t">實測</span><div class="keys"><span><svg viewBox="0 0 14 14" aria-hidden="true" class="chart"><circle class="m1" cx="7.0" cy="7.0" r="5"/></svg>直接回答</span><span><svg viewBox="0 0 14 14" aria-hidden="true" class="chart"><path class="m3" d="M7.0 1.0L13.0 7.0L7.0 13.0L1.0 7.0Z"/></svg>＋描述（不寫名稱）</span><span><svg viewBox="0 0 14 14" aria-hidden="true" class="chart"><rect class="m2" x="3.0" y="3.0" width="8" height="8" rx="2"/></svg>＋描述（寫名稱）</span></div><svg class="chart" viewBox="0 0 860 280" role="img" aria-label="四個回答模型在三種輸入下的作物與病害準確率"><text class="lab" x="130" y="18">作物準確率（%）</text><line class="grid" x1="130.0" x2="130.0" y1="30" y2="250"/><text class="tick" x="130.0" y="270" text-anchor="middle">0</text><line class="grid" x1="195.0" x2="195.0" y1="30" y2="250"/><text class="tick" x="195.0" y="270" text-anchor="middle">20</text><line class="grid" x1="260.0" x2="260.0" y1="30" y2="250"/><text class="tick" x="260.0" y="270" text-anchor="middle">40</text><line class="grid" x1="325.0" x2="325.0" y1="30" y2="250"/><text class="tick" x="325.0" y="270" text-anchor="middle">60</text><line class="grid" x1="390.0" x2="390.0" y1="30" y2="250"/><text class="tick" x="390.0" y="270" text-anchor="middle">80</text><text x="118" y="65" text-anchor="end">Qwen3-VL 8B</text><g class="pt"><title>Qwen3-VL 8B，直接回答：作物準確率（%） 67%</title><circle class="hit" cx="347.8" cy="49" r="9"/><circle class="mk m1" cx="347.8" cy="49.0" r="6"/></g><g class="pt"><title>Qwen3-VL 8B，＋描述（不寫名稱）：作物準確率（%） 66%</title><circle class="hit" cx="344.5" cy="60" r="9"/><path class="mk m3" d="M344.5 53.0L351.5 60.0L344.5 67.0L337.5 60.0Z"/></g><g class="pt"><title>Qwen3-VL 8B，＋描述（寫名稱）：作物準確率（%） 59%</title><circle class="hit" cx="321.8" cy="71" r="9"/><rect class="mk m2" x="316.8" y="66.0" width="10" height="10" rx="2"/></g><text x="118" y="120" text-anchor="end">Gemma3 4B</text><g class="pt"><title>Gemma3 4B，直接回答：作物準確率（%） 53%</title><circle class="hit" cx="302.2" cy="104" r="9"/><circle class="mk m1" cx="302.2" cy="104.0" r="6"/></g><g class="pt"><title>Gemma3 4B，＋描述（不寫名稱）：作物準確率（%） 55%</title><circle class="hit" cx="308.8" cy="115" r="9"/><path class="mk m3" d="M308.8 108.0L315.8 115.0L308.8 122.0L301.8 115.0Z"/></g><g class="pt"><title>Gemma3 4B，＋描述（寫名稱）：作物準確率（%） 41%</title><circle class="hit" cx="263.2" cy="126" r="9"/><rect class="mk m2" x="258.2" y="121.0" width="10" height="10" rx="2"/></g><text x="118" y="175" text-anchor="end">Qwen3-VL 2B</text><g class="pt"><title>Qwen3-VL 2B，直接回答：作物準確率（%） 44%</title><circle class="hit" cx="273.0" cy="159" r="9"/><circle class="mk m1" cx="273.0" cy="159.0" r="6"/></g><g class="pt"><title>Qwen3-VL 2B，＋描述（不寫名稱）：作物準確率（%） 52%</title><circle class="hit" cx="299.0" cy="170" r="9"/><path class="mk m3" d="M299.0 163.0L306.0 170.0L299.0 177.0L292.0 170.0Z"/></g><g class="pt"><title>Qwen3-VL 2B，＋描述（寫名稱）：作物準確率（%） 50%</title><circle class="hit" cx="292.5" cy="181" r="9"/><rect class="mk m2" x="287.5" y="176.0" width="10" height="10" rx="2"/></g><text x="118" y="230" text-anchor="end">LLaVA 1.5 7B</text><g class="pt"><title>LLaVA 1.5 7B，直接回答：作物準確率（%） 25%</title><circle class="hit" cx="211.2" cy="214" r="9"/><circle class="mk m1" cx="211.2" cy="214.0" r="6"/></g><g class="pt"><title>LLaVA 1.5 7B，＋描述（不寫名稱）：作物準確率（%） 15%</title><circle class="hit" cx="178.8" cy="225" r="9"/><path class="mk m3" d="M178.8 218.0L185.8 225.0L178.8 232.0L171.8 225.0Z"/></g><g class="pt"><title>LLaVA 1.5 7B，＋描述（寫名稱）：作物準確率（%） 23%</title><circle class="hit" cx="204.8" cy="236" r="9"/><rect class="mk m2" x="199.8" y="231.0" width="10" height="10" rx="2"/></g><text class="lab" x="570" y="18">病害準確率（%）</text><line class="grid" x1="570.0" x2="570.0" y1="30" y2="250"/><text class="tick" x="570.0" y="270" text-anchor="middle">0</text><line class="grid" x1="622.0" x2="622.0" y1="30" y2="250"/><text class="tick" x="622.0" y="270" text-anchor="middle">10</text><line class="grid" x1="674.0" x2="674.0" y1="30" y2="250"/><text class="tick" x="674.0" y="270" text-anchor="middle">20</text><line class="grid" x1="726.0" x2="726.0" y1="30" y2="250"/><text class="tick" x="726.0" y="270" text-anchor="middle">30</text><line class="grid" x1="778.0" x2="778.0" y1="30" y2="250"/><text class="tick" x="778.0" y="270" text-anchor="middle">40</text><line class="grid" x1="830.0" x2="830.0" y1="30" y2="250"/><text class="tick" x="830.0" y="270" text-anchor="middle">50</text><g class="pt"><title>Qwen3-VL 8B，直接回答：病害準確率（%） 34.2%</title><circle class="hit" cx="747.8" cy="49" r="9"/><circle class="mk m1" cx="747.8" cy="49.0" r="6"/></g><g class="pt"><title>Qwen3-VL 8B，＋描述（不寫名稱）：病害準確率（%） 34.2%</title><circle class="hit" cx="747.8" cy="60" r="9"/><path class="mk m3" d="M747.8 53.0L754.8 60.0L747.8 67.0L740.8 60.0Z"/></g><g class="pt"><title>Qwen3-VL 8B，＋描述（寫名稱）：病害準確率（%） 38.4%</title><circle class="hit" cx="769.7" cy="71" r="9"/><rect class="mk m2" x="764.7" y="66.0" width="10" height="10" rx="2"/></g><g class="pt"><title>Gemma3 4B，直接回答：病害準確率（%） 28.8%</title><circle class="hit" cx="719.8" cy="104" r="9"/><circle class="mk m1" cx="719.8" cy="104.0" r="6"/></g><g class="pt"><title>Gemma3 4B，＋描述（不寫名稱）：病害準確率（%） 31.5%</title><circle class="hit" cx="733.8" cy="115" r="9"/><path class="mk m3" d="M733.8 108.0L740.8 115.0L733.8 122.0L726.8 115.0Z"/></g><g class="pt"><title>Gemma3 4B，＋描述（寫名稱）：病害準確率（%） 38.4%</title><circle class="hit" cx="769.7" cy="126" r="9"/><rect class="mk m2" x="764.7" y="121.0" width="10" height="10" rx="2"/></g><g class="pt"><title>Qwen3-VL 2B，直接回答：病害準確率（%） 24.7%</title><circle class="hit" cx="698.4" cy="159" r="9"/><circle class="mk m1" cx="698.4" cy="159.0" r="6"/></g><g class="pt"><title>Qwen3-VL 2B，＋描述（不寫名稱）：病害準確率（%） 23.3%</title><circle class="hit" cx="691.2" cy="170" r="9"/><path class="mk m3" d="M691.2 163.0L698.2 170.0L691.2 177.0L684.2 170.0Z"/></g><g class="pt"><title>Qwen3-VL 2B，＋描述（寫名稱）：病害準確率（%） 31.5%</title><circle class="hit" cx="733.8" cy="181" r="9"/><rect class="mk m2" x="728.8" y="176.0" width="10" height="10" rx="2"/></g><g class="pt"><title>LLaVA 1.5 7B，直接回答：病害準確率（%） 6.8%</title><circle class="hit" cx="605.4" cy="214" r="9"/><circle class="mk m1" cx="605.4" cy="214.0" r="6"/></g><g class="pt"><title>LLaVA 1.5 7B，＋描述（不寫名稱）：病害準確率（%） 11.0%</title><circle class="hit" cx="627.2" cy="225" r="9"/><path class="mk m3" d="M627.2 218.0L634.2 225.0L627.2 232.0L620.2 225.0Z"/></g><g class="pt"><title>LLaVA 1.5 7B，＋描述（寫名稱）：病害準確率（%） 15.1%</title><circle class="hit" cx="648.5" cy="236" r="9"/><rect class="mk m2" x="643.5" y="231.0" width="10" height="10" rx="2"/></g></svg>
+<ul class="pts"><li>不寫名稱的描述（論文正文）：四個模型都沒有穩定進步。</li>
+<li>寫名稱的描述（作者程式碼）：模型越弱，病害進步越多，LLaVA 6.8% → 15.1%；但作物常退步。</li>
+<li>校正後都不顯著。</li></ul>
+</div></section>
+<section class="slide" id="repro" data-sec="repro"><div class="sin">
+<div class="s-head"><span class="sec-num">10</span><div><h2>能不能重現論文</h2><p class="take">完全照做不可能，但趨勢有重現，也找到原因</p></div></div>
+
+<div class="cards3"><div class="card"><p class="card-h">判分程式沒公開</p><p>只能自己寫，數字不能和論文直接比。</p><span class="tag p">論文</span></div>
+<div class="card"><p class="card-h">正文和程式碼不同</p><p>重寫時要不要寫名稱、要不要看圖，兩邊說法相反。</p><span class="tag p">論文</span></div>
+<div class="card"><p class="card-h">三版結果表相同</p><p>前兩版評審看得到答案，期刊版看不到，數字卻一樣。</p><span class="tag p">論文</span></div></div>
+<div class="card pick"><p class="card-h">我們的發現</p><p>照作者程式碼（描述寫名稱），弱模型的病害準確率會提高，方向和論文一致；照論文正文（不寫名稱），進步就消失。論文報告的進步，可能有一部分是描述把名稱<b>洩漏</b>給回答模型。</p><span class="tag i">推論</span></div>
+<p class="note">想更接近論文，可以改跑論文的 Qwen 組合：Qwen-VL-Chat 在 Colab 可免費跑，Qwen2.5-VL-72B 需付費 API，100 題約 0.5～1 美元。</p>
+</div></section>
+<section class="slide" id="end" data-sec="end"><div class="sin">
+<div class="s-head"><span class="sec-num">·</span><div><h2>結論</h2><p class="take">在這個設定下，CPJ 又貴又沒有比較準</p></div></div>
+
+<ol class="pts"><li>照論文正文的 CPJ 沒有贏過小模型直接回答，成本約 12 倍。</li>
+<li>強模型一次做完（P2strong）比所有 CPJ 版本都準，成本約三分之一。</li>
+<li>作者程式碼「不看圖卻要寫名稱」，讓作物準確率比看圖的版本低 23 個百分點。</li>
+<li>評審沒有顯著貢獻，而且有位置偏誤。</li>
+<li>BioCLIP 給候選（P7clip），用和直接回答一樣的成本拿到最高作物準確率。</li>
+<li>弱模型從描述得到的進步，看起來來自照抄名稱。</li></ol>
+<p class="note">限制：只有 100 題、單一種子；模型和論文不同；判分自己寫；病害的比較檢定力不足。</p>
+</div></section>
+<section class="slide" id="src" data-sec="src"><div class="sin">
+<div class="s-head"><span class="sec-num">·</span><div><h2>程式與資料</h2><p class="take">notebook 可以直接在 Colab 開</p></div></div>
+
+<ul class="pts"><li>Colab notebook：<a href="https://colab.research.google.com/github/F115118101/Agri-CPJ/blob/colab-bench/experiments/agri_cpj_bench.ipynb">agri_cpj_bench.ipynb</a></li>
+<li>完整結果：<a href="https://github.com/F115118101/Agri-CPJ/blob/colab-bench/experiments/RESULTS.md">RESULTS.md</a></li>
+<li>和原論文的對照：<a href="https://github.com/F115118101/Agri-CPJ/blob/colab-bench/experiments/PAPER_COMPARISON.md">PAPER_COMPARISON.md</a></li>
+<li>資料集：<a href="https://huggingface.co/datasets/Project-AgML/CDDM">CDDMBench（Project-AgML/CDDM）</a></li>
+<li>單價：<a href="https://openrouter.ai/models">OpenRouter 公開價目表</a></li></ul>
+</div></section>
+</main>
+<script>
+/* bands alternate by step */
+{ let last = null, band = 'b'; document.querySelectorAll('.slide').forEach(el => { if (el.dataset.sec !== last) { band = band === 'a' ? 'b' : 'a'; last = el.dataset.sec; } el.dataset.band = band; }); }
+const $$ = s => [...document.querySelectorAll(s)], bar = document.querySelector('#bar'), toc = document.querySelector('#toc'), deck = document.querySelector('#deck');
+const SLIDES = $$('.slide');
+SLIDES.forEach((s, i) => { s.dataset.n = `${i + 1} / ${SLIDES.length}`; });
+const fit = () => deck.style.setProperty('--s', (deck.clientWidth / 1024).toFixed(4));
+new ResizeObserver(fit).observe(deck); fit();
+new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px')).observe(bar);
+let cur = 0, sec = null;
+function spy(){
+  const line = innerHeight * 0.4; cur = 0;
+  SLIDES.forEach((s, j) => { if (s.getBoundingClientRect().top < line) cur = j; });
+  if (SLIDES[cur].dataset.sec === sec) return;
+  sec = SLIDES[cur].dataset.sec;
+  $$('#toc a').forEach(a => { const on = a.getAttribute('href') === '#' + sec; a.classList.toggle('on', on);
+    if (on && (a.offsetLeft < toc.scrollLeft || a.offsetLeft + a.offsetWidth > toc.scrollLeft + toc.clientWidth)) toc.scrollLeft = a.offsetLeft - 20; });
+}
+addEventListener('scroll', () => requestAnimationFrame(spy), {passive: true}); spy();
+/* arrow keys and PageUp / PageDown jump one slide; inside a prompt box they scroll the box */
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('pre')) return;
+  const d = {PageDown: 1, ArrowRight: 1, PageUp: -1, ArrowLeft: -1}[e.key]; if (!d) return;
+  e.preventDefault();
+  SLIDES[Math.min(SLIDES.length - 1, Math.max(0, cur + d))].scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+});
+</script>
+</body>
+</html>
