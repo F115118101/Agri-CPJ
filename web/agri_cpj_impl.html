@@ -180,22 +180,22 @@ td.lo{color:var(--rust)}
 </header>
 <main class="deck" id="deck">
 <section class="slide title-slide" id="top" data-sec="top"><div class="sin">
-<p class="eyebrow">Agri-CPJ 實作與結果</p><h1>不花錢重現 Agri-CPJ，<br>再和其他架構比一比</h1>
-<p class="big">CDDMBench 抽 <b>100 題</b>，每個架構都算<b>準確率</b>和<b>每題成本</b>，全部在免費的 Colab 和 Gemini API 上跑完。</p>
+<p class="eyebrow">Agri-CPJ 實作與結果</p><h1>重現 Agri-CPJ，<br>再和其他架構比一比</h1>
+<p class="big">CDDMBench 抽 <b>100 題</b>，比較 13 種架構的<b>準確率</b>和<b>每題成本</b>。</p>
 <div class="legend"><p><span class="tag t">實測</span>我們自己跑出來的數字</p><p><span class="tag p">論文</span>期刊論文的內容</p><p><span class="tag i">推論</span>從結果推測，沒有直接驗證</p></div>
 <p class="hint">往下捲，或按 ← → 換頁。</p>
 </div></section>
 <section class="slide" id="goal" data-sec="goal"><div class="sin">
-<div class="s-head"><span class="sec-num">0</span><div><h2>目標和限制</h2><p class="take">要有準確率和成本，但不能真的付錢</p></div></div>
+<div class="s-head"><span class="sec-num">0</span><div><h2>要回答的問題</h2><p class="take">CPJ 的多步驟流程，值得多花的成本嗎</p></div></div>
 
 <div class="cards3"><div class="card"><p class="card-h">要比什麼</p><ul><li>論文的 CPJ 流程</li><li>一個模型一次做完</li><li>換更小、更弱的模型</li></ul></div>
-<div class="card"><p class="card-h">怎麼不花錢</p><ul><li>Colab 免費 T4 跑小模型</li><li>Gemini 免費 API 當強模型</li><li>每次呼叫都存進 Drive，斷線可續跑</li></ul></div>
-<div class="card"><p class="card-h">成本怎麼算</p><ul><li>記下每次呼叫的 token 數</li><li>乘上 OpenRouter 公開單價</li><li>叫做<b>影子成本</b>：照價付費會花多少</li></ul></div></div>
+<div class="card"><p class="card-h">在哪裡跑</p><ul><li>強模型：Gemini API</li><li>小模型：Colab T4</li><li>每次呼叫都存進 Drive，斷線可續跑</li></ul></div>
+<div class="card"><p class="card-h">成本怎麼算</p><ul><li>記下每次呼叫的 token 數</li><li>乘上 OpenRouter 公開單價</li><li>叫做<b>影子成本</b>：照價付費要花多少</li></ul></div></div>
 <p class="note">另外算一種<b>論文價</b>：同樣的 token 數，換成論文用的 GPT-5-mini、GPT-5-Nano 單價，方便和論文表 1 比較。</p>
 </div></section>
 <section class="slide" id="setup" data-sec="setup"><div class="sin">
-<div class="s-head"><span class="sec-num">1</span><div><h2>模型和資料</h2><p class="take">角色和論文一樣，模型換成免費的</p></div></div>
-<span class="tag t">實測</span><div class="tablewrap"><table class="lg"><thead><tr><th>角色</th><th>論文</th><th>我們</th></tr></thead><tbody><tr><td>寫描述、打分、重寫、評審</td><td>GPT-5-mini</td><td>Gemini 3.5 Flash-Lite（免費 API）</td></tr><tr><td>回答問題</td><td>GPT-5-Nano</td><td>Qwen3-VL 8B（Colab T4）</td></tr><tr><td>更弱的回答模型</td><td>—</td><td>Gemma3 4B、Qwen3-VL 2B、LLaVA 1.5 7B</td></tr><tr><td>候選名單</td><td>—</td><td>BioCLIP（植物影像模型）</td></tr></tbody></table></div>
+<div class="s-head"><span class="sec-num">1</span><div><h2>模型和資料</h2><p class="take">角色和論文一樣，模型換成我們能用的</p></div></div>
+<span class="tag t">實測</span><div class="tablewrap"><table class="lg"><thead><tr><th>角色</th><th>論文</th><th>我們</th></tr></thead><tbody><tr><td>寫描述、打分、重寫、評審</td><td>GPT-5-mini</td><td>Gemini 3.5 Flash-Lite</td></tr><tr><td>回答問題</td><td>GPT-5-Nano</td><td>Qwen3-VL 8B（Colab T4）</td></tr><tr><td>更弱的回答模型</td><td>—</td><td>Gemma3 4B、Qwen3-VL 2B、LLaVA 1.5 7B</td></tr><tr><td>候選名單</td><td>—</td><td>BioCLIP（植物影像模型）</td></tr></tbody></table></div>
 <div class="cards2"><div class="card"><p class="card-h">資料</p><p>CDDMBench 辨識題 3,963 題，固定亂數種子抽 100 題。其中 27 題只問作物，不算病害準確率，所以病害是 73 題。</p></div>
 <div class="card"><p class="card-h">算對錯</p><p>論文沒有公開判分程式，所以自己寫：回答提到正確的作物名或病名就算對。LLaVA 直接回答的病害準確率 6.8%，CDDM 論文報告 5.9%，算法應該相差不大。</p></div></div>
 </div></section>
