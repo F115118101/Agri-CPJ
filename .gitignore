@@ -1,2 +1,6 @@
 # 論文版權屬 Elsevier，不公開
 *.pdf
+
+# API 金鑰，不要提交
+.iai_key
+.env
