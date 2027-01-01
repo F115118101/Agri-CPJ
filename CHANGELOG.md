@@ -7,6 +7,7 @@
 ### Added
 - `.env.example`：本機執行時的 API key 範本（`GEMINI_API_KEY`、`OPENAI_API_KEY`、`IAI_API_KEY`、`OPENROUTER_API_KEY`）；`.gitignore` 排除 `.env`。
 - notebook 在本機執行時，第一格用 `python-dotenv` 讀專案根目錄的 `.env`（只找目前資料夾和上一層，已經設定的環境變數優先）。Colab 照舊讀 Secrets。
+- `experiments/CODE_VS_AUTHORS.md`：把 P1 和作者程式碼（commit `f9abd8f`）逐步並排，列出兩邊實際組出的 request。主要差異：作者每則 user 訊息都附圖，寫描述的範例答案是 user 角色，另設取樣參數。`tools/dump_cpj_requests.py`、`tools/summarize_cpj_requests.py` 不呼叫模型就能重產這些 request。
 - `experiments/PAPER_COMPARISON.md`：把 2026-12-27 的 100 題結果和論文表 1–3、補充資料表 14–16 並排，比較每一步的效果方向、評審、成本，以及論文沒做的對照組。
 
 - notebook 每次執行在 `OUT_DIR` 寫出抽樣清單 `sample_manifest.csv`（另存一份到 `manifests/<指紋>.csv`），列出抽樣順序、`qid`、圖片路徑與 SHA-256、作物、病害和問題。
